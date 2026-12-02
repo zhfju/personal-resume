@@ -156,6 +156,13 @@ export function yamlPlugin(): Plugin {
     buildStart() {
       validateAllCrossReferences(rootDir);
     },
+    transformIndexHtml(html) {
+      const filename = 'content/site.yaml';
+      const site = validateSchema(siteSchema, parse(readFileSync(path.join(rootDir, filename), 'utf8')), filename);
+      return html.replace(/\{\{site\.(title|description)\}\}/g, (_, field: 'title' | 'description') =>
+        site[field].replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;'),
+      );
+    },
     handleHotUpdate(ctx) {
       const normalized = ctx.file.replace(/\\/g, '/');
       if (normalized.includes('/content/') && (normalized.endsWith('.yaml') || normalized.endsWith('.yml'))) {

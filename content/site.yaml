@@ -2,7 +2,7 @@
 brandWordmark: zhou
 title: zhou｜個人網站
 titleTemplate: "%s｜zhou"
-description: "zhou — Keep it simple, keep it real. "
+description: "zhou — Keep it simple, keep it real."
 favicon: favicon.svg
 lang: zh-Hant
 
@@ -36,8 +36,11 @@ articles:
 friends:
   heading: 朋友們
   emptyText: 目前還沒有收錄的友站。
-  # 以下為空中浮島展示範例，可直接替換或增刪友站資料
   items:
+    - name: justAfish
+      href: https://justafish1233.github.io/afish-web/
+      avatar: media/justafish-avatar.jpg
+      description: 這就是被大佬包圍的感覺嗎
     - name: Example Domain
       href: https://example.com/
       avatar: favicon.svg

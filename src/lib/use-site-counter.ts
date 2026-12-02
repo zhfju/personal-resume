@@ -1,4 +1,3 @@
-import { useRouterState } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 
 export interface SiteCounterStats {
@@ -11,8 +10,8 @@ const UV_MARK_KEY = 'zhou_vercount_uv_v1';
 const LOCAL_PV_KEY = 'zhou_preview_pv_v1';
 const LOCAL_UV_KEY = 'zhou_preview_uv_v1';
 
-let lastLoggedHref: string | null = null;
-let cachedStats: { views: number; visitors: number } | null = null;
+// Shared across mounts for this document. A full page load creates a fresh request.
+let visit: Promise<SiteCounterStats> | undefined;
 
 function isLocalDevHost(hostname: string): boolean {
   return (
@@ -39,91 +38,67 @@ function extractNumbers(payload: unknown): { views: number; visitors: number } |
   return null;
 }
 
-export function useSiteCounter(endpoint: string | undefined, enabled: boolean): SiteCounterStats {
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const [stats, setStats] = useState<SiteCounterStats>(() => ({
-    views: cachedStats?.views ?? null,
-    visitors: cachedStats?.visitors ?? null,
-    ready: cachedStats !== null,
-  }));
-
-  useEffect(() => {
-    if (!enabled || !endpoint || typeof window === 'undefined') {
-      return;
-    }
-
-    const currentHref = `${window.location.origin}${pathname}`;
-    if (lastLoggedHref === currentHref && cachedStats) {
-      setStats({ views: cachedStats.views, visitors: cachedStats.visitors, ready: true });
-      return;
-    }
-    lastLoggedHref = currentHref;
-
-    // Localhost preview: simulate clean local PV/UV without spamming public Vercount Redis
-    if (isLocalDevHost(window.location.hostname)) {
-      try {
-        const prevPv = Number.parseInt(window.localStorage.getItem(LOCAL_PV_KEY) ?? '0', 10);
-        const prevUv = Number.parseInt(window.localStorage.getItem(LOCAL_UV_KEY) ?? '0', 10);
-        const nextPv = (Number.isFinite(prevPv) && prevPv > 0 ? prevPv : 0) + 1;
-        const nextUv = Number.isFinite(prevUv) && prevUv > 0 ? prevUv : 1;
-        window.localStorage.setItem(LOCAL_PV_KEY, String(nextPv));
-        window.localStorage.setItem(LOCAL_UV_KEY, String(nextUv));
-        cachedStats = { views: nextPv, visitors: nextUv };
-        setStats({ views: nextPv, visitors: nextUv, ready: true });
-      } catch {
-        cachedStats = { views: 1, visitors: 1 };
-        setStats({ views: 1, visitors: 1, ready: true });
-      }
-      return;
-    }
-
-    const controller = new AbortController();
-    let isNewUv = false;
+async function recordVisit(endpoint: string): Promise<SiteCounterStats> {
+  if (isLocalDevHost(window.location.hostname)) {
     try {
-      if (!window.localStorage.getItem(UV_MARK_KEY)) {
-        isNewUv = true;
-      }
+      const prevPv = Number.parseInt(window.localStorage.getItem(LOCAL_PV_KEY) ?? '0', 10);
+      const prevUv = Number.parseInt(window.localStorage.getItem(LOCAL_UV_KEY) ?? '0', 10);
+      const views = (Number.isFinite(prevPv) && prevPv > 0 ? prevPv : 0) + 1;
+      const visitors = Number.isFinite(prevUv) && prevUv > 0 ? prevUv : 1;
+      window.localStorage.setItem(LOCAL_PV_KEY, String(views));
+      window.localStorage.setItem(LOCAL_UV_KEY, String(visitors));
+      return { views, visitors, ready: true };
     } catch {
-      isNewUv = false;
+      return { views: 1, visitors: 1, ready: true };
     }
+  }
 
-    void fetch(endpoint, {
+  let isNewUv = false;
+  try {
+    isNewUv = !window.localStorage.getItem(UV_MARK_KEY);
+  } catch {
+    // Storage can be unavailable in private browsing.
+  }
+
+  try {
+    const response = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ url: currentHref, isNewUv }),
-      signal: controller.signal,
-    })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((json: unknown) => {
-        const parsed = extractNumbers(json);
-        if (parsed) {
-          if (isNewUv) {
-            try {
-              window.localStorage.setItem(UV_MARK_KEY, '1');
-            } catch {
-              // Ignore storage quota errors
-            }
-          }
-          cachedStats = parsed;
-          setStats({ views: parsed.views, visitors: parsed.visitors, ready: true });
-        } else {
-          setStats((prev) => ({ ...prev, ready: true }));
+      body: JSON.stringify({ url: window.location.origin + window.location.pathname, isNewUv }),
+      keepalive: true,
+    });
+    const counts = response.ok ? extractNumbers(await response.json()) : null;
+    if (counts) {
+      if (isNewUv) {
+        try {
+          window.localStorage.setItem(UV_MARK_KEY, '1');
+        } catch {
+          // The server counts are still usable when storage is unavailable.
         }
-      })
-      .catch(() => {
-        if (controller.signal.aborted) {
-          if (lastLoggedHref === currentHref) {
-            lastLoggedHref = null;
-          }
-          return;
-        }
-        setStats((prev) => ({ ...prev, ready: true }));
-      });
+      }
+      return { ...counts, ready: true };
+    }
+  } catch {
+    // A failed response may already have counted the visit on the server.
+  }
+  return { views: null, visitors: null, ready: true };
+}
 
+export function useSiteCounter(endpoint: string | undefined, enabled: boolean): SiteCounterStats {
+  const [stats, setStats] = useState<SiteCounterStats>({ views: null, visitors: null, ready: false });
+
+  useEffect(() => {
+    if (!enabled || !endpoint) return;
+
+    let mounted = true;
+    visit ??= recordVisit(endpoint);
+    void visit.then((result) => {
+      if (mounted) setStats(result);
+    });
     return () => {
-      controller.abort();
+      mounted = false;
     };
-  }, [enabled, endpoint, pathname]);
+  }, [enabled, endpoint]);
 
   return stats;
 }
