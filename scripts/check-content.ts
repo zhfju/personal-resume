@@ -1,0 +1,138 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parse } from 'yaml';
+import type { z } from 'zod';
+import {
+  articleItemSchema,
+  assertCrossReferences,
+  homeSchema,
+  musicTrackSchema,
+  profileSchema,
+  projectSchema,
+  siteSchema,
+  skillsSchema,
+  timelineSchema,
+  type ArticleItem,
+  type MusicTrack,
+  type ProjectContent,
+} from '../src/content/schemas.ts';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(__dirname, '..');
+const contentDir = path.join(rootDir, 'content');
+const publicDir = path.join(rootDir, 'public');
+
+function readAndValidateYaml<T extends z.ZodTypeAny>(
+  filePath: string,
+  schema: T,
+  displayName: string,
+): z.infer<T> {
+  if (!existsSync(filePath)) {
+    throw new Error(`Missing required content file: ${displayName}`);
+  }
+  const raw = readFileSync(filePath, 'utf-8');
+  const parsed = parse(raw);
+  const result = schema.safeParse(parsed);
+  if (!result.success) {
+    const formatted = result.error.issues
+      .map((issue) => `  - ${issue.path.join('.') || '(root)'}: ${issue.message}`)
+      .join('\n');
+    throw new Error(`Validation failed in ${displayName}:\n${formatted}`);
+  }
+  return result.data;
+}
+
+function assertPublicAssetExists(assetPath: string | undefined, ownerLabel: string): void {
+  if (!assetPath) return;
+  if (/^(https?:)?\/\//i.test(assetPath) || assetPath.startsWith('data:')) {
+    return;
+  }
+  const normalized = assetPath.replace(/^\/+/, '');
+  const fullPath = path.join(publicDir, normalized);
+  if (!existsSync(fullPath)) {
+    throw new Error(`Missing public asset referenced by ${ownerLabel}: public/${normalized}`);
+  }
+}
+
+function main() {
+  const site = readAndValidateYaml(path.join(contentDir, 'site.yaml'), siteSchema, 'content/site.yaml');
+  const home = readAndValidateYaml(path.join(contentDir, 'home.yaml'), homeSchema, 'content/home.yaml');
+  const profile = readAndValidateYaml(
+    path.join(contentDir, 'profile.yaml'),
+    profileSchema,
+    'content/profile.yaml',
+  );
+  const skills = readAndValidateYaml(
+    path.join(contentDir, 'skills.yaml'),
+    skillsSchema,
+    'content/skills.yaml',
+  );
+  const timeline = readAndValidateYaml(
+    path.join(contentDir, 'timeline.yaml'),
+    timelineSchema,
+    'content/timeline.yaml',
+  );
+
+  const projectsDir = path.join(contentDir, 'projects');
+  if (!existsSync(projectsDir)) {
+    throw new Error('Missing content/projects/ directory.');
+  }
+
+  const projectFiles = readdirSync(projectsDir)
+    .filter((file) => (file.endsWith('.yaml') || file.endsWith('.yml')) && !file.startsWith('_'))
+    .sort();
+
+  const projects: ProjectContent[] = projectFiles.map((file) =>
+    readAndValidateYaml(path.join(projectsDir, file), projectSchema, `content/projects/${file}`),
+  );
+
+  const musicDir = path.join(contentDir, 'music');
+  const musicTracks: MusicTrack[] = existsSync(musicDir)
+    ? readdirSync(musicDir)
+        .filter((file) => (file.endsWith('.yaml') || file.endsWith('.yml')) && !file.startsWith('_'))
+        .sort()
+        .map((file) =>
+          readAndValidateYaml(path.join(musicDir, file), musicTrackSchema, `content/music/${file}`),
+        )
+    : [];
+
+  const articlesDir = path.join(contentDir, 'articles');
+  const articles: ArticleItem[] = existsSync(articlesDir)
+    ? readdirSync(articlesDir)
+        .filter((file) => (file.endsWith('.yaml') || file.endsWith('.yml')) && !file.startsWith('_'))
+        .sort()
+        .map((file) =>
+          readAndValidateYaml(path.join(articlesDir, file), articleItemSchema, `content/articles/${file}`),
+        )
+    : [];
+
+  assertCrossReferences({ skills, timeline, projects, musicTracks, articles, home });
+
+  assertPublicAssetExists(site.favicon, 'content/site.yaml (favicon)');
+  for (const [index, friend] of site.friends.items.entries()) {
+    assertPublicAssetExists(friend.avatar, `content/site.yaml (friends.items.${index}.avatar)`);
+  }
+  assertPublicAssetExists(profile.avatar, 'content/profile.yaml (avatar)');
+  assertPublicAssetExists(home.avatar.src, 'content/home.yaml (avatar.src)');
+  for (const track of [...musicTracks, ...home.music.tracks]) {
+    assertPublicAssetExists(track.src, `music track ${track.id} (src)`);
+    assertPublicAssetExists(track.cover, `music track ${track.id} (cover)`);
+  }
+
+  for (const project of projects) {
+    assertPublicAssetExists(project.media.src, `content/projects/${project.slug}.yaml (media.src)`);
+    assertPublicAssetExists(project.media.poster, `content/projects/${project.slug}.yaml (media.poster)`);
+  }
+
+  console.log(
+    `[content:check] OK — site.yaml, profile.yaml, ${skills.items.length} skills (${skills.categories.length} categories), ${timeline.items.length} timeline items, ${projects.length} projects, ${musicTracks.length} music tracks, ${articles.length} articles verified.`,
+  );
+}
+
+try {
+  main();
+} catch (error) {
+  console.error(`[content:check] ERROR:\n${error instanceof Error ? error.message : String(error)}`);
+  process.exit(1);
+}

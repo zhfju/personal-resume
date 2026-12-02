@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=./schemas/site.schema.json
+brandWordmark: zhou
+title: zhou｜個人網站
+titleTemplate: "%s｜zhou"
+description: "zhou — Keep it simple, keep it real. "
+favicon: favicon.svg
+lang: zh-Hant
+
+nav:
+  - label: 首頁
+    to: /
+    emoticon: '^_^'
+  - label: 關於我
+    to: /about
+    emoticon: 'ദ്ദി/ᐠ｡‸｡ᐟ\'
+  - label: 作品集
+    to: /projects
+    emoticon: '/ᐠ ◝ ˕ ◜マ Ⳋ'
+  - label: 文章
+    to: /articles
+    emoticon: '(˶• ֊ •˶)'
+  - label: 朋友們
+    to: /friends
+    emoticon: '( ⸝⸝⸝˃֊˂)'
+  - label: 聯絡我
+    to: /contact
+    emoticon: '٩( ๑╹ ꇴ╹)۶'
+  - label: 來源
+    to: /sources
+
+articles:
+  heading: 文章
+  emptyText: 目前還沒有發表的文章。
+  # 文章內容已獨立至 content/articles/*.yaml
+
+friends:
+  heading: 朋友們
+  emptyText: 目前還沒有收錄的友站。
+  # 以下為空中浮島展示範例，可直接替換或增刪友站資料
+  items:
+    - name: Example Domain
+      href: https://example.com/
+      avatar: favicon.svg
+      description: 友站展示範例。
+
+
+sources:
+  heading: 來源與授權
+  emptyText: 目前還沒有收錄的來源。
+  items:
+    - name: Sonic Topography
+      href: https://github.com/yin-yizhen/sonic-topography
+      description: 首頁音波地形與透視歌詞時間軸的視覺靈感來源（原作者保留非商業個人學習與展示授權）。
+    - name: Simple Icons
+      href: https://simpleicons.org/
+      description: 技能與工具箱及聯絡連結使用的品牌向量圖示（HTML5、CSS3、Python、Git、GitHub、Instagram、Supabase、Cloudflare、Vercel、Tampermonkey、Telegram、Obsidian）；依 CC0 1.0 授權釋出，品牌商標權歸各原公司所有。
+    - name: Lucide
+      href: https://lucide.dev/
+      description: 全站導覽、箭頭、複製回饋與操作按鈕使用的開源線條圖示庫（ISC License）。
+    - name: Google Fonts
+      href: https://fonts.google.com/
+      description: 品牌字標使用 Bricolage Grotesque，標題與內文搭配 Newsreader、Plus Jakarta Sans、Noto Serif TC、Noto Sans TC 與 JetBrains Mono（皆為 SIL Open Font License 1.1）。
+    - name: Vercount
+      href: https://github.com/EvanNotFound/vercount
+      description: 內頁頁尾使用的公開網站瀏覽與訪客計數服務（GPL-3.0 License）。
+    - name: React & Vite
+      href: https://react.dev/
+      description: 網站前端元件與建置核心，搭配 TypeScript 與 Zod（MIT License）及 yaml（ISC License）。
+    - name: TanStack Router
+      href: https://tanstack.com/router
+      description: 全站型別安全檔案式路由與跨頁標題轉場管理（MIT License）。
+    - name: Base UI
+      href: https://base-ui.com/
+      description: 行動端側滑選單抽屜、分類篩選分頁、Tooltip 與 Toast 無障礙互動元件原語（MIT License）。
+    - name: Tailwind CSS
+      href: https://tailwindcss.com/
+      description: 全站 CSS-first 設計 Token、排版與響應式樣式系統（MIT License）。
+    - name: 本站原始碼
+      href: https://github.com/zhfju/personal-resume
+      description: 在 GitHub 查看個人網站原始碼與完整修改紀錄。
+
+footer:
+  counter:
+    enabled: true
+    endpoint: "https://events.vercount.one/api/v2/log"
+    viewsLabel: "總瀏覽"
+    visitorsLabel: "訪客"

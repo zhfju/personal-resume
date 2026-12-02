@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "heading": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "allLabel": {
+      "type": "string",
+      "minLength": 1
+    },
+    "categories": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "items": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "icon": {
+            "type": "string",
+            "enum": [
+              "mail",
+              "globe",
+              "github",
+              "instagram",
+              "external-link",
+              "copy",
+              "check",
+              "arrow-left",
+              "arrow-right",
+              "arrow-up-right",
+              "menu",
+              "x",
+              "play",
+              "code",
+              "cloud",
+              "wrench",
+              "sparkles",
+              "layers",
+              "calendar",
+              "map-pin",
+              "folder",
+              "sun",
+              "moon",
+              "html5",
+              "css3",
+              "python",
+              "java",
+              "git",
+              "supabase",
+              "cloudflare",
+              "vercel",
+              "tampermonkey",
+              "telegram",
+              "obsidian",
+              "prompt",
+              "canva",
+              "capcut",
+              "badminton",
+              "swimming"
+            ]
+          },
+          "accentBg": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "accentFg": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "featured": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hidden": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "icon"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "heading",
+    "allLabel",
+    "categories",
+    "items"
+  ],
+  "additionalProperties": false
+}

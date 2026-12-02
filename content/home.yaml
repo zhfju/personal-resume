@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=./schemas/home.schema.json
+title: "Keep it simple, keep it real."
+titleLines:
+  - "Keep it simple,"
+  - "keep it real."
+intro: "輔大醫資一。"
+
+avatar:
+  alt: "頭像"
+  mode: emblem
+
+cards:
+  - id: skills
+    countOf: skills
+    unit: "項"
+    label: "技能"
+    to: /about
+  - id: projects
+    countOf: projects
+    unit: "件"
+    label: "作品"
+    to: /projects
+  - id: articles
+    countOf: articles
+    unit: "篇"
+    label: "文章"
+    to: /articles
+  - id: timeline
+    countOf: timeline
+    unit: "項"
+    label: "經歷"
+    to: /about
+    tone: warm
+
+music:
+  heading: "Now Playing"
+  # 歌單與逐句歌詞已獨立至 content/music/*.yaml

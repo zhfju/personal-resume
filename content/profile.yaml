@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=./schemas/profile.schema.json
+name: zhou
+handle: zh_fju
+subtitle: 醫資一
+location: 地球
+
+hero:
+  headline: Keep it simple, keep it real.
+  lead: "享受生活。"
+  actions:
+    - label: 瀏覽作品集
+      variant: primary
+      to: /projects
+    - label: 關於與歷程
+      variant: secondary
+      to: /about
+
+about:
+  heading: "關於"
+  introParagraphs:
+    - "Zh，就讀輔仁大學醫學資訊一。比較實用的專案只有拾頁和ZC。"
+    - "國中起於程式設計社接觸 Arduino、micro:bit 與 3D 列印建模；高中自學前端切版並學習 Java，大學不知道要做什麼。"
+
+contact:
+  heading: "聯絡"
+  channels:
+    - id: email
+      label: 電子郵件
+      displayText: fjuzhou@gmail.com
+      href: "https://mail.google.com/mail/?view=cm&fs=1&to=fjuzhou@gmail.com"
+      copyValue: fjuzhou@gmail.com
+      icon: mail
+      external: true
+    - id: instagram
+      label: Instagram
+      displayText: "@zh.__.ou0"
+      href: "https://www.instagram.com/zh.__.ou0/"
+      icon: instagram
+      external: true
+    - id: github
+      label: GitHub
+      displayText: github.com/zhfju
+      href: "https://github.com/zhfju"
+      icon: github
+      external: true

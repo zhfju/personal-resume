@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../schemas/project.schema.json
+slug: zc
+order: 2
+featured: true
+draft: false
+
+title: "ZC"
+period: "2026/4"
+status: completed
+category: "行動與工具應用"
+
+summary: "雙向帳號互動 App。雙方互發日常任務、確認進度並發放金幣，搭配金庫與商城兌換。"
+role: "機制設計與介面開發"
+tags:
+  - Vue 3
+  - TypeScript
+  - Supabase
+  - PWA
+
+layout: portrait
+
+media:
+  type: video
+  src: media/zc-demo.mp4
+  poster: media/zc-poster.jpg
+  width: 360
+  height: 742
+  alt: "ZC App 操作影片"
+
+details:
+  overview: "把日常雙人約定遊戲化的輕量應用，透過任務與獎勵回饋增加互動感。"
+  problem: "單純的待辦清單缺少雙向即時確認與累積獎勵的趣味性。"
+  solution: "建立「開立任務 → 完成回報 → 雙方確認撥發金幣 → 商城兌換」的即時狀態同步流程。"
+  highlights:
+    - "雙向帳號配對同步任務與金幣餘額"
+    - "自訂任務難度與獎勵金幣"
+    - "內建金庫統計與專屬商城兌換"
+  techStack:
+    - "Vue 3 & TypeScript"
+    - "Vite & vite-plugin-pwa"
+    - "Tailwind CSS"
+    - "Supabase（Auth / Database / Realtime）"
+    - "Vercel 部署託管"

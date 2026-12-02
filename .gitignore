@@ -2,7 +2,17 @@
 【個人簡歷網頁設計】*
 個人簡歷網頁設計與*
 
-# 根目錄原始高碼率錄影與重複圖檔（網頁統一引用 assets/ 最佳化版本）
+# 根目錄原始高碼率錄影與重複圖檔（網頁統一引用 public/media/ 最佳化版本）
 /*.mp4
 /icon.png
 prototypes.html
+/AGENTS.md
+
+# Build, dependencies, and blocked package manager lockfiles
+node_modules/
+dist/
+.vite/
+package-lock.json
+yarn.lock
+bun.lockb
+.DS_Store

@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "order": {
+      "default": 0,
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "hidden": {
+      "default": false,
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "artist": {
+      "type": "string",
+      "minLength": 1
+    },
+    "durationLabel": {
+      "type": "string",
+      "minLength": 1
+    },
+    "durationSec": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "src": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cover": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bpm": {
+      "default": 72,
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    },
+    "chordRoot": {
+      "default": "C4",
+      "type": "string",
+      "enum": [
+        "C4",
+        "F3",
+        "A3",
+        "G3"
+      ]
+    },
+    "lyrics": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "time": {
+            "type": "number",
+            "minimum": 0
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "time",
+          "text"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "order",
+    "hidden",
+    "id",
+    "title",
+    "durationLabel",
+    "durationSec",
+    "bpm",
+    "chordRoot",
+    "lyrics"
+  ],
+  "additionalProperties": false
+}

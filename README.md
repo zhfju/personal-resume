@@ -1,4 +1,4 @@
-# 個人簡歷網站 (Personal Portfolio)
+# zhou｜個人網站與作品集 (Personal Portfolio)
 
 > **Keep it simple, keep it real.**
 
@@ -8,17 +8,55 @@
 
 ---
 
-## 📌 專案簡介
+## 📌 架構與技術棧
 
-本專案為單頁式響應式個人簡歷網站（Single Page Portfolio），採用 **Editorial 雜誌專刊雙欄釘選風格** 設計：桌面版左側固定個人識別、章節導覽與聯絡連結，右側依序展開自我介紹、技能工具箱、學習經歷時間軸與獨立開發作品實機影片；行動版（`< 600px`）自動切換為頂部懸浮導覽與單欄舒適閱讀版面。
+本網站由單檔靜態網頁重構為可長期擴充、型別安全且完全由 **YAML 驅動內容** 的現代化個人網站：
 
-### 網站架構與互動特色
+- **UI 與建置**：React 19、Vite、TypeScript（`strict`）、Tailwind CSS v4（CSS-first `@theme`）
+- **無頭互動原語**：Base UI（`@base-ui/react` — 行動版側滑抽屜 `Dialog`、分類篩選 `Tabs`、複製回饋 `Toast`）
+- **路由架構**：TanStack Router（File-Based，`src/routes/`）分流為 `/`（首頁）、`/about`（關於我）、`/projects` 與 `/projects/$slug`（作品總覽與詳情）、`/articles`（文章）、`/friends`（朋友們）、`/contact`（聯絡我）、`/sources`（來源）
+- **內容引擎**：YAML（`content/`）搭配 Zod 建置期驗證與自動生成 JSON Schema
+- **套件管理器**：嚴格鎖定 **`pnpm`**（透過 `preinstall` hook 與 `packageManager` 封鎖 `npm` / `yarn` / `bun`）
 
-1. **個人資訊區塊**：整合個人頭像、系級（醫資一）、核心理念，以及 Email 一鍵複製回饋按鈕、個人主站與 GitHub 連結。
-2. **技能與工具箱（標籤雲＋分類篩選）**：將橫跨前端／後端語言、雲端部署、自動化腳本、知識管理與運動剪輯共 16 項技能精簡命名，搭配專屬向量圖示（SVG Icon）與四大分類即時篩選器。
-3. **學習與經歷時間軸**：記錄從國中程式社（Arduino、micro:bit、3D 列印建模）、高中前端探索與 Java／羽球社，到大一醫資系 Java 修課與「網站安全設定分析工具」專題的成長軌跡。
-4. **專案作品集展示**：以響應式卡片與原生延遲載入 `<video>` 播放器，展示《匿名投稿入口》、《拾頁》（Threads 私人書架）與《ZC》（雙向任務互動 App）三件獨立製作作品。
-5. **互動與無障礙細節**：支援錨點平滑捲動、CSS `scroll-target-group` 與 `IntersectionObserver` 導覽高亮、卡片懸停微浮起過場，並完整支援 `prefers-reduced-motion` 減速偏好。
+---
+
+## 🚀 本機開發與驗證指令
+
+```bash
+# 1. 安裝依賴（僅限使用 pnpm）
+pnpm install
+
+# 2. 啟動開發伺服器（支援 YAML 修改即時熱重載）
+pnpm dev
+
+# 3. 完整驗證（內容 Schema 檢查 + TypeScript 型別檢查 + 正式建置）
+pnpm check
+
+# 4. 單獨檢查 YAML 或更新 JSON Schema
+pnpm content:check
+pnpm content:schema
+```
+
+---
+
+## ✍️ 日常維護指南（只需編輯 `content/` 下的 YAML）
+
+更新網站文字、經歷、技能或新增作品時，**完全不需要修改 `.tsx` 程式碼**：
+
+| 檔案路徑 | 可編輯內容 |
+| :--- | :--- |
+| `content/site.yaml` | 品牌字標、網站標題、導覽順序與顏文字（`emoticon`）、頁尾，以及文章、友站與來源清單。在 `articles.items`、`friends.items` 或 `sources.items` 填入標題或站名 `name`、網址 `href` 和選填的 `description`。友站的 `avatar` 支援完整網址或 `public/` 下的相對圖片路徑，省略或載入失敗時顯示站名首字。連結以新分頁開啟。 |
+| `content/profile.yaml` | Hero 標語與摘要卡片、關於我段落與理念、聯絡方式與可交流主題 |
+| `content/skills.yaml` | 技能分類與標籤（支援 `featured: true` 精選顯示於首頁、`hidden: true` 暫時隱藏） |
+| `content/timeline.yaml` | 學習與經歷時間軸（支援標籤、亮點列表與外部連結） |
+| `content/projects/*.yaml` | 每件作品獨立一個檔案；可參考 `content/projects/_template.yaml` 新增作品 |
+
+### 新增一件作品的步驟
+
+1. 複製 `content/projects/_template.yaml` 為 `content/projects/<your-slug>.yaml`（檔名勿以 `_` 開頭）。
+2. 將對應實機錄影或圖片放入 `public/media/`，並在 YAML 的 `media.src` 與 `media.poster` 填寫相對路徑（例如 `media/my-demo.mp4`）。
+3. 設定 `draft: false`（若希望同時顯示在首頁精選區可設 `featured: true`）。
+4. 執行 `pnpm content:check` 確認欄位與媒體檔案路徑無誤即可。
 
 ---
 

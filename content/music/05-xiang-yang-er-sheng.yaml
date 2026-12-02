@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../schemas/music-track.schema.json
+id: xiang-yang-er-sheng
+order: 5
+title: "向陽而生"
+artist: "華晨宇"
+durationLabel: "05:45"
+durationSec: 345
+src: "audio/向陽而生.mp3"
+lyrics:
+  - time: 8.15
+    text: "生予絢爛 生予希望"
+  - time: 15.05
+    text: "生予一切無常"
+  - time: 21.83
+    text: "相信羈絆 相信微光"
+  - time: 28.78
+    text: "相信一切如常"
+  - time: 35.64
+    text: "白晝會變長 照亮心臟"
+  - time: 42.49
+    text: "讓萬物生長 如是我們向陽"
+  - time: 55.12
+    text: "沉醉過泥土的芬芳啊"
+  - time: 60.94
+    text: "用最柔嫩青苔 換取一抹陽光"
+  - time: 67.88
+    text: "然後自然老去吧 別再依依惜別了"
+  - time: 74.45
+    text: "可我仍愛著那道晚霞"
+  - time: 82.73
+    text: "我看過他青澀的藤啊"
+  - time: 88.23
+    text: "匆匆長在人海 被風吹著流浪"
+  - time: 95.28
+    text: "更多陰晴不定的 還是陽光燦爛呢"
+  - time: 101.95
+    text: "只是他總是笑而不答"
+  - time: 110.05
+    text: "就讓溫暖驅散迷霧"
+  - time: 117.87
+    text: "給塵世一場風暴"
+  - time: 124.72
+    text: "看遠方萬眾期冀"
+  - time: 128.62
+    text: "躍起地那一顆太陽"
+  - time: 137.11
+    text: "Oh-oh-oh-oh-oh-oh-oh-oh-oh-oh-oh-oh-oh"
+  - time: 143.25
+    text: "Oh-oh-oh-oh-oh, oh-oh-oh-oh-oh-oh-oh-oh-oh-oh"
+  - time: 150.86
+    text: "Oh-oh-oh-oh-oh-oh-oh-oh-oh-oh-oh-oh-oh"
+  - time: 156.92
+    text: "Oh-oh-oh-oh-oh, oh-oh-oh-oh-oh-oh-oh-oh-oh-oh"
+  - time: 164.52
+    text: "多閃耀"
+  - time: 192.43
+    text: "我看到久違的晴朗啊"
+  - time: 197.91
+    text: "又在黎明醒來 萬億愛中生長"
+  - time: 204.87
+    text: "長出輕盈的雲朵 長出柔美的山色"
+  - time: 211.82
+    text: "長出世界本來的喧譁"
+  - time: 219.73
+    text: "尋一顆未萌的渺小啊"
+  - time: 225.33
+    text: "隨著青翠未來 升入遼闊雲霄"
+  - time: 232.38
+    text: "那些黑暗籠罩的 終將向陽而生呢"
+  - time: 239.05
+    text: "也許生命早給我解答"
+  - time: 247.19
+    text: "就讓溫暖將我救贖"
+  - time: 254.94
+    text: "給心靈一場風暴"
+  - time: 261.99
+    text: "當我們拼盡全力"
+  - time: 265.87
+    text: "追逐過那一顆太陽"
+  - time: 274.58
+    text: "Oh-oh-oh-oh-oh-oh-oh-oh-oh-oh-oh-oh-oh"
+  - time: 280.48
+    text: "Oh-oh-oh-oh-oh, oh-oh-oh-oh-oh-oh-oh-oh-oh-oh"
+  - time: 287.90
+    text: "Oh-oh-oh-oh-oh-oh-oh-oh-oh-oh-oh-oh-oh"
+  - time: 294.13
+    text: "Oh-oh-oh-oh-oh, oh-oh-oh-oh-oh-oh-oh-oh-oh-oh"
+  - time: 301.67
+    text: "Oh-oh-oh-oh-oh-oh-oh-oh-oh-oh-oh-oh-oh"
+  - time: 307.66
+    text: "Oh-oh-oh-oh-oh, oh-oh-oh-oh-oh-oh-oh-oh-oh-oh"
+  - time: 315.57
+    text: "Oh-oh-oh-oh-oh-oh-oh-oh-oh-oh-oh-oh-oh"
+  - time: 321.51
+    text: "Oh-oh-oh-oh-oh, oh-oh-oh-oh-oh-oh-oh-oh-oh-oh"
+  - time: 329.24
+    text: "終閃耀"

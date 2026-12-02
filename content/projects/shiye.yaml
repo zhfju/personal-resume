@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=../schemas/project.schema.json
+slug: shiye
+order: 3
+featured: true
+draft: false
+
+title: "拾頁"
+period: "2026/11"
+status: active
+category: "行動與工具應用"
+
+summary: "Threads 私人書架。支援手機外部分享一鍵收錄串文，結合圖片 OCR、AI 摘要與雲端備份。"
+role: "產品規劃與全端實作"
+tags:
+  - Android
+  - Kotlin
+  - Jetpack Compose
+  - Gemini AI
+
+layout: portrait
+
+media:
+  type: video
+  src: media/shiye-demo.mp4
+  poster: media/shiye-poster.jpg
+  width: 360
+  height: 742
+  alt: "拾頁操作影片"
+
+details:
+  overview: "解決 Threads 原生收藏夾難以分類檢索與截圖散落相簿的問題，將零碎串文整理為可搜尋的個人書架。"
+  problem: "滑到想保留的討論串或圖文時，平台書籤無層級且事後難透過關鍵字找回。"
+  solution: "從手機系統分享面板直接傳入連結，自動辨識圖片文字（OCR）與整理重點摘要並備份至雲端。"
+  highlights:
+    - "原生系統分享一鍵收錄，不必切換頁面複製連結"
+    - "圖片 OCR 辨識與 AI 重點整理，支援關鍵字檢索"
+    - "跨裝置雲端同步備份"
+  techStack:
+    - "Kotlin & Jetpack Compose（Material 3）"
+    - "Media3 ExoPlayer & Coil 3"
+    - "Gemini API（圖片 OCR 與語意摘要）"
+    - "Google Drive OAuth 備份 & Android Keystore"

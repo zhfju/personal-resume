@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=../schemas/music-track.schema.json
+id: qishi
+order: 2
+title: "其實"
+artist: "薛之謙"
+durationLabel: "03:57"
+durationSec: 237
+src: "audio/其實.mp3"
+lyrics:
+  - time: 18.41
+    text: "不需要借口"
+  - time: 21.92
+    text: "愛淡了就放手"
+  - time: 26.00
+    text: "我不想聽"
+  - time: 28.53
+    text: "你也沒說 平靜的交錯"
+  - time: 35.55
+    text: "隨便找個理由"
+  - time: 38.60
+    text: "決定了就別回頭"
+  - time: 43.12
+    text: "不愛你的人"
+  - time: 45.12
+    text: "說什麼都沒用"
+  - time: 50.85
+    text: "分開時難過不能說"
+  - time: 55.22
+    text: "誰沒誰不能好好過"
+  - time: 59.66
+    text: "那天我們走了很久沒有爭吵過"
+  - time: 67.91
+    text: "分開時難過不要說"
+  - time: 72.19
+    text: "如果被你一笑而過"
+  - time: 76.45
+    text: "還不如讓你選擇想要的生活"
+  - time: 84.68
+    text: "分開後我會笑著說"
+  - time: 88.89
+    text: "當朋友問你關於我"
+  - time: 93.25
+    text: "我都會輕描淡寫彷彿沒愛過"
+  - time: 101.54
+    text: "其實我根本沒人說"
+  - time: 105.84
+    text: "其實我沒你不能活"
+  - time: 110.14
+    text: "其實我給你的愛比你想的多"
+  - time: 151.84
+    text: "分開時難過不能說"
+  - time: 156.58
+    text: "誰沒誰不能好好過"
+  - time: 160.64
+    text: "那天我們走了很久沒有爭吵過"
+  - time: 169.01
+    text: "分開時難過不要說"
+  - time: 173.27
+    text: "如果被你一笑而過"
+  - time: 177.42
+    text: "還不如讓你選擇想要的生活"
+  - time: 185.82
+    text: "分開後我會笑著說"
+  - time: 190.14
+    text: "當朋友問你關於我"
+  - time: 194.26
+    text: "我都會輕描淡寫彷彿沒愛過"
+  - time: 202.67
+    text: "其實我根本沒人說"
+  - time: 206.99
+    text: "其實我沒你不能活"
+  - time: 211.18
+    text: "其實我給你的愛比你想的多"
+  - time: 219.62
+    text: "其實我愛你比你想的多得多"

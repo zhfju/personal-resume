@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../schemas/project.schema.json
+slug: anon-entry
+order: 1
+featured: true
+draft: false
+
+title: "匿名投稿入口"
+period: "2024/7"
+status: completed
+category: "網頁前端"
+
+summary: "整合投稿須知與版規的入口導向網頁，讀完即可一鍵前往投稿表單。"
+role: "版面設計與前端實作"
+tags:
+  - HTML5
+  - CSS3
+  - JavaScript
+  - VanillaTilt.js
+
+layout: landscape
+
+media:
+  type: video
+  src: media/anon-demo.mp4
+  poster: media/anon-poster.jpg
+  width: 640
+  height: 360
+  alt: "匿名投稿入口操作影片"
+
+details:
+  overview: "把分散的投稿規則收進單一頁面，降低訪客從社群連結進站到送出表單的步驟。"
+  problem: "缺少統一入口時，訪客常略過版規說明或找不到對應表單。"
+  solution: "以條列須知搭配明確行動按鈕，讓使用者確認重點後直接前往表單。"
+  highlights:
+    - "分層呈現投稿前須知，減少長段文字負擔"
+    - "針對手機社群外開瀏覽器優化排版比例"
+  techStack:
+    - "HTML5"
+    - "CSS3"
+    - "JavaScript"
+    - "VanillaTilt.js（3D 傾斜卡片與光澤效果）"
+    - "Font Awesome 圖示庫"
+    - "GitHub Pages 靜態託管"

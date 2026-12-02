@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=./schemas/skills.schema.json
+heading: 技能與工具
+allLabel: 全部
+
+categories:
+  - id: code
+    label: 程式開發
+  - id: cloud
+    label: 雲端與版控
+  - id: tools
+    label: 自動化與筆記
+  - id: life
+    label: 創作與運動
+
+items:
+  - id: html5
+    name: HTML5
+    category: code
+    icon: html5
+    featured: true
+
+  - id: css3
+    name: CSS3
+    category: code
+    icon: css3
+    featured: true
+
+  - id: python
+    name: Python
+    category: code
+    icon: python
+    featured: true
+
+  - id: java
+    name: Java
+    category: code
+    icon: java
+    featured: true
+
+  - id: git-github
+    name: Git / GitHub
+    category: cloud
+    icon: git
+    featured: true
+
+  - id: supabase
+    name: Supabase
+    category: cloud
+    icon: supabase
+    featured: true
+
+  - id: cloudflare
+    name: Cloudflare
+    category: cloud
+    icon: cloudflare
+
+  - id: vercel
+    name: Vercel
+    category: cloud
+    icon: vercel
+
+  - id: tampermonkey
+    name: Tampermonkey
+    category: tools
+    icon: tampermonkey
+
+  - id: telegram-bot
+    name: Telegram Bot
+    category: tools
+    icon: telegram
+    featured: true
+
+  - id: obsidian
+    name: Obsidian
+    category: tools
+    icon: obsidian
+    featured: true
+
+  - id: prompt-eng
+    name: Prompt Eng.
+    category: tools
+    icon: prompt
+
+  - id: canva
+    name: Canva
+    category: life
+    icon: canva
+
+  - id: capcut
+    name: CapCut
+    category: life
+    icon: capcut
+
+  - id: badminton
+    name: 羽球
+    category: life
+    icon: badminton
+
+  - id: swimming
+    name: 游泳
+    category: life
+    icon: swimming

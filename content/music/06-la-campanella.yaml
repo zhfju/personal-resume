@@ -1,0 +1,9 @@
+# yaml-language-server: $schema=../schemas/music-track.schema.json
+id: la-campanella
+order: 6
+title: "La Campanella (S.141 No. 3)"
+artist: "Liszt · Toshiharu Kotaki"
+durationLabel: "04:19"
+durationSec: 259
+src: "audio/Liszt_La_Campanella(Vladimir_Mishchuk).m4a"
+lyrics: []

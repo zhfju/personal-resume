@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../schemas/article.schema.json
+# 文章範本（檔名以 _ 開頭會被自動忽略；新增文章請複製此檔並命名為 e.g. 04-my-note.yaml）
+
+slug: example-article
+order: 99
+draft: true
+title: "範例文章標題"
+publishedAt: "2026-12"
+readingTime: "3 分鐘閱讀"
+summary: "一句話摘要這篇文章想記錄的核心想法。"
+tags:
+  - 隨筆
+  - 開發筆記
+callout: "選填：文章內的重點摘要或引言。"
+paragraphs:
+  - "第一段內文……"
+  - "第二段內文……"
+# href: "https://example.com/external-post"  # 選填：若有設定則同時提供外部連結

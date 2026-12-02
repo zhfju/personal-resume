@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../schemas/music-track.schema.json
+id: olive
+order: 4
+title: "オリーブ / Olive"
+artist: "とた (Tota)"
+durationLabel: "04:35"
+durationSec: 275
+src: "audio/オリーブ／Olive.opus"
+lyrics:
+  - time: 14.24
+    text: "君の声にしがみついて"
+  - time: 18.30
+    text: "泳ぎ方を知ったよ"
+  - time: 21.04
+    text: "溺れそうな人集りで"
+  - time: 24.20
+    text: "ふたりが流れてた"
+  - time: 41.40
+    text: "蹲って小さくなった"
+  - time: 44.28
+    text: "折れた帆を抱えてる"
+  - time: 47.48
+    text: "ただ目が合って 軽くなる腕に"
+  - time: 51.08
+    text: "僕は少し困ったよ"
+  - time: 53.84
+    text: "走る指先で迎えに行くんだ"
+  - time: 61.50
+    text: "待たせすぎたね ごめん あのね、"
+  - time: 66.88
+    text: "君は永遠になった"
+  - time: 70.76
+    text: "白い譜面の上で"
+  - time: 73.20
+    text: "待ち合わせたみたいに"
+  - time: 77.44
+    text: "そこで笑っていて"
+  - time: 82.10
+    text: "踏み込んでしまうよ"
+  - time: 84.12
+    text: "君に会いたい"
+  - time: 87.96
+    text: "何度もこのペダルを そう つなぐよ"
+  - time: 107.72
+    text: "僕は漕いだ ただ漕いだ"
+  - time: 110.96
+    text: "軋むように息をした"
+  - time: 114.28
+    text: "いつもより軽くまわる足に"
+  - time: 117.64
+    text: "やっぱ寂しくなったよ"
+  - time: 120.52
+    text: "もし手を掴めてたら"
+  - time: 124.48
+    text: "そんなことばっかだ"
+  - time: 128.20
+    text: "待たせすぎたね ごめん"
+  - time: 130.52
+    text: "こんなにも好きだった"
+  - time: 134.93
+    text: "君は永遠になった"
+  - time: 139.80
+    text: "長い坂を越えて"
+  - time: 141.56
+    text: "その光を探すよ"
+  - time: 145.80
+    text: "僕は笑えるかな"
+  - time: 148.52
+    text: "踏み込んでしまえば"
+  - time: 152.36
+    text: "君に会いたい"
+  - time: 155.56
+    text: "それでもこのペダルで 連れて行くよ"
+  - time: 189.84
+    text: "君はさ 裸足のままで駆け出した"
+  - time: 193.40
+    text: "纏わりつく悪夢の後も眠った"
+  - time: 196.72
+    text: "そして星の並びと巡る 遠く 遠く"
+  - time: 202.90
+    text: "いつもそうだ 始まりの音なんだ"
+  - time: 205.76
+    text: "陽の下でも強く、絶えず光る蛍なんだ"
+  - time: 209.76
+    text: "そして若葉を運ぶ鳥だ 遠く 遠く"
+  - time: 215.76
+    text: "いつかモノクロの葉書を 風が運んだなら"
+  - time: 223.16
+    text: "何色が読めたの？ 何色でもいいけど"
+  - time: 228.48
+    text: "そのどれもきっと 君に似合うから"
+  - time: 236.80
+    text: "言葉にならないまま 弾き溜めるよ"
+  - time: 252.92
+    text: "君の声にしがみついて"
+  - time: 256.56
+    text: "泳ぎ方を知ったよ"
+  - time: 259.40
+    text: "もがいていた足で進んだ"
+  - time: 262.24
+    text: "今 砂に立っている"

@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=./schemas/timeline.schema.json
+heading: 學習與經歷
+
+items:
+  - id: freshman-medical-informatics
+    period: "2026 – 現在"
+    stage: "大一 · 醫學資訊"
+    title: "Java 與「網站安全設定分析工具」專題"
+    summary: "修習 Java 程式設計，參與系上專題開發網站安全設定分析工具，檢視網頁資安組態與防護風險。"
+    tags:
+      - Java
+      - 網站安全分析
+      - 醫學資訊
+
+  - id: highschool-clubs
+    period: "2023 – 2026"
+    stage: "高中"
+    title: "前端切版自學・程式社與羽球社"
+    summary: "自學 HTML / CSS 前端排版與互動設計，參加程式社學習 Java 語法基礎，課餘固定參與羽球社。"
+    tags:
+      - HTML / CSS
+      - Java
+      - 程式社
+      - 羽球社
+
+  - id: juniorhigh-maker
+    period: "2020 – 2023"
+    stage: "國中"
+    title: "程式設計社：Arduino、micro:bit 與 3D 建模"
+    summary: "實作 Arduino 與 micro:bit 微控制器感測裝置，並學習 3D 數位建模與 3D 列印。"
+    tags:
+      - Arduino
+      - micro:bit
+      - 3D 建模與列印

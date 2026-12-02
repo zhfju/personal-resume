@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=../schemas/music-track.schema.json
+# 音樂與歌詞範本（檔名以 _ 開頭會被自動忽略；新增歌曲請複製此檔並命名為 e.g. 06-new-track.yaml）
+
+id: example-track
+order: 99
+hidden: false
+title: "範例曲目名稱"
+artist: "zhou"
+durationLabel: "02:30"
+durationSec: 150
+# src: "media/example.mp3"   # 選填：若未提供音檔，會自動以環境合成器演奏
+bpm: 72
+chordRoot: C4                # 支援：C4 | F3 | A3 | G3
+lyrics:
+  - time: 0
+    text: "第一句歌詞（時間單位為秒）"
+  - time: 10
+    text: "第二句歌詞"

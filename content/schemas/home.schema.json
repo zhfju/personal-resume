@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "titleLines": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "intro": {
+      "type": "string",
+      "minLength": 1
+    },
+    "avatar": {
+      "type": "object",
+      "properties": {
+        "alt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mode": {
+          "default": "emblem",
+          "type": "string",
+          "enum": [
+            "emblem",
+            "image"
+          ]
+        },
+        "src": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "alt",
+        "mode"
+      ],
+      "additionalProperties": false
+    },
+    "cards": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "caption": {
+            "type": "string",
+            "minLength": 1
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "countOf": {
+            "type": "string",
+            "enum": [
+              "projects",
+              "skills",
+              "skillCategories",
+              "timeline",
+              "articles"
+            ]
+          },
+          "to": {
+            "type": "string",
+            "enum": [
+              "/",
+              "/about",
+              "/projects",
+              "/articles",
+              "/friends",
+              "/contact",
+              "/sources"
+            ]
+          },
+          "href": {
+            "type": "string",
+            "minLength": 1
+          },
+          "external": {
+            "type": "boolean"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "default",
+              "warm"
+            ]
+          },
+          "hidden": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "music": {
+      "type": "object",
+      "properties": {
+        "heading": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tracks": {
+          "default": [],
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "order": {
+                "default": 0,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "hidden": {
+                "default": false,
+                "type": "boolean"
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "artist": {
+                "type": "string",
+                "minLength": 1
+              },
+              "durationLabel": {
+                "type": "string",
+                "minLength": 1
+              },
+              "durationSec": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "src": {
+                "type": "string",
+                "minLength": 1
+              },
+              "cover": {
+                "type": "string",
+                "minLength": 1
+              },
+              "bpm": {
+                "default": 72,
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              "chordRoot": {
+                "default": "C4",
+                "type": "string",
+                "enum": [
+                  "C4",
+                  "F3",
+                  "A3",
+                  "G3"
+                ]
+              },
+              "lyrics": {
+                "default": [],
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "time": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "time",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "order",
+              "hidden",
+              "id",
+              "title",
+              "durationLabel",
+              "durationSec",
+              "bpm",
+              "chordRoot",
+              "lyrics"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "heading",
+        "tracks"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "title",
+    "intro",
+    "avatar",
+    "cards",
+    "music"
+  ],
+  "additionalProperties": false
+}

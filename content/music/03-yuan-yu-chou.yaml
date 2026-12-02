@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../schemas/music-track.schema.json
+id: yuan-yu-chou
+order: 3
+title: "願與愁"
+artist: "林俊傑"
+durationLabel: "04:30"
+durationSec: 270
+src: "audio/願與愁.mp3"
+lyrics:
+  - time: 28.41
+    text: "歲月在默數三四五六 第六天以後"
+  - time: 35.19
+    text: "人們開始存在宇宙 黑夜和白晝"
+  - time: 42.51
+    text: "呼吸第一口氣的咽喉 最怕命運小偷"
+  - time: 48.56
+    text: "壞和美好我用血肉 去感受"
+  - time: 54.95
+    text: "問宿命是否 再多久 再持久 再永久"
+  - time: 58.56
+    text: "抵不了不朽"
+  - time: 61.55
+    text: "戀人從揮手 到牽手 到放手 到揮手"
+  - time: 64.68
+    text: "就該足够"
+  - time: 68.33
+    text: "對夜的長吼 我胸口 的傷口 隨風陳舊"
+  - time: 72.63
+    text: "你我終會淪為塵埃漂流"
+  - time: 76.93
+    text: "等待花季烟雨稠 再化降水駐守"
+  - time: 83.88
+    text: "屬於你的願與愁"
+  - time: 101.43
+    text: "時間在倒數你在左右 多想踩碎沙漏"
+  - time: 108.11
+    text: "但能同時在同個宇宙 就不求滯留"
+  - time: 115.33
+    text: "呼吸下一口氣的預謀 終究會被沒收 oh"
+  - time: 122.04
+    text: "漫天風雪我陪你顫抖 我們別回頭"
+  - time: 127.78
+    text: "問宿命是否 再多久 再持久 再永久"
+  - time: 131.47
+    text: "抵不了不朽"
+  - time: 134.85
+    text: "戀人從揮手 到牽手 到放手 到揮手"
+  - time: 138.19
+    text: "就該足够"
+  - time: 141.44
+    text: "對夜的長吼 我胸口 的傷口 隨風陳舊"
+  - time: 145.18
+    text: "你我終會淪為塵埃漂流"
+  - time: 149.96
+    text: "等待花季烟雨稠 再化降水駐守"
+  - time: 156.75
+    text: "屬於你的願與愁"
+  - time: 161.83
+    text: "能愛多久 想多久 是多久 是永久"
+  - time: 164.85
+    text: "愛過就不朽"
+  - time: 167.85
+    text: "那我不走 不分手 不放手 不揮手"
+  - time: 171.21
+    text: "十指緊扣"
+  - time: 174.56
+    text: "分岔路口 我傷口 貪與渴求"
+  - time: 178.48
+    text: "渺小微弱像塵埃漂流"
+  - time: 183.31
+    text: "等待花季烟雨稠 再化降水駐守"
+  - time: 189.99
+    text: "屬於你的願與愁"
+  - time: 195.05
+    text: "分岔路口 我胸口 的傷口 貪與渴求"
+  - time: 199.01
+    text: "渺小微弱像塵埃漂流"
+  - time: 203.54
+    text: "等待花季烟雨稠 再化降水駐守"
+  - time: 210.52
+    text: "只為重逢的 時候"
