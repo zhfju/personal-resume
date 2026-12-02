@@ -6,6 +6,7 @@ order: 99
 hidden: false
 title: "範例曲目名稱"
 artist: "zhou"
+# sourceUrl: "https://example.com/release"  # 選填：來源頁的曲目連結
 durationLabel: "02:30"
 durationSec: 150
 # src: "media/example.mp3"   # 選填：若未提供音檔，會自動以環境合成器演奏

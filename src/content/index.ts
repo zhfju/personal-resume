@@ -85,6 +85,7 @@ export const home: Readonly<HomeContent> = {
   },
 };
 export const musicTracks: readonly MusicTrack[] = visibleMusicTracks;
+export const friendsWithAvatars = site.friends.items.filter((friend) => friend.avatar);
 export const articles: readonly ArticleItem[] = visibleArticles;
 export const profile: Readonly<ProfileContent> = parsedProfile;
 export const skills: Readonly<SkillsContent> = {

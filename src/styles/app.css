@@ -430,34 +430,6 @@
   }
 }
 
-@keyframes horizontalParallax {
-  from {
-    transform: translateX(28px);
-  }
-
-  to {
-    transform: translateX(-28px);
-  }
-}
-
-@keyframes horizontalCardFocus {
-  entry 0% {
-    opacity: 0.14;
-    transform: translateX(34px) scale(0.92);
-  }
-
-  entry 90%,
-  contain 65% {
-    opacity: 1;
-    transform: translateX(0) scale(1);
-  }
-
-  exit 100% {
-    opacity: 0.14;
-    transform: translateX(-34px) scale(0.92);
-  }
-}
-
 .site-sidebar-shell {
   view-transition-name: site-sidebar;
 }
@@ -727,16 +699,6 @@
         animation: none;
       }
 
-      .project-h-card {
-        animation: horizontalCardFocus linear both;
-        animation-timeline: view(inline);
-      }
-
-      .project-h-parallax {
-        animation: horizontalParallax linear both;
-        animation-timeline: view(inline);
-        animation-range: entry 0% exit 100%;
-      }
     }
   }
 }

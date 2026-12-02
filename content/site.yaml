@@ -41,31 +41,48 @@ friends:
       href: https://justafish1233.github.io/afish-web/
       avatar: media/justafish-avatar.jpg
       description: 這就是被大佬包圍的感覺嗎
+    - name: wow肯德基爺爺欸
+      href: https://wowkfccc.link/
+      avatar: media/kfc.jpeg
+      description: 大佬別電，群除我佬
 
 
 
 sources:
   heading: 來源與授權
   emptyText: 目前還沒有收錄的來源。
+  friendAvatarsHeading: 友站頭像對應站點
+  musicCredits:
+    heading: 首頁音樂
+    note: 曲目依歌單標示演出者。錄音、詞曲與歌詞的權利分屬各權利人。
   items:
+    - name: 前端套件授權全文
+      href: third-party-notices.txt
+      description: 隨網站 JavaScript 發布的套件版本、著作權聲明與授權條款，包含 React、Base UI、TanStack Router、clsx、tailwind-merge 及其相依套件。
+    - name: 字型、標誌與樣式授權
+      href: asset-notices.txt
+      description: 字型授權來源、品牌圖示出處，以及樣式與建置工具的授權聲明。
     - name: Sonic Topography
-      href: https://github.com/yin-yizhen/sonic-topography
-      description: 首頁音波地形與透視歌詞時間軸的視覺靈感來源（原作者保留非商業個人學習與展示授權）。
+      href: https://github.com/yin-yizhen/sonic-topography/blob/master/LICENSE
+      description: 首頁音波地形與透視歌詞的視覺靈感。原專案採 Non-Commercial Learning License，商業使用須取得著作權人書面許可。
     - name: Simple Icons
       href: https://simpleicons.org/
-      description: 技能與工具箱及聯絡連結使用的品牌向量圖示（HTML5、CSS3、Python、Git、GitHub、Instagram、Supabase、Cloudflare、Vercel、Tampermonkey、Telegram、Obsidian）；依 CC0 1.0 授權釋出，品牌商標權歸各原公司所有。
+      description: 技能與聯絡連結使用的單色品牌圖示。圖庫採 CC0 1.0，各品牌標誌另依原作者條款與商標規範使用。
     - name: Lucide
-      href: https://lucide.dev/
-      description: 全站導覽、箭頭、複製回饋與操作按鈕使用的開源線條圖示庫（ISC License）。
+      href: https://lucide.dev/license
+      description: 介面圖示由 Lucide 貢獻者以 ISC 授權釋出，沿用自 Feather 的圖示由 Cole Bemis 以 MIT 授權釋出。
     - name: Google Fonts
       href: https://fonts.google.com/
       description: 品牌字標使用 Bricolage Grotesque，標題與內文搭配 Newsreader、Plus Jakarta Sans、Noto Serif TC、Noto Sans TC 與 JetBrains Mono（皆為 SIL Open Font License 1.1）。
     - name: Vercount
       href: https://github.com/EvanNotFound/vercount
       description: 內頁頁尾使用的公開網站瀏覽與訪客計數服務（GPL-3.0 License）。
-    - name: React & Vite
+    - name: React
       href: https://react.dev/
-      description: 網站前端元件與建置核心，搭配 TypeScript 與 Zod（MIT License）及 yaml（ISC License）。
+      description: React 與 React DOM 提供元件和瀏覽器渲染，採 MIT 授權。
+    - name: Vite
+      href: https://vite.dev/
+      description: Vite 建置工具採 MIT 授權。TypeScript 採 Apache-2.0，建置期使用的 Zod 採 MIT、yaml 採 ISC 授權。
     - name: TanStack Router
       href: https://tanstack.com/router
       description: 全站型別安全檔案式路由與跨頁標題轉場管理（MIT License）。
@@ -77,7 +94,7 @@ sources:
       description: 全站 CSS-first 設計 Token、排版與響應式樣式系統（MIT License）。
     - name: 本站原始碼
       href: https://github.com/zhfju/personal-resume
-      description: 在 GitHub 查看個人網站原始碼與完整修改紀錄。
+      description: zhou 的線條貓標誌、作品展示錄影與封面，以及網站的原始碼與修改紀錄。
 
 footer:
   counter:

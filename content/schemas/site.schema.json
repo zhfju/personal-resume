@@ -191,8 +191,19 @@
                 "minLength": 1
               },
               "href": {
-                "type": "string",
-                "format": "uri"
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  {
+                    "type": "string",
+                    "enum": [
+                      "third-party-notices.txt",
+                      "asset-notices.txt"
+                    ]
+                  }
+                ]
               },
               "description": {
                 "type": "string",
@@ -210,6 +221,28 @@
             ],
             "additionalProperties": false
           }
+        },
+        "musicCredits": {
+          "type": "object",
+          "properties": {
+            "heading": {
+              "type": "string",
+              "minLength": 1
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "heading",
+            "note"
+          ],
+          "additionalProperties": false
+        },
+        "friendAvatarsHeading": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "required": [

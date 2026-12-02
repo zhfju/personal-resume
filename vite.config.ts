@@ -29,6 +29,7 @@ function ghPagesSpaFallback(): Plugin {
 
 export default defineConfig({
   base,
+  build: { license: { fileName: 'third-party-notices.txt' } },
   plugins: [
     tanstackRouter({
       target: 'react',

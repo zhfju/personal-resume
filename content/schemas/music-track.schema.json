@@ -24,6 +24,11 @@
       "type": "string",
       "minLength": 1
     },
+    "sourceUrl": {
+      "type": "string",
+      "format": "uri",
+      "description": "曲目發行資訊或原始影音頁面"
+    },
     "durationLabel": {
       "type": "string",
       "minLength": 1

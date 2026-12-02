@@ -8,15 +8,25 @@ export const iconKeySchema = z.enum(ICON_KEYS);
 
 const nonEmptyString = z.string().trim().min(1);
 
+const directoryItemSchema = z.object({
+  name: nonEmptyString,
+  href: z.httpUrl(),
+  description: nonEmptyString.optional(),
+  avatar: nonEmptyString.describe('頭像網址，或 public/ 下的相對路徑，例如 media/friend.webp').optional(),
+});
+
 const linkDirectorySchema = z.object({
   heading: nonEmptyString,
   emptyText: nonEmptyString,
-  items: z.array(z.object({
-    name: nonEmptyString,
-    href: z.httpUrl(),
-    description: nonEmptyString.optional(),
-    avatar: nonEmptyString.describe('頭像網址，或 public/ 下的相對路徑，例如 media/friend.webp').optional(),
+  items: z.array(directoryItemSchema),
+});
+
+const sourcesSchema = linkDirectorySchema.extend({
+  items: z.array(directoryItemSchema.extend({
+    href: z.union([z.httpUrl(), z.enum(['third-party-notices.txt', 'asset-notices.txt'])]),
   })),
+  musicCredits: z.object({ heading: nonEmptyString, note: nonEmptyString }).optional(),
+  friendAvatarsHeading: nonEmptyString.optional(),
 });
 
 export type LinkDirectoryContent = z.infer<typeof linkDirectorySchema>;
@@ -54,7 +64,7 @@ export const siteSchema = z.object({
   lang: nonEmptyString.default('zh-Hant'),
   articles: articleDirectorySchema,
   friends: linkDirectorySchema,
-  sources: linkDirectorySchema,
+  sources: sourcesSchema,
   nav: z
     .array(
       z.object({
@@ -314,6 +324,7 @@ export const musicTrackSchema = z.object({
   id: nonEmptyString,
   title: nonEmptyString,
   artist: nonEmptyString.optional(),
+  sourceUrl: z.httpUrl().describe('曲目發行資訊或原始影音頁面').optional(),
   durationLabel: nonEmptyString,
   durationSec: z.number().int().positive(),
   src: nonEmptyString.optional(),

@@ -46,6 +46,7 @@ function ProjectsIndexPage() {
     const startLerp = () => {
       if (reducedMotion.matches) {
         el.scrollLeft = targetLeft;
+        el.style.scrollSnapType = '';
         return;
       }
       if (rafId !== null) return;
@@ -178,7 +179,7 @@ function ProjectsIndexPage() {
               index={index}
               variant="grid"
               topRule={index > 0}
-              className="scroll-reveal project-h-card lg:w-[min(540px,46vw)] lg:shrink-0 lg:snap-start"
+              className="scroll-reveal lg:w-[min(540px,46vw)] lg:shrink-0 lg:snap-start"
             />
           ))}
         </div>

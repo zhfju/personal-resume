@@ -110,6 +110,9 @@ function main() {
   assertCrossReferences({ skills, timeline, projects, musicTracks, articles, home });
 
   assertPublicAssetExists(site.favicon, 'content/site.yaml (favicon)');
+  for (const [index, source] of site.sources.items.entries()) {
+    assertPublicAssetExists(source.href, `content/site.yaml (sources.items.${index}.href)`);
+  }
   for (const [index, friend] of site.friends.items.entries()) {
     assertPublicAssetExists(friend.avatar, `content/site.yaml (friends.items.${index}.avatar)`);
   }

@@ -51,6 +51,8 @@ pnpm content:schema
 | `content/timeline.yaml` | 學習與經歷時間軸（支援標籤、亮點列表與外部連結） |
 | `content/projects/*.yaml` | 每件作品獨立一個檔案；可參考 `content/projects/_template.yaml` 新增作品 |
 
+來源頁從可見的音樂 YAML 讀取曲名、演出者與選填的 `sourceUrl`，並依友站的 `avatar` 欄位列出頭像對應站點。Vite 會將實際打包的套件聲明寫入 `dist/third-party-notices.txt`。更新套件後可將該檔同步至 `public/third-party-notices.txt`，供開發伺服器使用。更換字型或品牌圖示時，一併更新 `public/asset-notices.txt`。
+
 ### 新增一件作品的步驟
 
 1. 複製 `content/projects/_template.yaml` 為 `content/projects/<your-slug>.yaml`（檔名勿以 `_` 開頭）。

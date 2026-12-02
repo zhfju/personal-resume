@@ -3,6 +3,7 @@ id: qishi
 order: 2
 title: "其實"
 artist: "薛之謙"
+sourceUrl: "https://www.youtube.com/watch?v=_jqRIUc26Wc"
 durationLabel: "03:57"
 durationSec: 237
 src: "audio/其實.mp3"

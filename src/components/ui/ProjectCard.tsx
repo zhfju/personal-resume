@@ -40,7 +40,7 @@ export function ProjectCard({
         className,
       )}
     >
-      <div className={cn('project-h-parallax', isWide && 'xl:col-span-7')}>
+      <div className={cn(isWide && 'xl:col-span-7')}>
         <VideoStage media={project.media} layout={project.layout} className="project-overview-stage" />
       </div>
 
