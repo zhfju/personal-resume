@@ -2,6 +2,7 @@ import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { ArticleLink } from '@/components/ui/ArticleLink';
 import { getAdjacentArticles, getArticleBySlug } from '@/content';
+import { resolveAssetUrl } from '@/lib/assets';
 import { AppIcon } from '@/lib/icons';
 import { usePageTitle } from '@/lib/use-page-title';
 
@@ -46,13 +47,58 @@ function ArticleDetailPage() {
         </header>
 
         <div key={article.slug} className="article-reader-body grid gap-[1.45em] pt-7 text-base leading-[1.95] sm:pt-9 sm:text-[1.1rem]">
-          {article.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
           {article.callout && (
-            <blockquote className="my-2 border-l-2 border-rule pl-5 font-serif text-[1.12em] leading-[1.75] text-pretty sm:pl-6">
+            <blockquote className="my-2 border-l-2 border-rule pl-5 font-serif text-[1.05em] leading-[1.75] text-pretty text-ink-secondary sm:pl-6">
               {article.callout}
             </blockquote>
           )}
+          {article.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+          {article.sections.map((section, sectionIndex) => (
+            <section key={sectionIndex} className="mt-3 grid gap-[1em] border-t border-rule pt-6">
+              <h2 className="font-serif text-[1.28em] leading-snug font-semibold text-ink">
+                {section.heading}
+              </h2>
+              {section.paragraphs.map((paragraph, pIndex) => (
+                <p key={pIndex}>{paragraph}</p>
+              ))}
+            </section>
+          ))}
         </div>
+
+        {article.attachments.length > 0 && (
+          <section aria-label="附件下載" className="mt-10 border-t border-rule pt-7">
+            <div className="mb-4 flex items-center gap-2 text-xs tracking-wider text-muted uppercase">
+              <AppIcon name="file-text" className="size-3.5" />
+              <span>相關檔案下載</span>
+            </div>
+            <ul className="divide-y divide-rule border-y border-rule">
+              {article.attachments.map((attachment, index) => (
+                <li key={`${attachment.href}-${index}`}>
+                  <a
+                    href={resolveAssetUrl(attachment.href)}
+                    download
+                    className="article-sweep-row group relative flex min-h-12 items-center justify-between gap-4 py-3 text-sm transition-colors hover:text-ink"
+                  >
+                    <span className="flex min-w-0 items-center gap-3">
+                      {attachment.group && (
+                        <span className="shrink-0 font-mono text-[11px] text-muted uppercase">
+                          {attachment.group}
+                        </span>
+                      )}
+                      <span className="truncate font-medium text-ink-secondary group-hover:text-ink">
+                        {attachment.label}
+                      </span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-2 font-mono text-xs text-muted group-hover:text-accent">
+                      {attachment.format && <span className="uppercase">{attachment.format}</span>}
+                      <AppIcon name="download" className="size-4" />
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
       </article>
 

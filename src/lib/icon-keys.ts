@@ -4,6 +4,8 @@ export const ICON_KEYS = [
   'github',
   'instagram',
   'external-link',
+  'download',
+  'file-text',
   'copy',
   'check',
   'arrow-left',

@@ -15,4 +15,13 @@ callout: "選填：文章內的重點摘要或引言。"
 paragraphs:
   - "第一段內文……"
   - "第二段內文……"
+# sections:
+#   - heading: "1. 章節標題"
+#     paragraphs:
+#       - "章節內容……"
+# attachments:
+#   - label: "講義 PDF"
+#     href: "files/example.pdf"
+#     format: "PDF"
+#     group: "講義"
 # href: "https://example.com/external-post"  # 選填：若有設定則同時提供外部連結

@@ -128,6 +128,15 @@ function main() {
     assertPublicAssetExists(project.media.poster, `content/projects/${project.slug}.yaml (media.poster)`);
   }
 
+  for (const article of articles) {
+    for (const [index, attachment] of article.attachments.entries()) {
+      assertPublicAssetExists(
+        attachment.href,
+        `content/articles/${article.slug} (attachments.${index}.href)`,
+      );
+    }
+  }
+
   console.log(
     `[content:check] OK — site.yaml, profile.yaml, ${skills.items.length} skills (${skills.categories.length} categories), ${timeline.items.length} timeline items, ${projects.length} projects, ${musicTracks.length} music tracks, ${articles.length} articles verified.`,
   );

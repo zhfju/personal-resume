@@ -41,6 +41,24 @@ export const articleSchema = z.object({
   summary: nonEmptyString,
   tags: z.array(nonEmptyString).default([]),
   paragraphs: z.array(nonEmptyString).min(1),
+  sections: z
+    .array(
+      z.object({
+        heading: nonEmptyString,
+        paragraphs: z.array(nonEmptyString).min(1),
+      }),
+    )
+    .default([]),
+  attachments: z
+    .array(
+      z.object({
+        label: nonEmptyString,
+        href: nonEmptyString,
+        format: nonEmptyString.optional(),
+        group: nonEmptyString.optional(),
+      }),
+    )
+    .default([]),
   callout: nonEmptyString.optional(),
   href: z.httpUrl().optional(),
 });
