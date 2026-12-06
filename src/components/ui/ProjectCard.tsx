@@ -1,3 +1,6 @@
+import { Link } from '@tanstack/react-router';
+import { Play } from 'lucide-react';
+import { useState } from 'react';
 import { InternalAction } from '@/components/ui/ActionLink';
 import { VideoStage } from '@/components/ui/VideoStage';
 import { PROJECT_STATUS_LABELS } from '@/content';
@@ -21,6 +24,9 @@ export function ProjectCard({
   className,
 }: ProjectCardProps) {
   const isWide = variant === 'wide';
+  const [previewing, setPreviewing] = useState(false);
+  const { media } = project;
+  const cover = media.type === 'image' ? media.src : media.poster;
 
   const indexLabel = index !== undefined ? String(index + 1).padStart(2, '0') : undefined;
 
@@ -32,6 +38,7 @@ export function ProjectCard({
 
   return (
     <article
+      data-project-slug={project.slug}
       className={cn(
         topRule && 'border-t border-rule pt-7 sm:pt-8',
         isWide
@@ -40,8 +47,22 @@ export function ProjectCard({
         className,
       )}
     >
-      <div className={cn(isWide && 'xl:col-span-7')}>
-        <VideoStage media={project.media} layout={project.layout} className="project-overview-stage" />
+      <div className={cn('relative', isWide && 'xl:col-span-7')}>
+        {cover && !previewing ? (
+          <>
+            <Link to="/projects/$slug" params={{ slug: project.slug }} aria-label={`查看${project.title}`} className="block">
+              <VideoStage media={{ ...media, type: 'image', src: cover }} layout={project.layout} projectSlug={project.slug} className="project-overview-stage" />
+            </Link>
+            {media.type === 'video' && (
+              <button type="button" aria-label={`預覽${project.title}影片`} onClick={() => setPreviewing(true)}
+                className="absolute right-2 bottom-2 grid size-11 cursor-pointer place-items-center rounded-full bg-surface-solid text-ink">
+                <Play className="size-4" aria-hidden="true" />
+              </button>
+            )}
+          </>
+        ) : (
+          <VideoStage media={media} layout={project.layout} projectSlug={project.slug} eager={previewing} autoPlay={previewing} className="project-overview-stage" />
+        )}
       </div>
 
       <div className={cn('flex min-w-0 flex-1 flex-col gap-3', isWide && 'xl:col-span-5')}>

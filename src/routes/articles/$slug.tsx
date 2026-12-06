@@ -1,4 +1,6 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import { ArticleSectionRenderer } from '@/components/articles/ArticleSectionRenderer';
+import { InlineRichText } from '@/components/articles/InlineRichText';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { ArticleLink } from '@/components/ui/ArticleLink';
 import { getAdjacentArticles, getArticleBySlug } from '@/content';
@@ -32,8 +34,8 @@ function ArticleDetailPage() {
         <span className="article-link-text">返回文章列表</span>
       </Link>
 
-      <article className="article-reader mt-6 sm:mt-9">
-        <header className="grid gap-4 border-b border-rule pb-6 sm:gap-5 sm:pb-8">
+      <article className="article-reader mt-6 min-w-0 sm:mt-9">
+        <header className="grid grid-cols-[minmax(0,1fr)] gap-4 border-b border-rule pb-6 sm:gap-5 sm:pb-8">
           <h1 style={{ viewTransitionName: `article-${article.slug}` }} className="w-fit [view-transition-class:article-heading] font-serif text-[clamp(1.85rem,1.3rem+1.75vw,2.85rem)] leading-[1.32] font-semibold tracking-tight text-balance">
             {article.title}
           </h1>
@@ -46,21 +48,26 @@ function ArticleDetailPage() {
           </div>
         </header>
 
-        <div key={article.slug} className="article-reader-body grid gap-[1.45em] pt-7 text-base leading-[1.95] sm:pt-9 sm:text-[1.1rem]">
+        <div key={article.slug} className="article-reader-body grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[1.45em] pt-7 text-base leading-[1.95] sm:pt-9 sm:text-[1.1rem]">
           {article.callout && (
-            <blockquote className="my-2 border-l-2 border-rule pl-5 font-serif text-[1.05em] leading-[1.75] text-pretty text-ink-secondary sm:pl-6">
-              {article.callout}
+            <blockquote className="my-2 min-w-0 border-l-2 border-rule pl-5 font-serif text-[1.05em] leading-[1.75] text-pretty text-ink-secondary sm:pl-6">
+              <InlineRichText text={article.callout} />
             </blockquote>
           )}
-          {article.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+          {article.paragraphs.map((paragraph, index) => (
+            <p key={index} className="min-w-0">
+              <InlineRichText text={paragraph} />
+            </p>
+          ))}
           {article.sections.map((section, sectionIndex) => (
-            <section key={sectionIndex} className="mt-3 grid gap-[1em] border-t border-rule pt-6">
+            <section key={sectionIndex} className="mt-3 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[1em] border-t border-rule pt-6">
               <h2 className="font-serif text-[1.28em] leading-snug font-semibold text-ink">
                 {section.heading}
               </h2>
-              {section.paragraphs.map((paragraph, pIndex) => (
-                <p key={pIndex}>{paragraph}</p>
-              ))}
+              <ArticleSectionRenderer
+                paragraphs={section.paragraphs}
+                blocks={section.blocks ?? []}
+              />
             </section>
           ))}
         </div>

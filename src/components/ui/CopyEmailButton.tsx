@@ -3,6 +3,7 @@ import { AppTooltip } from '@/components/ui/AppTooltip';
 import { Button, type ButtonSize, type ButtonVariant } from '@/components/ui/Button';
 import { useAppToast } from '@/components/ui/ToastProvider';
 import { cn } from '@/lib/cn';
+import { copyText } from '@/lib/copy';
 import { AppIcon } from '@/lib/icons';
 
 interface CopyEmailButtonProps {
@@ -14,32 +15,6 @@ interface CopyEmailButtonProps {
   variant?: ButtonVariant;
   size?: ButtonSize;
   className?: string;
-}
-
-async function copyText(text: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch {
-    // Fall back to execCommand below
-  }
-
-  try {
-    const textarea = document.createElement('textarea');
-    textarea.value = text;
-    textarea.setAttribute('readonly', '');
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
-    document.body.appendChild(textarea);
-    textarea.select();
-    const ok = document.execCommand('copy');
-    document.body.removeChild(textarea);
-    return ok;
-  } catch {
-    return false;
-  }
 }
 
 export function CopyEmailButton({

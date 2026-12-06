@@ -31,6 +31,121 @@ const sourcesSchema = linkDirectorySchema.extend({
 
 export type LinkDirectoryContent = z.infer<typeof linkDirectorySchema>;
 
+const articleParagraphBlockSchema = z.object({
+  type: z.literal('paragraph'),
+  text: nonEmptyString,
+});
+
+const articleCodeBlockSchema = z.object({
+  type: z.literal('code'),
+  language: nonEmptyString.optional(),
+  label: nonEmptyString.optional(),
+  code: nonEmptyString,
+});
+
+const articleListBlockSchema = z.object({
+  type: z.literal('list'),
+  ordered: z.boolean().default(false),
+  items: z
+    .array(
+      z.object({
+        title: nonEmptyString.optional(),
+        text: nonEmptyString,
+      }),
+    )
+    .min(1),
+});
+
+const articleTableBlockSchema = z.object({
+  type: z.literal('table'),
+  caption: nonEmptyString.optional(),
+  headers: z.array(nonEmptyString).min(1),
+  rows: z.array(z.array(nonEmptyString).min(1)).min(1),
+});
+
+const articleNoteBlockSchema = z.object({
+  type: z.literal('note'),
+  title: nonEmptyString.optional(),
+  text: nonEmptyString,
+  tone: z.enum(['default', 'warm']).default('default'),
+});
+
+const articlePdfEofLabBlockSchema = z.object({
+  type: z.literal('lab-pdf-eof'),
+  title: nonEmptyString,
+  description: nonEmptyString,
+  fileName: nonEmptyString,
+  cleanFileName: nonEmptyString,
+  payloadHex: z.array(nonEmptyString).min(1),
+  payloadAscii: nonEmptyString,
+  paddingCount: z.number().int().min(1).max(24),
+  errorText: nonEmptyString,
+  successText: nonEmptyString,
+  actionLabel: nonEmptyString,
+  resetLabel: nonEmptyString,
+});
+
+const articlePdfHashLabBlockSchema = z.object({
+  type: z.literal('lab-pdf-hash'),
+  title: nonEmptyString,
+  description: nonEmptyString,
+  rawPrefixExample: nonEmptyString,
+  samples: z
+    .array(
+      z.object({
+        id: nonEmptyString,
+        label: nonEmptyString,
+        hash: nonEmptyString,
+        version: nonEmptyString,
+        cipher: nonEmptyString,
+        mode: nonEmptyString,
+        note: nonEmptyString,
+      }),
+    )
+    .min(1),
+});
+
+const articleHashcatLabBlockSchema = z.object({
+  type: z.literal('lab-hashcat-mask'),
+  title: nonEmptyString,
+  description: nonEmptyString,
+  modes: z
+    .array(
+      z.object({
+        mode: nonEmptyString,
+        label: nonEmptyString,
+      }),
+    )
+    .min(1),
+  presets: z
+    .array(
+      z.object({
+        id: nonEmptyString,
+        label: nonEmptyString,
+        mask: nonEmptyString,
+        incrementMin: z.number().int().positive().optional(),
+        incrementMax: z.number().int().positive().optional(),
+        customCharset1: nonEmptyString.optional(),
+        sampleCrack: nonEmptyString,
+        note: nonEmptyString,
+      }),
+    )
+    .min(1),
+});
+
+export const articleBlockSchema = z.discriminatedUnion('type', [
+  articleParagraphBlockSchema,
+  articleCodeBlockSchema,
+  articleListBlockSchema,
+  articleTableBlockSchema,
+  articleNoteBlockSchema,
+  articlePdfEofLabBlockSchema,
+  articlePdfHashLabBlockSchema,
+  articleHashcatLabBlockSchema,
+]);
+
+export type ArticleBlock = z.infer<typeof articleBlockSchema>;
+
 export const articleSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/, 'Slug must be lowercase alphanumeric with hyphens'),
   order: z.number().int().default(0),
@@ -43,10 +158,15 @@ export const articleSchema = z.object({
   paragraphs: z.array(nonEmptyString).min(1),
   sections: z
     .array(
-      z.object({
-        heading: nonEmptyString,
-        paragraphs: z.array(nonEmptyString).min(1),
-      }),
+      z
+        .object({
+          heading: nonEmptyString,
+          paragraphs: z.array(nonEmptyString).default([]),
+          blocks: z.array(articleBlockSchema).default([]),
+        })
+        .refine((section) => section.paragraphs.length > 0 || section.blocks.length > 0, {
+          message: 'Article section must contain at least one paragraph or block.',
+        }),
     )
     .default([]),
   attachments: z

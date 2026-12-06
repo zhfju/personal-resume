@@ -14,8 +14,7 @@ function ProjectsIndexPage() {
     const el = trackRef.current;
     if (!el) return;
 
-    el.scrollLeft = 0;
-    let targetLeft = 0;
+    let targetLeft = el.scrollLeft;
     let rafId: number | null = null;
     let snapTimer: number | undefined;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -170,6 +169,7 @@ function ProjectsIndexPage() {
 
         <div
           ref={trackRef}
+          data-scroll-restoration-id="projects-gallery"
           className="project-overview relative grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2 lg:flex lg:min-h-0 lg:flex-1 lg:flex-row lg:flex-nowrap lg:items-center lg:gap-14 lg:overflow-x-auto lg:snap-x lg:snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {projects.map((project, index) => (

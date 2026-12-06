@@ -101,6 +101,7 @@ function ProjectDetailPage() {
 
         <section className="scroll-parallax">
           <VideoStage
+            projectSlug={project.slug}
             media={project.media}
             layout={project.layout}
             eager

@@ -7,14 +7,19 @@ interface VideoStageProps {
   media: ProjectContent['media'];
   layout: ProjectContent['layout'];
   eager?: boolean;
+  autoPlay?: boolean;
+  projectSlug?: string;
   className?: string;
 }
 
-export function VideoStage({ media, layout, eager = false, className }: VideoStageProps) {
+export function VideoStage({ media, layout, eager = false, autoPlay, projectSlug, className }: VideoStageProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const resolvedSrc = resolveAssetUrl(media.src);
   const resolvedPoster = media.poster ? resolveAssetUrl(media.poster) : undefined;
   const isPortrait = layout === 'portrait';
+  const mediaStyle = projectSlug
+    ? { viewTransitionName: `var(--project-cover-${projectSlug}, none)` }
+    : undefined;
 
   useEffect(() => {
     if (eager || media.type !== 'video') return;
@@ -79,6 +84,7 @@ export function VideoStage({ media, layout, eager = false, className }: VideoSta
         )}
       >
         <img
+          style={mediaStyle}
           src={resolvedSrc}
           width={media.width}
           height={media.height}
@@ -104,6 +110,8 @@ export function VideoStage({ media, layout, eager = false, className }: VideoSta
       )}
     >
       <video
+        style={mediaStyle}
+        autoPlay={autoPlay}
         key={resolvedSrc}
         ref={videoRef}
         src={resolvedSrc}

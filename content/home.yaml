@@ -30,7 +30,6 @@ cards:
     unit: "項"
     label: "經歷"
     to: /about
-    tone: warm
 
 music:
   heading: "Now Playing"
