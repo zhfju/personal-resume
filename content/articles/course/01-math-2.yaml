@@ -1,7 +1,8 @@
-# yaml-language-server: $schema=../schemas/article.schema.json
+# yaml-language-server: $schema=../../schemas/article.schema.json
 slug: math-2
-order: 1
+order: 2
 draft: false
+category: course
 title: "應數線性代數練習"
 publishedAt: "2026-11-13"
 readingTime: "1 分鐘閱讀"

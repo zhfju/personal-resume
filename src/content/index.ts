@@ -4,6 +4,7 @@ import rawSite from '../../content/site.yaml';
 import rawSkills from '../../content/skills.yaml';
 import rawTimeline from '../../content/timeline.yaml';
 import type {
+  ArticleCategory,
   ArticleItem,
   HeroMetric,
   HomeContent,
@@ -16,32 +17,53 @@ import type {
   SkillsContent,
   TimelineContent,
   TimelineItem,
+  ToolItem,
 } from '@/content/schemas';
 
-function loadFolderYaml<T>(modules: Record<string, unknown>): T[] {
+function loadFolderYaml<T>(
+  modules: Record<string, unknown>,
+  baseFolder: string,
+  resolveItem?: (item: T, relativePath: string) => T,
+): T[] {
+  const prefix = `/content/${baseFolder}/`;
   const items: T[] = [];
   for (const [filePath, mod] of Object.entries(modules)) {
-    const filename = filePath.split('/').pop() ?? filePath;
-    if (filename.startsWith('_')) {
+    const relativePath = filePath.startsWith(prefix)
+      ? filePath.slice(prefix.length)
+      : (filePath.split('/').pop() ?? filePath);
+    if (relativePath.split('/').some((segment) => segment.startsWith('_'))) {
       continue;
     }
     const payload =
       typeof mod === 'object' && mod !== null && 'default' in mod
         ? (mod as { default: unknown }).default
         : mod;
-    items.push(payload as T);
+    const item = payload as T;
+    items.push(resolveItem ? resolveItem(item, relativePath) : item);
   }
   return items;
 }
 
 const parsedProjects = loadFolderYaml<ProjectContent>(
   import.meta.glob('/content/projects/*.yaml', { eager: true }),
+  'projects',
 );
 const parsedMusicTracks = loadFolderYaml<MusicTrack>(
   import.meta.glob('/content/music/*.yaml', { eager: true }),
+  'music',
 );
 const parsedArticles = loadFolderYaml<ArticleItem>(
-  import.meta.glob('/content/articles/*.yaml', { eager: true }),
+  import.meta.glob('/content/articles/**/*.{yaml,yml}', { eager: true }),
+  'articles',
+  (article, relativePath) => {
+    const segments = relativePath.split('/');
+    const folderCategory = segments.length > 1 ? segments[0] : undefined;
+    return article.category || !folderCategory ? article : { ...article, category: folderCategory };
+  },
+);
+const parsedTools = loadFolderYaml<ToolItem>(
+  import.meta.glob('/content/tools/*.yaml', { eager: true }),
+  'tools',
 );
 
 const parsedSite = rawSite as SiteContent;
@@ -64,6 +86,10 @@ const visibleArticles: readonly ArticleItem[] = [...parsedArticles, ...parsedSit
   .filter((article) => import.meta.env.DEV || !article.draft)
   .sort((a, b) => a.order - b.order);
 
+const visibleTools: readonly ToolItem[] = [...parsedTools, ...parsedSite.tools.items]
+  .filter((tool) => import.meta.env.DEV || !tool.draft)
+  .sort((a, b) => a.order - b.order);
+
 export const PROJECT_STATUS_LABELS: Record<ProjectContent['status'], string> = {
   active: '進行中',
   completed: '已完成',
@@ -76,6 +102,10 @@ export const site: Readonly<SiteContent> = {
     ...parsedSite.articles,
     items: [...visibleArticles],
   },
+  tools: {
+    ...parsedSite.tools,
+    items: [...visibleTools],
+  },
 };
 export const home: Readonly<HomeContent> = {
   ...parsedHome,
@@ -87,6 +117,10 @@ export const home: Readonly<HomeContent> = {
 export const musicTracks: readonly MusicTrack[] = visibleMusicTracks;
 export const friendsWithAvatars = site.friends.items.filter((friend) => friend.avatar);
 export const articles: readonly ArticleItem[] = visibleArticles;
+export const articleCategories: readonly ArticleCategory[] = parsedSite.articles.categories.filter(
+  (category) => visibleArticles.some((article) => article.category === category.id),
+);
+export const tools: readonly ToolItem[] = visibleTools;
 export const profile: Readonly<ProfileContent> = parsedProfile;
 export const skills: Readonly<SkillsContent> = {
   ...parsedSkills,
@@ -231,5 +265,23 @@ export function getAdjacentArticles(slug: string): {
     next: index < visibleArticles.length - 1 ? visibleArticles[index + 1] : undefined,
     index,
     total: visibleArticles.length,
+  };
+}
+
+export function getToolBySlug(slug: string): ToolItem | undefined {
+  return visibleTools.find((tool) => tool.slug === slug);
+}
+
+export function getAdjacentTools(slug: string): {
+  prev: ToolItem | undefined;
+  next: ToolItem | undefined;
+} {
+  const index = visibleTools.findIndex((tool) => tool.slug === slug);
+  if (index === -1) {
+    return { prev: undefined, next: undefined };
+  }
+  return {
+    prev: index > 0 ? visibleTools[index - 1] : undefined,
+    next: index < visibleTools.length - 1 ? visibleTools[index + 1] : undefined,
   };
 }

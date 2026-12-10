@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="zh-Hant" data-zt-active="1" data-zt-theme="dark" data-zt-accent="iris">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <title>知途重構工作台｜Zhitu Studio Live Sandbox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="studio.css" />
+</head>
+<body>
+  <div id="zt-shell" class="zt-shell">
+    <!-- Top Chrome Extension Simulation Bar -->
+    <div class="zt-ext-strip" role="region" aria-label="Chrome 擴充套件控制列">
+      <div class="zt-ext-left">
+        <button
+          type="button"
+          id="btn-ext-toggle"
+          class="zt-ext-switch"
+          role="switch"
+          aria-checked="true"
+          title="開關 Zhitu Studio Chrome 擴充套件，即時對比原版網站與重構工作台"
+        >
+          <span class="zt-ext-switch-dot" aria-hidden="true"></span>
+          <span id="ext-switch-label">重構套件：已開啟</span>
+          <span class="zt-ext-switch-track" aria-hidden="true">
+            <span class="zt-ext-switch-thumb"></span>
+          </span>
+        </button>
+
+        <div class="zt-ext-mode-pills" role="group" aria-label="檢視模式快速切換">
+          <button type="button" class="zt-ext-pill is-active" data-ext-state="on">重構工作台</button>
+          <button type="button" class="zt-ext-pill" data-ext-state="off">原版知途（關閉套件）</button>
+        </div>
+      </div>
+
+      <div id="ext-quick-controls" class="zt-ext-right">
+        <div class="zt-ext-swatches" role="radiogroup" aria-label="主題點綴色">
+          <button type="button" class="zt-swatch" data-accent="slate-blue" title="石板藍" style="--sw:#7ea9d6"></button>
+          <button type="button" class="zt-swatch" data-accent="sage" title="鼠尾草綠" style="--sw:#73c2ad"></button>
+          <button type="button" class="zt-swatch is-active" data-accent="iris" title="煙燻紫" style="--sw:#a59ad9"></button>
+          <button type="button" class="zt-swatch" data-accent="terracotta" title="赤陶暖" style="--sw:#d98f75"></button>
+          <button type="button" class="zt-swatch" data-accent="amber" title="琥珀金" style="--sw:#d4a259"></button>
+          <button type="button" class="zt-swatch" data-accent="mono" title="極簡純灰" style="--sw:#a1a1aa"></button>
+        </div>
+
+        <button type="button" id="btn-ext-theme" class="zt-ext-mini-btn" title="切換淺色 / 暮色深灰 (Alt+D)">
+          <span id="ext-theme-label">暮色深灰</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main App Container (Simulating tutor.scholaverse.cc + Extension Injection) -->
+    <div id="app-root" class="zt-app">
+      <!-- Left Sidebar -->
+      <aside id="app-sidebar" class="zt-sidebar" aria-label="課程導覽">
+        <div class="zt-brand">
+          <div class="zt-brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          </div>
+          <div class="zt-brand-text">
+            <strong>知途 | LeetCode 解題</strong>
+            <span>計算機概論</span>
+          </div>
+        </div>
+
+        <nav class="zt-nav" aria-label="主要頁面">
+          <button type="button" class="zt-nav-item is-active" data-view="chat">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>我的課程</span>
+          </button>
+          <button type="button" class="zt-nav-item" data-view="map">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+            <span>課程地圖</span>
+          </button>
+          <button type="button" class="zt-nav-item" data-view="settings">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>個人設定</span>
+          </button>
+        </nav>
+
+        <div class="zt-weeks-section">
+          <div class="zt-weeks-head">
+            <span>學習歷程</span>
+            <button type="button" id="btn-toggle-locked" class="zt-weeks-fold-btn">
+              展開鎖定 (5)
+            </button>
+          </div>
+          <div id="weeks-list" class="zt-weeks-list"></div>
+        </div>
+
+        <div class="zt-sidebar-foot">
+          <button type="button" id="btn-logout-demo" class="zt-nav-item zt-logout-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+            <span>登出</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Workspace Area -->
+      <main class="zt-main">
+        <!-- View 1: Chat Workspace -->
+        <section id="view-chat" class="zt-view is-active">
+          <!-- Refactored Dual-Row Studio Topbar (visible when extension enabled) -->
+          <header id="studio-topbar" class="zt-topbar">
+            <div class="zt-topbar-row1">
+              <div class="zt-topbar-left">
+                <button type="button" id="btn-sidebar-expand" class="zt-icon-btn zt-only-collapsed" title="展開側邊欄 (Ctrl+B)" aria-label="展開側邊欄">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+                </button>
+
+                <button type="button" id="btn-week-pill" class="zt-week-pill" aria-haspopup="dialog">
+                  <span id="active-week-label">第 1 週</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+
+                <div class="zt-topic-picker-wrap">
+                  <button type="button" id="btn-topic-picker" class="zt-topic-trigger" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="zt-topic-dot" aria-hidden="true"></span>
+                    <span id="active-topic-label">1. Two Sum</span>
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  </button>
+
+                  <div id="topic-dropdown" class="zt-popover zt-topic-dropdown" hidden>
+                    <div class="zt-dropdown-search-wrap">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                      <input type="text" id="topic-search-input" class="zt-dropdown-search" placeholder="搜尋題號或名稱… (Ctrl+K)" />
+                    </div>
+                    <div id="topic-dropdown-list" class="zt-dropdown-list" role="listbox"></div>
+                  </div>
+                </div>
+
+                <div class="zt-stage-wrap">
+                  <button type="button" id="btn-stage-pill" class="zt-stage-pill" aria-haspopup="dialog">
+                    <span id="stage-dots" class="zt-stage-dots" aria-hidden="true"></span>
+                    <span id="stage-label">撰寫與除錯</span>
+                  </button>
+
+                  <div id="stage-popover" class="zt-popover zt-stage-popover" hidden>
+                    <div class="zt-popover-head">
+                      <strong>6 階段解題進度</strong>
+                      <span id="stage-step-badge" class="zt-badge">Step 3 / 6</span>
+                    </div>
+                    <ol id="stage-steps-list" class="zt-stage-steps"></ol>
+                    <div class="zt-stage-summary">
+                      <span class="zt-summary-eyebrow">AI 助教內部評量摘要</span>
+                      <p id="stage-summary-text"></p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="zt-topbar-right">
+                <button type="button" id="btn-new-topic" class="zt-tool-btn zt-tool-primary" title="新增題目 (Alt+N)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                  <span>新增題目</span>
+                </button>
+                <button type="button" id="btn-export-chat" class="zt-tool-btn" title="匯出 Markdown 筆記">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                  <span>匯出</span>
+                </button>
+                <button type="button" id="btn-shortcuts" class="zt-icon-btn" title="鍵盤快捷鍵 (?)" aria-label="鍵盤快捷鍵">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.001"/><path d="M10 8h.001"/><path d="M14 8h.001"/><path d="M18 8h.001"/><path d="M8 12h.001"/><path d="M12 12h.001"/><path d="M16 12h.001"/><path d="M7 16h10"/></svg>
+                </button>
+                <button type="button" id="btn-theme-toggle" class="zt-icon-btn" title="切換深淺主題 (Alt+D)" aria-label="切換深淺主題">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                </button>
+                <button type="button" id="btn-sidebar-collapse" class="zt-icon-btn" title="專注模式：收合側邊欄 (Ctrl+B)" aria-label="收合側邊欄">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="zt-topbar-row2">
+              <div id="week-chips-bar" class="zt-chips-scroll" role="toolbar" aria-label="本週題號快速切換"></div>
+            </div>
+          </header>
+
+          <!-- Original Native Topbar (visible only when extension is OFF) -->
+          <header id="native-topbar" class="zt-native-topbar">
+            <div class="zt-native-top-left">
+              <strong id="native-week-title">第 1 週 | 1/9/66/13/412</strong>
+              <span class="zt-native-topic-label">題目 <span id="native-topic-name">1. Two Sum</span></span>
+              <span id="native-stage-pill" class="zt-native-badge">撰寫與除錯</span>
+            </div>
+            <div class="zt-native-top-right">
+              <button type="button" id="btn-native-config" class="zt-native-btn">
+                題目設定 ▾
+              </button>
+            </div>
+            <div id="native-config-drawer" class="zt-native-drawer" hidden>
+              <div class="zt-native-drawer-row">
+                <label for="native-topic-select">選擇討論題目</label>
+                <select id="native-topic-select" class="zt-native-select"></select>
+              </div>
+              <div class="zt-native-drawer-row">
+                <label for="native-new-input">或建立新題目</label>
+                <div class="zt-native-new-group">
+                  <input type="text" id="native-new-input" placeholder="例如：66. Plus One" />
+                  <button type="button" id="btn-native-create" class="zt-native-btn-primary">建立並切換</button>
+                </div>
+              </div>
+            </div>
+          </header>
+
+          <!-- Chat Message Stream -->
+          <div id="chat-stream" class="zt-chat-stream" role="log" aria-live="polite"></div>
+
+          <!-- API Diagnostic Floating HUD (Extension ON) -->
+          <div id="api-hud-wrap" class="zt-api-hud-wrap">
+            <div id="api-hud-panel" class="zt-api-panel" hidden>
+              <div class="zt-api-panel-head">
+                <div class="zt-api-tabs" role="tablist">
+                  <button type="button" class="zt-api-tab is-active" data-hud-tab="diag">AI 診斷與額度</button>
+                  <button type="button" class="zt-api-tab" data-hud-tab="logs">API 日誌</button>
+                  <button type="button" class="zt-api-tab" data-hud-tab="check">課程與自檢</button>
+                </div>
+                <button type="button" id="btn-hud-close" class="zt-hud-close" aria-label="收合診斷終端機">✕</button>
+              </div>
+              <div id="api-hud-body" class="zt-api-panel-body"></div>
+            </div>
+
+            <button type="button" id="btn-api-hud" class="zt-api-pill" title="開啟 API 診斷終端機 (Alt+`)">
+              <span class="zt-hud-status-dot" aria-hidden="true"></span>
+              <span class="zt-hud-prompt" aria-hidden="true">&gt;_</span>
+              <span id="hud-stage-text">撰寫程式</span>
+              <span aria-hidden="true">•</span>
+              <span id="hud-quota-text">98/100</span>
+              <span aria-hidden="true">•</span>
+              <span id="hud-latency-text">142ms</span>
+              <span id="hud-caret" class="zt-hud-caret" aria-hidden="true">^</span>
+            </button>
+          </div>
+
+          <!-- Composer Area -->
+          <footer class="zt-composer-zone">
+            <!-- Native clutter (shown when extension is OFF) -->
+            <div id="native-composer-clutter" class="zt-native-clutter">
+              <div class="zt-native-attach-row">
+                <button type="button" class="zt-native-btn" id="btn-native-attach">附加圖片</button>
+                <span class="zt-native-hint">今天還可以上傳 30 張 · 每則最多 3 張 · 每張最多 10 MiB</span>
+              </div>
+              <p class="zt-native-privacy">
+                提問會直接傳送給 AI 服務，不會自動遮蔽個人資料。請只擷取程式碼與錯誤訊息，避免包含姓名、學號、email 或帳號畫面。
+                <a href="#privacy-demo" onclick="return false;">隱私說明（另開分頁）</a>
+              </p>
+            </div>
+
+            <div class="zt-composer-box">
+              <div class="zt-attach-wrap">
+                <button type="button" id="btn-composer-plus" class="zt-plus-btn" title="插入程式碼範本或快捷提問" aria-label="工具選單">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                </button>
+                <div id="plus-menu" class="zt-popover zt-plus-menu" hidden>
+                  <button type="button" class="zt-menu-item" data-insert="java-template">插入 Java 解題架構</button>
+                  <button type="button" class="zt-menu-item" data-insert="edge-check">問助教：幫我檢查邊界條件</button>
+                  <button type="button" class="zt-menu-item" data-insert="complexity">問助教：分析時間與空間複雜度</button>
+                </div>
+              </div>
+
+              <textarea
+                id="composer-input"
+                class="zt-textarea"
+                rows="1"
+                placeholder="輸入你的問題…（按 / 快速聚焦，Enter 送出）"
+              ></textarea>
+
+              <button type="button" id="btn-voice-sim" class="zt-voice-btn" title="語音輸入相容保留區">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+              </button>
+
+              <button type="button" id="btn-send" class="zt-send-btn">送出</button>
+            </div>
+          </footer>
+        </section>
+
+        <!-- View 2: Course Map -->
+        <section id="view-map" class="zt-view zt-subview">
+          <div class="zt-subview-inner">
+            <div class="zt-map-banner">
+              <div>
+                <p class="zt-eyebrow">學期課程地圖</p>
+                <h2>計算機概論 · Java 與 LeetCode 解題</h2>
+                <p class="zt-sub">共 6 週主題練習。重構套件預設為你直達當週工作台，隨時可在此總覽全學期進度。</p>
+              </div>
+              <button type="button" id="btn-resume-last" class="zt-tool-btn zt-tool-primary">繼續上次練習 →</button>
+            </div>
+            <div id="course-map-grid" class="zt-map-grid"></div>
+          </div>
+        </section>
+
+        <!-- View 3: Personal Settings -->
+        <section id="view-settings" class="zt-view zt-subview">
+          <div class="zt-subview-inner">
+            <div class="zt-settings-head">
+              <p class="zt-eyebrow">Zhitu Studio 擴充套件設定</p>
+              <h2>個人設定工作台</h2>
+              <p class="zt-sub">調整介面外觀、主題點綴色與 AI 助教引導風格，所有設定即時套用。</p>
+            </div>
+
+            <div class="zt-settings-grid">
+              <div class="zt-setting-card">
+                <h3>外觀與點綴色</h3>
+                <div class="zt-setting-row">
+                  <span>主題模式</span>
+                  <div class="zt-seg-group" id="settings-theme-group">
+                    <button type="button" data-set-theme="light">淺色</button>
+                    <button type="button" data-set-theme="dark">夜晚深灰</button>
+                  </div>
+                </div>
+                <div class="zt-setting-row">
+                  <span>點綴色票</span>
+                  <div class="zt-setting-swatches" id="settings-accent-group">
+                    <button type="button" data-accent="slate-blue" title="石板藍" style="--sw:#7ea9d6">石板藍</button>
+                    <button type="button" data-accent="sage" title="鼠尾草綠" style="--sw:#73c2ad">鼠尾草</button>
+                    <button type="button" data-accent="iris" title="煙燻紫" style="--sw:#a59ad9">煙燻紫</button>
+                    <button type="button" data-accent="terracotta" title="赤陶暖" style="--sw:#d98f75">赤陶暖</button>
+                    <button type="button" data-accent="amber" title="琥珀金" style="--sw:#d4a259">琥珀金</button>
+                    <button type="button" data-accent="mono" title="極簡純灰" style="--sw:#a1a1aa">極簡灰</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="zt-setting-card">
+                <h3>流程與版面偏好</h3>
+                <label class="zt-setting-toggle">
+                  <span>
+                    <strong>側邊欄收合未開放週次</strong>
+                    <small>隱藏第 2～6 週尚未解鎖的項目</small>
+                  </span>
+                  <input type="checkbox" id="set-collapse-locked" checked />
+                </label>
+                <label class="zt-setting-toggle">
+                  <span>
+                    <strong>專注模式（收合側邊欄）</strong>
+                    <small>讓對話與程式碼區塊獲得最大橫向空間</small>
+                  </span>
+                  <input type="checkbox" id="set-sidebar-collapsed" />
+                </label>
+              </div>
+
+              <div class="zt-setting-card zt-setting-wide">
+                <h3>AI 助教說話風格指令</h3>
+                <p class="zt-sub">切換後試著在對話框送出一則提問，觀察助教回應語氣變化。</p>
+                <div class="zt-persona-grid" id="settings-persona-group">
+                  <button type="button" data-persona="none" class="zt-persona-chip is-active">
+                    <strong>平台預設</strong>
+                    <span>標準蘇格拉底式教學引導</span>
+                  </button>
+                  <button type="button" data-persona="concise" class="zt-persona-chip">
+                    <strong>簡潔條列</strong>
+                    <span>避免長篇大論，一次聚焦一個關鍵步驟</span>
+                  </button>
+                  <button type="button" data-persona="metaphor" class="zt-persona-chip">
+                    <strong>生活化比喻</strong>
+                    <span>先用生活比喻講核心，再進 Java 語法</span>
+                  </button>
+                  <button type="button" data-persona="strict" class="zt-persona-chip">
+                    <strong>嚴格除錯教練</strong>
+                    <span>專抓邊界條件與邏輯盲點，只給最小提示</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- New Topic Modal -->
+    <dialog id="new-topic-dialog" class="zt-dialog" aria-labelledby="new-topic-title">
+      <div class="zt-dialog-head">
+        <h3 id="new-topic-title">新增題目討論</h3>
+        <button type="button" class="zt-hud-close" data-close-dialog="new-topic-dialog" aria-label="關閉">✕</button>
+      </div>
+      <div class="zt-dialog-body">
+        <div class="zt-field">
+          <label for="new-topic-input">題目名稱</label>
+          <input type="text" id="new-topic-input" placeholder="例如：66. Plus One" />
+        </div>
+        <div class="zt-field">
+          <span>快速挑選本週未開始題目</span>
+          <div id="dialog-unstarted-chips" class="zt-dialog-chips"></div>
+        </div>
+        <div class="zt-field">
+          <span>開場提問（選填）</span>
+          <div id="dialog-starter-prompts" class="zt-dialog-prompts">
+            <button type="button" data-starter="請先帶我理解這題的題意與輸入輸出限制，不要直接給程式碼。">只講題意與限制</button>
+            <button type="button" data-starter="我大概知道可以用哪種資料結構，想確認時間複雜度目標。">確認複雜度目標</button>
+            <button type="button" data-starter="這題最容易卡關的邊界測資有哪些？">先看常見邊界陷阱</button>
+          </div>
+          <textarea id="new-topic-prompt" rows="2" placeholder="輸入第一則提問，或直接建立空白題目…"></textarea>
+        </div>
+      </div>
+      <div class="zt-dialog-foot">
+        <button type="button" class="zt-tool-btn" data-close-dialog="new-topic-dialog">取消</button>
+        <button type="button" id="btn-confirm-new-topic" class="zt-tool-btn zt-tool-primary">建立並開始</button>
+      </div>
+    </dialog>
+
+    <!-- Export Preview Modal -->
+    <dialog id="export-dialog" class="zt-dialog" aria-labelledby="export-title">
+      <div class="zt-dialog-head">
+        <h3 id="export-title">匯出對話為 Markdown 筆記</h3>
+        <button type="button" class="zt-hud-close" data-close-dialog="export-dialog" aria-label="關閉">✕</button>
+      </div>
+      <div class="zt-dialog-body">
+        <pre id="export-preview-code" class="zt-export-pre"></pre>
+      </div>
+      <div class="zt-dialog-foot">
+        <button type="button" class="zt-tool-btn" data-close-dialog="export-dialog">關閉</button>
+        <button type="button" id="btn-copy-export" class="zt-tool-btn zt-tool-primary">複製 Markdown</button>
+      </div>
+    </dialog>
+
+    <!-- Shortcuts Modal -->
+    <dialog id="shortcuts-dialog" class="zt-dialog zt-dialog-sm" aria-labelledby="shortcuts-title">
+      <div class="zt-dialog-head">
+        <h3 id="shortcuts-title">鍵盤快捷鍵一覽</h3>
+        <button type="button" class="zt-hud-close" data-close-dialog="shortcuts-dialog" aria-label="關閉">✕</button>
+      </div>
+      <div class="zt-dialog-body">
+        <ul class="zt-shortcut-list">
+          <li><span>聚焦輸入框</span><kbd>/</kbd></li>
+          <li><span>開啟題目快速搜尋選單</span><kbd>Ctrl + K</kbd></li>
+          <li><span>收合 / 展開側邊欄（專注模式）</span><kbd>Ctrl + B</kbd></li>
+          <li><span>開啟「新增題目」彈窗</span><kbd>Alt + N</kbd></li>
+          <li><span>切換淺色 / 暮色深灰主題</span><kbd>Alt + D</kbd></li>
+          <li><span>開關右下角 API 診斷終端機</span><kbd>Alt + `</kbd></li>
+          <li><span>切換本週上一題 / 下一題</span><kbd>Alt + [ / ]</kbd></li>
+        </ul>
+      </div>
+    </dialog>
+
+    <!-- Toast -->
+    <div id="zt-toast" class="zt-toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script src="studio.js"></script>
+</body>
+</html>

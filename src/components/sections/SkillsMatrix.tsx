@@ -51,7 +51,7 @@ export function SkillsMatrix() {
               {category.label}
             </h3>
 
-            <ul className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-4 pl-0 sm:col-span-9 md:grid-cols-3 lg:grid-cols-4">
+            <ul className="m-0 grid list-none grid-cols-2 gap-x-5 gap-y-4 pl-0 sm:col-span-9 xl:grid-cols-3">
               {items.map((skill) => {
                 const iconTile = (
                   <span

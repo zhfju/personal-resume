@@ -57,6 +57,29 @@ interface AmbientMote {
   depth: number;
   size: number;
   phase: number;
+  streak: boolean;
+}
+
+interface DistantSceneryIslet {
+  xBase: number;
+  yBase: number;
+  zDepth: number;
+  scale: number;
+  bobPhase: number;
+  hasSpire: boolean;
+  hasWaterfall: boolean;
+  tint: Rgb;
+}
+
+interface CloudBank {
+  u: number;
+  yRatio: number;
+  rx: number;
+  ry: number;
+  depth: number;
+  alpha: number;
+  phase: number;
+  tint: Rgb;
 }
 
 const PALETTES: readonly {
@@ -105,13 +128,34 @@ const PALETTES: readonly {
   },
 ];
 
-const AMBIENT_MOTES: readonly AmbientMote[] = Array.from({ length: 68 }, (_, i) => ({
+const AMBIENT_MOTES: readonly AmbientMote[] = Array.from({ length: 112 }, (_, i) => ({
   u: seededNoise(i * 17.3 + 4.1),
   v: seededNoise(i * 31.7 + 9.2),
-  depth: 0.25 + seededNoise(i * 53.1 + 2.7) * 0.75,
-  size: 0.7 + seededNoise(i * 71.9 + 1.3) * 1.35,
+  depth: 0.18 + seededNoise(i * 53.1 + 2.7) * 0.82,
+  size: 0.55 + seededNoise(i * 71.9 + 1.3) * 1.45,
   phase: seededNoise(i * 43.7) * Math.PI * 2,
+  streak: i % 9 === 0,
 }));
+
+const DISTANT_ISLETS: readonly DistantSceneryIslet[] = [
+  { xBase: -3.2, yBase: 0.82, zDepth: 11.2, scale: 0.92, bobPhase: 0.4, hasSpire: true, hasWaterfall: false, tint: [130, 144, 196] },
+  { xBase: -1.85, yBase: 0.25, zDepth: 14.5, scale: 0.72, bobPhase: 1.9, hasSpire: false, hasWaterfall: true, tint: [118, 152, 180] },
+  { xBase: 2.85, yBase: 1.05, zDepth: 10.6, scale: 1.05, bobPhase: 2.7, hasSpire: true, hasWaterfall: true, tint: [157, 164, 255] },
+  { xBase: 4.1, yBase: 0.35, zDepth: 13.8, scale: 0.8, bobPhase: 4.1, hasSpire: false, hasWaterfall: false, tint: [176, 158, 214] },
+  { xBase: -4.4, yBase: -0.15, zDepth: 15.2, scale: 1.15, bobPhase: 5.2, hasSpire: true, hasWaterfall: false, tint: [122, 168, 182] },
+  { xBase: 1.35, yBase: 1.42, zDepth: 16.4, scale: 0.85, bobPhase: 3.3, hasSpire: true, hasWaterfall: false, tint: [154, 156, 210] },
+  { xBase: -0.75, yBase: 1.28, zDepth: 17.8, scale: 0.68, bobPhase: 0.9, hasSpire: false, hasWaterfall: false, tint: [188, 168, 152] },
+  { xBase: 5.5, yBase: 0.85, zDepth: 14.9, scale: 0.96, bobPhase: 2.1, hasSpire: true, hasWaterfall: false, tint: [134, 148, 198] },
+];
+
+const CLOUD_BANKS: readonly CloudBank[] = [
+  { u: 0.12, yRatio: 0.83, rx: 0.34, ry: 0.085, depth: 0.28, alpha: 0.16, phase: 0.2, tint: [32, 38, 62] },
+  { u: 0.48, yRatio: 0.86, rx: 0.42, ry: 0.095, depth: 0.36, alpha: 0.18, phase: 1.7, tint: [36, 44, 70] },
+  { u: 0.86, yRatio: 0.81, rx: 0.36, ry: 0.085, depth: 0.31, alpha: 0.15, phase: 3.1, tint: [30, 42, 64] },
+  { u: 0.28, yRatio: 0.93, rx: 0.48, ry: 0.11, depth: 0.52, alpha: 0.22, phase: 4.4, tint: [22, 27, 45] },
+  { u: 0.74, yRatio: 0.94, rx: 0.46, ry: 0.11, depth: 0.58, alpha: 0.21, phase: 5.6, tint: [24, 29, 48] },
+  { u: 0.68, yRatio: 0.27, rx: 0.26, ry: 0.055, depth: 0.2, alpha: 0.075, phase: 2.4, tint: [64, 74, 118] },
+];
 
 function seededNoise(seed: number): number {
   const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
@@ -582,25 +626,187 @@ export function renderSkyIslandsScene(
     };
   };
 
-  // 1. Subtle high-altitude sky motes with depth parallax tied to progress
+  // 0. Atmospheric Sky Horizon Glow & Celestial Moon/Ring Backdrop
   const animTime = reducedMotion ? 0 : timeSec;
+  const horizonY = topHeaderOffset + stageH * 0.56;
+
+  const skyAtmoGrad = ctx.createRadialGradient(
+    focalCenterX + stageW * 0.08,
+    horizonY,
+    stageW * 0.06,
+    focalCenterX + stageW * 0.04,
+    horizonY,
+    Math.max(stageW, stageH) * 0.72,
+  );
+  skyAtmoGrad.addColorStop(0, 'rgba(72, 82, 138, 0.14)');
+  skyAtmoGrad.addColorStop(0.45, 'rgba(34, 42, 74, 0.08)');
+  skyAtmoGrad.addColorStop(1, 'rgba(11, 12, 17, 0)');
+  ctx.fillStyle = skyAtmoGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Distant celestial crescent & subtle orbital arc in the upper sky
+  const moonX = stageLeft + stageW * (isDesktop ? 0.79 : 0.8);
+  const moonY = topHeaderOffset + stageH * 0.18;
+  const moonR = clamp(Math.min(stageW, stageH) * 0.042, 16, 30);
+  const moonHalo = ctx.createRadialGradient(moonX, moonY, moonR * 0.3, moonX, moonY, moonR * 4.2);
+  moonHalo.addColorStop(0, 'rgba(157, 164, 255, 0.11)');
+  moonHalo.addColorStop(0.5, 'rgba(157, 164, 255, 0.035)');
+  moonHalo.addColorStop(1, 'rgba(11, 12, 17, 0)');
+  ctx.fillStyle = moonHalo;
+  ctx.beginPath();
+  ctx.arc(moonX, moonY, moonR * 4.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(218, 224, 250, 0.14)';
+  ctx.fill();
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.beginPath();
+  ctx.arc(moonX - moonR * 0.36, moonY - moonR * 0.22, moonR * 0.92, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Subtle celestial horizon arc sweeping across the distant sky
+  ctx.save();
+  ctx.strokeStyle = 'rgba(157, 164, 255, 0.065)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.ellipse(
+    focalCenterX + stageW * 0.05,
+    horizonY + stageH * 0.36,
+    stageW * 0.62,
+    stageH * 0.48,
+    -0.08,
+    Math.PI * 1.12,
+    Math.PI * 1.88,
+  );
+  ctx.stroke();
+  ctx.restore();
+
+  // 1. High-altitude starfield & parallax wind motes
   for (const mote of AMBIENT_MOTES) {
-    const driftX = ((mote.u * w - progress * 28 * mote.depth + Math.sin(animTime * 0.3 + mote.phase) * 6) % w + w) % w;
-    const driftY = ((mote.v * h + progress * 14 * mote.depth + Math.cos(animTime * 0.24 + mote.phase) * 5) % h + h) % h;
+    const driftX = ((mote.u * w - progress * 34 * mote.depth + Math.sin(animTime * 0.3 + mote.phase) * 7) % w + w) % w;
+    const driftY = ((mote.v * h + progress * 15 * mote.depth + Math.cos(animTime * 0.24 + mote.phase) * 5) % h + h) % h;
     // Keep left sidebar quiet
-    const sidebarAtten = isDesktop ? smoothstep(60, stageLeft + 40, driftX) * 0.72 + 0.28 : 1;
+    const sidebarAtten = isDesktop ? smoothstep(60, stageLeft + 40, driftX) * 0.74 + 0.26 : 1;
     const edgeFade =
-      smoothstep(0, w * 0.14, driftX) *
-      (1 - smoothstep(w * 0.88, w, driftX)) *
-      smoothstep(0, h * 0.14, driftY) *
-      (1 - smoothstep(h * 0.88, h, driftY));
-    const twinkle = reducedMotion ? 0.75 : 0.55 + 0.45 * Math.sin(animTime * 1.1 + mote.phase);
-    const alpha = 0.22 * mote.depth * twinkle * sidebarAtten * edgeFade;
+      smoothstep(0, w * 0.1, driftX) *
+      (1 - smoothstep(w * 0.9, w, driftX)) *
+      smoothstep(0, h * 0.1, driftY) *
+      (1 - smoothstep(h * 0.9, h, driftY));
+    const twinkle = reducedMotion ? 0.8 : 0.52 + 0.48 * Math.sin(animTime * 1.2 + mote.phase);
+    const alpha = (0.18 + mote.depth * 0.14) * twinkle * sidebarAtten * edgeFade;
     if (alpha <= 0.015) continue;
-    ctx.fillStyle = `rgba(196, 206, 238, ${alpha.toFixed(3)})`;
+    ctx.fillStyle = `rgba(206, 215, 246, ${alpha.toFixed(3)})`;
+    if (mote.streak && !reducedMotion) {
+      ctx.fillRect(driftX - mote.size * 2.2, driftY, mote.size * 4.4, 0.9);
+    } else {
+      ctx.beginPath();
+      ctx.arc(driftX, driftY, mote.size * 0.62, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // 1.5 Distant Archipelago Silhouettes (world-building depth across the sky)
+  for (const islet of DISTANT_ISLETS) {
+    const px = islet.xBase - progress * (0.42 * (14 / islet.zDepth));
+    const bob = reducedMotion ? 0 : Math.sin(animTime * 0.72 + islet.bobPhase) * 0.045;
+    const py = islet.yBase + bob;
+    const center = projectWorld(px, py, islet.zDepth);
+    const sidebarGuard = isDesktop ? smoothstep(stageLeft - 30, stageLeft + 70, center.sx) : 1;
+    const screenMargin =
+      smoothstep(-40, 80, center.sx) *
+      (1 - smoothstep(w - 80, w + 40, center.sx));
+    const isletAlpha = clamp(sidebarGuard * screenMargin * clamp(1.3 - islet.zDepth * 0.055, 0.22, 0.68), 0, 0.72);
+    if (isletAlpha <= 0.04) continue;
+
+    const r = center.invZ * 0.82 * islet.scale;
+    const topCol = `rgba(28, 33, 52, ${(isletAlpha * 0.85).toFixed(3)})`;
+    const rockCol = `rgba(17, 20, 33, ${(isletAlpha * 0.92).toFixed(3)})`;
+    const rimCol = `rgba(${islet.tint[0]}, ${islet.tint[1]}, ${islet.tint[2]}, ${(isletAlpha * 0.24).toFixed(3)})`;
+
+    // Soft mist cradle beneath distant islet
+    const mistGrad = ctx.createRadialGradient(center.sx, center.sy + r * 0.35, 0, center.sx, center.sy + r * 0.35, r * 1.6);
+    mistGrad.addColorStop(0, `rgba(${islet.tint[0]}, ${islet.tint[1]}, ${islet.tint[2]}, ${(isletAlpha * 0.09).toFixed(3)})`);
+    mistGrad.addColorStop(1, 'rgba(11, 12, 17, 0)');
+    ctx.fillStyle = mistGrad;
     ctx.beginPath();
-    ctx.arc(driftX, driftY, mote.size * 0.6, 0, Math.PI * 2);
+    ctx.ellipse(center.sx, center.sy + r * 0.35, r * 1.6, r * 0.45, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    // Faceted underside silhouette
+    ctx.fillStyle = rockCol;
+    ctx.beginPath();
+    ctx.moveTo(center.sx - r, center.sy);
+    ctx.lineTo(center.sx - r * 0.42, center.sy + r * 0.58);
+    ctx.lineTo(center.sx + r * 0.06, center.sy + r * 1.18);
+    ctx.lineTo(center.sx + r * 0.52, center.sy + r * 0.52);
+    ctx.lineTo(center.sx + r, center.sy);
+    ctx.closePath();
+    ctx.fill();
+
+    // Upper plateau cap
+    ctx.fillStyle = topCol;
+    ctx.strokeStyle = rimCol;
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(center.sx - r, center.sy);
+    ctx.lineTo(center.sx - r * 0.38, center.sy - r * 0.16);
+    ctx.lineTo(center.sx + r * 0.35, center.sy - r * 0.14);
+    ctx.lineTo(center.sx + r, center.sy);
+    ctx.lineTo(center.sx + r * 0.2, center.sy + r * 0.11);
+    ctx.lineTo(center.sx - r * 0.25, center.sy + r * 0.1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    if (islet.hasSpire) {
+      ctx.fillStyle = topCol;
+      ctx.beginPath();
+      ctx.moveTo(center.sx - r * 0.16, center.sy - r * 0.14);
+      ctx.lineTo(center.sx - r * 0.04, center.sy - r * 0.58);
+      ctx.lineTo(center.sx + r * 0.12, center.sy - r * 0.14);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    if (islet.hasWaterfall) {
+      const wfGrad = ctx.createLinearGradient(center.sx + r * 0.18, center.sy + r * 0.08, center.sx + r * 0.18, center.sy + r * 1.45);
+      wfGrad.addColorStop(0, `rgba(${islet.tint[0]}, ${islet.tint[1]}, ${islet.tint[2]}, ${(isletAlpha * 0.26).toFixed(3)})`);
+      wfGrad.addColorStop(1, 'rgba(11, 12, 17, 0)');
+      ctx.strokeStyle = wfGrad;
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(center.sx + r * 0.18, center.sy + r * 0.08);
+      ctx.lineTo(center.sx + r * 0.18, center.sy + r * 1.45);
+      ctx.stroke();
+    }
+  }
+
+  // 1.75 Sea of Clouds & Layered Cloud Strata
+  for (const bank of CLOUD_BANKS) {
+    const cxRaw = stageLeft + ((bank.u - progress * 0.08 * bank.depth + (reducedMotion ? 0 : animTime * 0.004 * bank.depth)) % 1.2 + 1.2) % 1.2 * stageW - stageW * 0.1;
+    const cy = topHeaderOffset + stageH * bank.yRatio;
+    const rx = stageW * bank.rx;
+    const ry = stageH * bank.ry;
+    const sidebarGuard = isDesktop ? smoothstep(stageLeft - 60, stageLeft + 120, cxRaw) : 1;
+    const cloudAlpha = bank.alpha * sidebarGuard;
+    if (cloudAlpha <= 0.01) continue;
+
+    ctx.save();
+    ctx.translate(cxRaw, cy);
+    ctx.scale(1, ry / Math.max(1, rx));
+    const cGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+    cGrad.addColorStop(0, `rgba(${bank.tint[0]}, ${bank.tint[1]}, ${bank.tint[2]}, ${cloudAlpha.toFixed(3)})`);
+    cGrad.addColorStop(0.55, `rgba(${bank.tint[0]}, ${bank.tint[1]}, ${bank.tint[2]}, ${(cloudAlpha * 0.45).toFixed(3)})`);
+    cGrad.addColorStop(1, 'rgba(11, 12, 17, 0)');
+    ctx.fillStyle = cGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
   }
 
   // 2. Ethereal sky-stream filament connecting islands into the horizon

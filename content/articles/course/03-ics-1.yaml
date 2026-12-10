@@ -1,7 +1,8 @@
-# yaml-language-server: $schema=../schemas/article.schema.json
+# yaml-language-server: $schema=../../schemas/article.schema.json
 slug: ics-1
-order: 3
+order: 4
 draft: false
+category: course
 title: "一上計概一段"
 publishedAt: "2026-11-04"
 readingTime: "4 分鐘閱讀"

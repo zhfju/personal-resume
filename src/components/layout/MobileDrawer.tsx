@@ -1,6 +1,6 @@
 import { Dialog } from '@base-ui/react/dialog';
 import { useRouterState } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { NavLabel } from '@/components/layout/NavLabel';
 import { InternalAction } from '@/components/ui/ActionLink';
 import { site } from '@/content';
@@ -14,8 +14,12 @@ function isNavItemActive(itemTo: string, activeRouteId: string): boolean {
   return activeRouteId === itemTo || activeRouteId.startsWith(`${itemTo}/`);
 }
 
-export function MobileDrawer() {
-  const [open, setOpen] = useState(false);
+interface MobileDrawerProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function MobileDrawer({ open, onOpenChange }: MobileDrawerProps) {
   const activeRouteId = useRouterState({
     select: (state) => String(state.matches.at(-1)?.routeId ?? '/'),
   });
@@ -25,22 +29,15 @@ export function MobileDrawer() {
     const mediaQuery = window.matchMedia('(min-width: 1024px)');
     const handleChange = (event: MediaQueryListEvent) => {
       if (event.matches) {
-        setOpen(false);
+        onOpenChange(false);
       }
     };
     mediaQuery.addEventListener('change', handleChange);
     return () => mediaQuery.removeEventListener('change', handleChange);
-  }, [open]);
+  }, [open, onOpenChange]);
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger
-        aria-label="開啟導覽選單"
-        className="inline-flex size-11 items-center justify-center rounded-lg text-ink transition-[transform,background-color] duration-150 ease-[var(--ease-out-strong)] hover:bg-surface-subtle active:scale-95 lg:hidden"
-      >
-        <AppIcon name="menu" className="size-5" />
-      </Dialog.Trigger>
-
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-40 bg-scrim backdrop-blur-xs transition-opacity duration-240 ease-[var(--ease-out-strong)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0 lg:hidden" />
 
@@ -67,7 +64,7 @@ export function MobileDrawer() {
                 <InternalAction
                   key={item.to}
                   to={item.to}
-                  onClick={() => setOpen(false)}
+                  onClick={() => onOpenChange(false)}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
                     'flex min-h-12 w-full items-center justify-between gap-2 rounded-xl px-4 text-base font-semibold no-underline transition-[background-color,color,transform] duration-150 active:scale-[0.98]',
@@ -82,9 +79,10 @@ export function MobileDrawer() {
               );
             })}
           </nav>
-
         </Dialog.Popup>
       </Dialog.Portal>
     </Dialog.Root>
   );
 }
+
+export default MobileDrawer;

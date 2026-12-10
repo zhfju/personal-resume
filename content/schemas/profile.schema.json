@@ -103,6 +103,7 @@
                   "/about",
                   "/projects",
                   "/articles",
+                  "/tools",
                   "/friends",
                   "/contact",
                   "/sources"
@@ -183,6 +184,7 @@
                   "/about",
                   "/projects",
                   "/articles",
+                  "/tools",
                   "/friends",
                   "/contact",
                   "/sources"
@@ -329,6 +331,7 @@
                   "menu",
                   "x",
                   "play",
+                  "search",
                   "terminal",
                   "rotate-ccw",
                   "cpu",

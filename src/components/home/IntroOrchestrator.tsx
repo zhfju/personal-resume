@@ -1,18 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CatAvatar } from '@/components/ui/CatAvatar';
 import { profile, site } from '@/content';
+import { markSessionIntroPlayed, type IntroPhase } from './intro-phase';
 
-export type IntroPhase = 'solo-cat' | 'brand' | 'splitting' | 'hero' | 'done';
-
-let hasPlayedSessionIntro = false;
-
-export function getInitialIntroPhase(isHomeRoute: boolean): IntroPhase {
-  if (typeof window === 'undefined') return 'done';
-  if (hasPlayedSessionIntro) return 'done';
-  if (!isHomeRoute) return 'done';
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 'done';
-  return 'solo-cat';
-}
+export type { IntroPhase };
 
 interface IntroOrchestratorProps {
   phase: IntroPhase;
@@ -76,7 +67,7 @@ export function IntroOrchestrator({ phase, onPhaseChange }: IntroOrchestratorPro
   const [flipStarted, setFlipStarted] = useState(false);
 
   useEffect(() => {
-    hasPlayedSessionIntro = true;
+    markSessionIntroPlayed();
     if (phase === 'done') return;
 
     if (phase === 'solo-cat') {

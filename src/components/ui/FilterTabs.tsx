@@ -1,5 +1,7 @@
 import { Tabs } from '@base-ui/react/tabs';
+import { useEffect, useRef } from 'react';
 import { cn } from '@/lib/cn';
+import { scrollSelectedTabIntoView } from '@/lib/scroll-tab';
 
 export interface FilterTabItem {
   value: string;
@@ -22,6 +24,12 @@ export function FilterTabs({
   items,
   className,
 }: FilterTabsProps) {
+  const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    scrollSelectedTabIntoView(listRef.current);
+  }, [value]);
+
   return (
     <Tabs.Root
       value={value}
@@ -29,6 +37,7 @@ export function FilterTabs({
       className={className}
     >
       <Tabs.List
+        ref={listRef}
         aria-label={ariaLabel}
         className="relative flex flex-nowrap gap-6 overflow-x-auto border-b border-rule [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >

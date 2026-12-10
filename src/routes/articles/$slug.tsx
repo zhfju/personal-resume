@@ -1,9 +1,11 @@
-import { createFileRoute, Link, notFound } from '@tanstack/react-router';
+import { createFileRoute, Link, notFound, useRouterState } from '@tanstack/react-router';
+import { ArticlePartsViewer } from '@/components/articles/ArticlePartsViewer';
 import { ArticleSectionRenderer } from '@/components/articles/ArticleSectionRenderer';
 import { InlineRichText } from '@/components/articles/InlineRichText';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { ArticleLink } from '@/components/ui/ArticleLink';
 import { getAdjacentArticles, getArticleBySlug } from '@/content';
+import { readArticlesFilterFromState } from '@/lib/articles-filter';
 import { resolveAssetUrl } from '@/lib/assets';
 import { AppIcon } from '@/lib/icons';
 import { usePageTitle } from '@/lib/use-page-title';
@@ -25,18 +27,26 @@ function ArticleNotFound() {
 
 function ArticleDetailPage() {
   const { article, adjacent } = Route.useLoaderData();
+  const articlesFilter = useRouterState({
+    select: (state) => readArticlesFilterFromState(state.location.state),
+  });
   usePageTitle(article.title);
 
   return (
     <PageContainer className="article-page mx-auto max-w-[41rem] pt-5 pb-12 sm:pt-8 lg:pt-12">
-      <Link to="/articles" viewTransition className="article-back article-link inline-flex min-h-11 items-center gap-2 text-sm text-muted">
+      <Link
+        to="/articles"
+        search={articlesFilter ?? {}}
+        viewTransition
+        className="article-back article-link inline-flex min-h-11 items-center gap-2 text-sm text-muted"
+      >
         <AppIcon name="arrow-left" className="size-4" />
         <span className="article-link-text">返回文章列表</span>
       </Link>
 
       <article className="article-reader mt-6 min-w-0 sm:mt-9">
         <header className="grid grid-cols-[minmax(0,1fr)] gap-4 border-b border-rule pb-6 sm:gap-5 sm:pb-8">
-          <h1 style={{ viewTransitionName: `article-${article.slug}` }} className="w-fit [view-transition-class:article-heading] font-serif text-[clamp(1.85rem,1.3rem+1.75vw,2.85rem)] leading-[1.32] font-semibold tracking-tight text-balance">
+          <h1 style={{ viewTransitionName: `var(--article-heading-${article.slug}, none)` }} className="w-fit [view-transition-class:article-heading] font-serif text-[clamp(1.85rem,1.3rem+1.75vw,2.85rem)] leading-[1.32] font-semibold tracking-tight text-balance">
             {article.title}
           </h1>
           <p className="text-[1.05rem] leading-[1.8] text-pretty text-ink-secondary sm:text-lg">
@@ -59,6 +69,9 @@ function ArticleDetailPage() {
               <InlineRichText text={paragraph} />
             </p>
           ))}
+          {article.parts.length > 0 && (
+            <ArticlePartsViewer key={article.slug} parts={article.parts} />
+          )}
           {article.sections.map((section, sectionIndex) => (
             <section key={sectionIndex} className="mt-3 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[1em] border-t border-rule pt-6">
               <h2 className="font-serif text-[1.28em] leading-snug font-semibold text-ink">
@@ -116,7 +129,7 @@ function ArticleDetailPage() {
               <div key={label} className="article-sweep-row relative grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-5 py-4 sm:gap-x-8">
                 <span className="text-xs text-muted">{label}</span>
                 <div className="font-serif text-lg leading-relaxed">
-                  <ArticleLink article={item}>{item.title}</ArticleLink>
+                  <ArticleLink article={item} articlesFilter={articlesFilter}>{item.title}</ArticleLink>
                 </div>
               </div>
             ) : null,

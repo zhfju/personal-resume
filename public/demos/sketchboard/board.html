@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>SketchBoard — Excalidraw 演算法白板</title>
+  <link rel="stylesheet" href="board.css" />
+</head>
+<body>
+  <div id="sb-app" class="sb-app">
+    <canvas id="sb-canvas" aria-label="Excalidraw 手繪演算法白板畫布"></canvas>
+
+    <!-- Inline text editing overlay -->
+    <textarea
+      id="sb-text-editor"
+      class="sb-text-editor"
+      rows="1"
+      spellcheck="false"
+      aria-label="編輯文字內容"
+      hidden
+    ></textarea>
+
+    <!-- Top Action & Board Bar -->
+    <header class="sb-top-bar">
+      <div class="sb-top-left">
+        <button
+          type="button"
+          id="btn-boards"
+          class="sb-pill-btn sb-board-picker"
+          aria-haspopup="dialog"
+          aria-label="切換或管理畫布"
+          title="切換或管理畫布"
+        >
+          <span class="sb-logo-dot" aria-hidden="true"></span>
+          <span id="active-board-name" class="sb-board-name">未命名畫布 1</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+
+        <button
+          type="button"
+          id="btn-style-toggle"
+          class="sb-icon-btn sb-only-compact"
+          aria-pressed="false"
+          aria-label="開啟樣式屬性面板"
+          title="屬性與配色"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2Z"/></svg>
+        </button>
+      </div>
+
+      <div class="sb-top-right">
+        <button
+          type="button"
+          id="btn-algo-menu"
+          class="sb-pill-btn sb-algo-cta"
+          aria-haspopup="dialog"
+          title="插入演算法資料結構積木 (I)"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span class="sb-label-adaptive">演算法積木</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-copy-png"
+          class="sb-pill-btn sb-primary-btn"
+          title="將畫布內容複製為 PNG 圖片 (Ctrl+Shift+C)"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <span>複製圖片</span>
+        </button>
+
+        <button
+          type="button"
+          id="btn-export-open"
+          class="sb-icon-btn"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          popovertarget="export-menu-popover"
+          aria-label="匯出、匯入與設定"
+          title="匯出 PNG / SVG / JSON 與畫布功能"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+        </button>
+
+        <button
+          type="button"
+          id="btn-expand-tab"
+          class="sb-icon-btn"
+          aria-label="在獨立大視窗分頁開啟"
+          title="展開成全螢幕獨立分頁"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Floating More Actions Popover Menu -->
+    <div id="export-menu-popover" popover="auto" class="sb-popover-menu">
+      <div focusgroup="menu nomemory" role="menu" aria-label="畫布操作與匯出">
+        <button type="button" role="menuitem" class="sb-menu-item" data-action="export-png">
+          <span>下載 PNG 圖片（實底）</span>
+          <kbd>2x</kbd>
+        </button>
+        <button type="button" role="menuitem" class="sb-menu-item" data-action="export-png-transparent">
+          <span>下載 PNG 圖片（透明背景）</span>
+        </button>
+        <button type="button" role="menuitem" class="sb-menu-item" data-action="export-svg">
+          <span>下載 SVG 向量圖</span>
+        </button>
+        <button type="button" role="menuitem" class="sb-menu-item" data-action="export-json">
+          <span>匯出 .excalidraw 檔案</span>
+        </button>
+        <button type="button" role="menuitem" class="sb-menu-item" data-action="import-json">
+          <span>匯入 .excalidraw 檔案…</span>
+        </button>
+        <hr class="sb-menu-sep" />
+        <button type="button" role="menuitem" class="sb-menu-item" data-action="toggle-grid">
+          <span id="menu-grid-label">顯示點陣格線：開啟</span>
+          <kbd>Ctrl+'</kbd>
+        </button>
+        <button type="button" role="menuitem" class="sb-menu-item" data-action="cycle-theme">
+          <span id="menu-theme-label">色彩主題：跟隨系統</span>
+        </button>
+        <button type="button" role="menuitem" class="sb-menu-item" data-action="open-shortcuts">
+          <span>鍵盤快捷鍵指南</span>
+          <kbd>?</kbd>
+        </button>
+        <hr class="sb-menu-sep" />
+        <button type="button" role="menuitem" class="sb-menu-item is-danger" data-action="clear-board">
+          <span>清空目前畫布</span>
+        </button>
+      </div>
+    </div>
+
+    <input id="file-import-json" type="file" accept=".excalidraw,.json,application/json" hidden />
+
+    <!-- Contextual Style Inspector Panel -->
+    <aside id="sb-inspector" class="sb-inspector" aria-label="物件樣式與屬性面板">
+      <div class="sb-insp-row">
+        <span class="sb-insp-label">筆畫</span>
+        <div class="sb-swatches" id="stroke-swatches"></div>
+      </div>
+
+      <div class="sb-insp-row">
+        <span class="sb-insp-label">填色</span>
+        <div class="sb-swatches" id="fill-swatches"></div>
+      </div>
+
+      <div class="sb-insp-row">
+        <span class="sb-insp-label">粗細 / 筆觸</span>
+        <div class="sb-seg" id="stroke-width-seg">
+          <button type="button" data-sw="2" aria-pressed="true" title="細">細</button>
+          <button type="button" data-sw="3.5" aria-pressed="false" title="中">中</button>
+          <button type="button" data-sw="6" aria-pressed="false" title="粗">粗</button>
+        </div>
+        <div class="sb-seg" id="stroke-style-seg">
+          <button type="button" data-ss="solid" aria-pressed="true" title="實線">—</button>
+          <button type="button" data-ss="dashed" aria-pressed="false" title="虛線">- -</button>
+          <button type="button" data-ss="dotted" aria-pressed="false" title="點線">···</button>
+        </div>
+      </div>
+
+      <div class="sb-insp-row">
+        <span class="sb-insp-label">字型 / 填充</span>
+        <div class="sb-seg" id="font-family-seg">
+          <button type="button" data-ff="hand" aria-pressed="true" title="手寫風格">手寫</button>
+          <button type="button" data-ff="mono" aria-pressed="false" title="程式等寬字體">Mono</button>
+          <button type="button" data-ff="sans" aria-pressed="false" title="現代無襯線">無襯線</button>
+        </div>
+        <div class="sb-seg" id="fill-style-seg">
+          <button type="button" data-fs="hachure" aria-pressed="true" title="斜線手繪填充">斜線</button>
+          <button type="button" data-fs="solid" aria-pressed="false" title="實心填滿">實心</button>
+        </div>
+      </div>
+
+      <div id="insp-selection-actions" class="sb-insp-actions" hidden>
+        <button type="button" class="sb-mini-btn" data-sel-act="front" title="移到最上層">置頂</button>
+        <button type="button" class="sb-mini-btn" data-sel-act="back" title="移到最下層">置底</button>
+        <button type="button" class="sb-mini-btn" data-sel-act="duplicate" title="再製選取物件 (Ctrl+D)">再製</button>
+        <button type="button" class="sb-mini-btn is-danger" data-sel-act="delete" title="刪除選取物件 (Del)">刪除</button>
+      </div>
+    </aside>
+
+    <!-- Primary Excalidraw Bottom Floating Toolbar (single tab stop) -->
+    <div class="sb-dock-wrap">
+      <div
+        id="sb-main-toolbar"
+        class="sb-toolbar"
+        role="toolbar"
+        focusgroup="toolbar wrap"
+        aria-label="繪圖工具列"
+        aria-controls="sb-canvas"
+      >
+        <div role="group" aria-label="瀏覽與選取" class="sb-tool-group">
+          <button type="button" class="sb-tool-btn" data-tool="hand" aria-pressed="false" aria-label="抓手拖曳畫布 (H 或按住空白鍵)" title="抓手移動 (H / 空白鍵)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+            <span class="sb-tool-key">H</span>
+          </button>
+          <button type="button" class="sb-tool-btn" data-tool="select" aria-pressed="true" aria-label="選取工具 (V 或 1)" title="選取／移動／縮放 (V)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/></svg>
+            <span class="sb-tool-key">V</span>
+          </button>
+        </div>
+
+        <span role="separator" aria-orientation="vertical" class="sb-tool-sep"></span>
+
+        <div role="group" aria-label="手繪幾何與線條" class="sb-tool-group">
+          <button type="button" class="sb-tool-btn" data-tool="rect" aria-pressed="false" aria-label="矩形 (R)" title="手繪矩形 (R)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/></svg>
+            <span class="sb-tool-key">R</span>
+          </button>
+          <button type="button" class="sb-tool-btn" data-tool="diamond" aria-pressed="false" aria-label="菱形 (D)" title="手繪菱形 (D)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 12l-9 9-9-9Z"/></svg>
+            <span class="sb-tool-key">D</span>
+          </button>
+          <button type="button" class="sb-tool-btn" data-tool="ellipse" aria-pressed="false" aria-label="圓形／橢圓 (O)" title="手繪圓形 (O)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/></svg>
+            <span class="sb-tool-key">O</span>
+          </button>
+          <button type="button" class="sb-tool-btn" data-tool="arrow" aria-pressed="false" aria-label="箭頭連線 (A)" title="箭頭連線（靠近節點自動吸附，A）">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            <span class="sb-tool-key">A</span>
+          </button>
+          <button type="button" class="sb-tool-btn" data-tool="line" aria-pressed="false" aria-label="直線 (L)" title="直線 (L)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 19 19 5"/></svg>
+            <span class="sb-tool-key">L</span>
+          </button>
+        </div>
+
+        <span role="separator" aria-orientation="vertical" class="sb-tool-sep"></span>
+
+        <div role="group" aria-label="手寫、文字與橡皮擦" class="sb-tool-group">
+          <button type="button" class="sb-tool-btn" data-tool="freedraw" aria-pressed="false" aria-label="自由手寫畫筆 (P)" title="自由手繪畫筆 (P)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+            <span class="sb-tool-key">P</span>
+          </button>
+          <button type="button" class="sb-tool-btn" data-tool="text" aria-pressed="false" aria-label="文字標籤 (T)" title="文字標籤（或雙擊畫布直接輸入，T）">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></svg>
+            <span class="sb-tool-key">T</span>
+          </button>
+          <button type="button" class="sb-tool-btn" data-tool="sticky" aria-pressed="false" aria-label="便利貼 (N)" title="演算法思路便利貼 (N)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10l6-6V5a2 2 0 0 0-2-2Z"/><path d="M15 21v-6h6"/></svg>
+            <span class="sb-tool-key">N</span>
+          </button>
+          <button type="button" class="sb-tool-btn" data-tool="eraser" aria-pressed="false" aria-label="橡皮擦 (E)" title="橡皮擦（點擊或滑過消除，E）">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+            <span class="sb-tool-key">E</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom-Left Undo / Redo & Zoom Controls -->
+    <div class="sb-bottom-left" role="toolbar" focusgroup="toolbar wrap" aria-label="歷史與縮放控制">
+      <div role="group" aria-label="復原與重做" class="sb-tool-group">
+        <button type="button" id="btn-undo" class="sb-mini-icon-btn" aria-disabled="true" aria-label="復原 (Ctrl+Z)" title="復原 (Ctrl+Z)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button type="button" id="btn-redo" class="sb-mini-icon-btn" aria-disabled="true" aria-label="重做 (Ctrl+Shift+Z)" title="重做 (Ctrl+Shift+Z)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+        </button>
+      </div>
+      <span role="separator" aria-orientation="vertical" class="sb-tool-sep"></span>
+      <div role="group" aria-label="畫布縮放" class="sb-tool-group">
+        <button type="button" id="btn-zoom-out" class="sb-mini-icon-btn" aria-label="縮小" title="縮小">−</button>
+        <button type="button" id="btn-zoom-reset" class="sb-zoom-readout" aria-label="重設為 100% 或縮放至全覽" title="點一下重設縮放／雙擊全覽">100%</button>
+        <button type="button" id="btn-zoom-in" class="sb-mini-icon-btn" aria-label="放大" title="放大">＋</button>
+        <button type="button" id="btn-zoom-fit" class="sb-mini-icon-btn" aria-label="縮放至全部內容 (Shift+1)" title="縮放至畫布所有物件 (Shift+1)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal: Algorithm Presets Generator -->
+    <dialog id="dlg-algo" class="sb-dialog" closedby="any" aria-labelledby="dlg-algo-title">
+      <header class="sb-dialog-head">
+        <h2 id="dlg-algo-title">插入演算法與資料結構積木</h2>
+        <button type="button" class="sb-icon-btn" data-close-dialog="dlg-algo" aria-label="關閉">✕</button>
+      </header>
+      <div id="algo-preset-list" class="sb-algo-list"></div>
+    </dialog>
+
+    <!-- Modal: Multi-Board Manager -->
+    <dialog id="dlg-boards" class="sb-dialog" closedby="any" aria-labelledby="dlg-boards-title">
+      <header class="sb-dialog-head">
+        <h2 id="dlg-boards-title">管理本地畫布</h2>
+        <button type="button" class="sb-icon-btn" data-close-dialog="dlg-boards" aria-label="關閉">✕</button>
+      </header>
+      <div class="sb-dialog-body">
+        <form id="form-new-board" class="sb-new-board-row">
+          <input id="input-new-board" type="text" class="sb-input" placeholder="輸入新畫布名稱（例如：Week 3 反轉鏈結串列）" maxlength="48" />
+          <button type="submit" class="sb-pill-btn sb-primary-btn">新增畫布</button>
+        </form>
+        <div id="board-list" class="sb-board-list"></div>
+      </div>
+    </dialog>
+
+    <!-- Modal: Keyboard Shortcuts -->
+    <dialog id="dlg-shortcuts" class="sb-dialog" closedby="any" aria-labelledby="dlg-shortcuts-title">
+      <header class="sb-dialog-head">
+        <h2 id="dlg-shortcuts-title">畫布快捷鍵與技巧</h2>
+        <button type="button" class="sb-icon-btn" data-close-dialog="dlg-shortcuts" aria-label="關閉">✕</button>
+      </header>
+      <div class="sb-dialog-body sb-kbd-grid">
+        <div class="sb-kbd-item"><span>工具切換（選取 / 矩形 / 菱形 / 圓 / 箭頭 / 線 / 畫筆 / 文字 / 便利貼 / 橡皮擦）</span><kbd>V R D O A L P T N E</kbd></div>
+        <div class="sb-kbd-item"><span>演算法積木選單</span><kbd>I</kbd></div>
+        <div class="sb-kbd-item"><span>抓手拖曳移動畫布</span><kbd>H / 按住空白鍵</kbd></div>
+        <div class="sb-kbd-item"><span>滾輪縮放視角</span><kbd>Ctrl + 滾輪</kbd></div>
+        <div class="sb-kbd-item"><span>編輯形狀內文字 / 新增文字</span><kbd>雙擊物件或空白處</kbd></div>
+        <div class="sb-kbd-item"><span>複製 PNG 圖片到剪貼簿</span><kbd>Ctrl + Shift + C</kbd></div>
+        <div class="sb-kbd-item"><span>貼上圖片或複製的物件</span><kbd>Ctrl + V</kbd></div>
+        <div class="sb-kbd-item"><span>全選 / 再製 / 刪除</span><kbd>Ctrl+A / Ctrl+D / Del</kbd></div>
+        <div class="sb-kbd-item"><span>復原 / 重做</span><kbd>Ctrl+Z / Ctrl+Shift+Z</kbd></div>
+        <div class="sb-kbd-item"><span>縮放全覽內容 / 顯示格線</span><kbd>Shift+1 / Ctrl+'</kbd></div>
+      </div>
+    </dialog>
+
+    <!-- Live Status & Toast Feedback -->
+    <div id="sb-toast" class="sb-toast" hidden></div>
+    <p id="sb-sr-status" class="sb-sr-only" role="status"></p>
+  </div>
+
+  <script type="module" src="board.js"></script>
+</body>
+</html>

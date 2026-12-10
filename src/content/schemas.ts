@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ICON_KEYS } from '../lib/icon-keys.ts';
 
-export const routePathSchema = z.enum(['/', '/about', '/projects', '/articles', '/friends', '/contact', '/sources']);
+export const routePathSchema = z.enum(['/', '/about', '/projects', '/articles', '/tools', '/friends', '/contact', '/sources']);
 export type RoutePath = z.infer<typeof routePathSchema>;
 
 export const iconKeySchema = z.enum(ICON_KEYS);
@@ -43,17 +43,15 @@ const articleCodeBlockSchema = z.object({
   code: nonEmptyString,
 });
 
+const articleListItemSchema = z.object({
+  title: nonEmptyString.optional(),
+  text: nonEmptyString,
+});
+
 const articleListBlockSchema = z.object({
   type: z.literal('list'),
   ordered: z.boolean().default(false),
-  items: z
-    .array(
-      z.object({
-        title: nonEmptyString.optional(),
-        text: nonEmptyString,
-      }),
-    )
-    .min(1),
+  items: z.array(articleListItemSchema).min(1),
 });
 
 const articleTableBlockSchema = z.object({
@@ -69,6 +67,20 @@ const articleNoteBlockSchema = z.object({
   text: nonEmptyString,
   tone: z.enum(['default', 'warm']).default('default'),
 });
+
+const articleRulesBlockSchema = z
+  .object({
+    type: z.literal('rules'),
+    title: nonEmptyString.default('Rules'),
+    tone: z.enum(['default', 'warm']).default('default'),
+    text: nonEmptyString.optional(),
+    ordered: z.boolean().default(true),
+    items: z.array(articleListItemSchema).default([]),
+    outro: nonEmptyString.optional(),
+  })
+  .refine((block) => Boolean(block.text) || block.items.length > 0 || Boolean(block.outro), {
+    message: 'Rules block must contain `text`, `items`, or `outro`.',
+  });
 
 const articlePdfEofLabBlockSchema = z.object({
   type: z.literal('lab-pdf-eof'),
@@ -139,6 +151,7 @@ export const articleBlockSchema = z.discriminatedUnion('type', [
   articleListBlockSchema,
   articleTableBlockSchema,
   articleNoteBlockSchema,
+  articleRulesBlockSchema,
   articlePdfEofLabBlockSchema,
   articlePdfHashLabBlockSchema,
   articleHashcatLabBlockSchema,
@@ -146,29 +159,55 @@ export const articleBlockSchema = z.discriminatedUnion('type', [
 
 export type ArticleBlock = z.infer<typeof articleBlockSchema>;
 
+const articleCategorySchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/, 'Category id must be lowercase alphanumeric with hyphens'),
+  label: nonEmptyString,
+});
+
+export type ArticleCategory = z.infer<typeof articleCategorySchema>;
+
+const articleSectionSchema = z
+  .object({
+    heading: nonEmptyString,
+    paragraphs: z.array(nonEmptyString).default([]),
+    blocks: z.array(articleBlockSchema).default([]),
+  })
+  .refine((section) => section.paragraphs.length > 0 || section.blocks.length > 0, {
+    message: 'Article section must contain at least one paragraph or block.',
+  });
+
+const articlePartSchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]+$/, 'Part id must be lowercase alphanumeric with hyphens'),
+    label: nonEmptyString,
+    title: nonEmptyString,
+    summary: nonEmptyString.optional(),
+    paragraphs: z.array(nonEmptyString).default([]),
+    blocks: z.array(articleBlockSchema).default([]),
+    sections: z.array(articleSectionSchema).default([]),
+  })
+  .refine(
+    (part) => part.paragraphs.length > 0 || part.blocks.length > 0 || part.sections.length > 0,
+    {
+      message: 'Article part must contain at least one paragraph, block, or section.',
+    },
+  );
+
+export type ArticlePart = z.infer<typeof articlePartSchema>;
+
 export const articleSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/, 'Slug must be lowercase alphanumeric with hyphens'),
   order: z.number().int().default(0),
   draft: z.boolean().default(false),
+  category: nonEmptyString.optional(),
   title: nonEmptyString,
   publishedAt: nonEmptyString,
   readingTime: nonEmptyString,
   summary: nonEmptyString,
   tags: z.array(nonEmptyString).default([]),
   paragraphs: z.array(nonEmptyString).min(1),
-  sections: z
-    .array(
-      z
-        .object({
-          heading: nonEmptyString,
-          paragraphs: z.array(nonEmptyString).default([]),
-          blocks: z.array(articleBlockSchema).default([]),
-        })
-        .refine((section) => section.paragraphs.length > 0 || section.blocks.length > 0, {
-          message: 'Article section must contain at least one paragraph or block.',
-        }),
-    )
-    .default([]),
+  parts: z.array(articlePartSchema).default([]),
+  sections: z.array(articleSectionSchema).default([]),
   attachments: z
     .array(
       z.object({
@@ -186,12 +225,90 @@ export const articleSchema = z.object({
 const articleDirectorySchema = z.object({
   heading: nonEmptyString,
   emptyText: nonEmptyString,
+  allLabel: nonEmptyString.default('全部'),
+  searchLabel: nonEmptyString.default('搜尋文章'),
+  searchPlaceholder: nonEmptyString.default('搜尋標題、摘要或關鍵字…'),
+  emptySearchText: nonEmptyString.default('找不到符合條件的文章。'),
+  categories: z.array(articleCategorySchema).default([]),
   items: z.array(articleSchema).default([]),
 });
 
 export const articleItemSchema = articleSchema;
 export type ArticleItem = z.infer<typeof articleSchema>;
 export type ArticleDirectoryContent = z.infer<typeof articleDirectorySchema>;
+
+const toolHotspotSchema = z.object({
+  id: nonEmptyString,
+  x: z.number().min(0).max(100),
+  y: z.number().min(0).max(100),
+  label: nonEmptyString,
+  note: nonEmptyString,
+  state: z.enum(['before', 'after']).default('after'),
+});
+
+export const toolSchema = z.object({
+  slug: z.string().regex(/^[a-z0-9-]+$/, 'Slug must be lowercase alphanumeric with hyphens'),
+  order: z.number().int().default(0),
+  draft: z.boolean().default(false),
+  title: nonEmptyString,
+  subtitle: nonEmptyString.optional(),
+  category: nonEmptyString,
+  version: nonEmptyString,
+  summary: nonEmptyString,
+  interactiveMode: z.enum(['before-after', 'live-whiteboard', 'live-studio']).default('before-after'),
+  interactiveCue: nonEmptyString.optional(),
+  interactiveHint: nonEmptyString.default('點擊卡片體驗互動展示，按下下方按鈕才會下載擴充套件。'),
+  demoCue: nonEmptyString.optional(),
+  demoMeta: nonEmptyString.optional(),
+  highlights: z.array(nonEmptyString).default([]),
+  shortcuts: z
+    .array(
+      z.object({
+        keys: nonEmptyString,
+        label: nonEmptyString,
+      }),
+    )
+    .default([]),
+  installSteps: z.array(nonEmptyString).default([]),
+  tags: z.array(nonEmptyString).default([]),
+  media: z.object({
+    type: z.literal('image').default('image'),
+    src: nonEmptyString,
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+    alt: nonEmptyString,
+    label: nonEmptyString.default('開啟後'),
+  }),
+  beforeMedia: z
+    .object({
+      type: z.literal('image').default('image'),
+      src: nonEmptyString,
+      width: z.number().int().positive(),
+      height: z.number().int().positive(),
+      alt: nonEmptyString,
+      label: nonEmptyString.default('開啟前'),
+    })
+    .optional(),
+  demoSrc: nonEmptyString.optional(),
+  hotspots: z.array(toolHotspotSchema).default([]),
+  download: z.object({
+    label: nonEmptyString,
+    href: nonEmptyString,
+    fileName: nonEmptyString,
+    sizeLabel: nonEmptyString,
+    format: nonEmptyString.default('ZIP'),
+  }),
+});
+
+const toolsDirectorySchema = z.object({
+  heading: nonEmptyString,
+  description: nonEmptyString.optional(),
+  emptyText: nonEmptyString,
+  items: z.array(toolSchema).default([]),
+});
+
+export type ToolItem = z.infer<typeof toolSchema>;
+export type ToolsDirectoryContent = z.infer<typeof toolsDirectorySchema>;
 
 export const siteSchema = z.object({
   brandWordmark: nonEmptyString,
@@ -201,6 +318,7 @@ export const siteSchema = z.object({
   favicon: nonEmptyString,
   lang: nonEmptyString.default('zh-Hant'),
   articles: articleDirectorySchema,
+  tools: toolsDirectorySchema,
   friends: linkDirectorySchema,
   sources: sourcesSchema,
   nav: z
@@ -494,11 +612,13 @@ export const homeSchema = z.object({
 export type HomeContent = z.infer<typeof homeSchema>;
 
 export function assertCrossReferences(input: {
+  site?: SiteContent;
   skills: SkillsContent;
   timeline: TimelineContent;
   projects: ProjectContent[];
   musicTracks?: MusicTrack[];
   articles?: ArticleItem[];
+  tools?: ToolItem[];
   home?: HomeContent;
 }): void {
   const categoryIds = new Set<string>();
@@ -536,13 +656,53 @@ export function assertCrossReferences(input: {
     projectSlugs.add(project.slug);
   }
 
-  if (input.articles) {
-    const articleSlugs = new Set<string>();
-    for (const article of input.articles) {
-      if (articleSlugs.has(article.slug)) {
-        throw new Error(`articles: duplicate slug "${article.slug}".`);
+  const articleCategoryIds = new Set<string>();
+  if (input.site) {
+    for (const cat of input.site.articles.categories) {
+      if (articleCategoryIds.has(cat.id)) {
+        throw new Error(`site.yaml: duplicate article category id "${cat.id}".`);
       }
-      articleSlugs.add(article.slug);
+      articleCategoryIds.add(cat.id);
+    }
+  }
+
+  const allArticles = [...(input.articles ?? []), ...(input.site?.articles.items ?? [])];
+  const articleSlugs = new Set<string>();
+  for (const article of allArticles) {
+    if (articleSlugs.has(article.slug)) {
+      throw new Error(`articles: duplicate slug "${article.slug}".`);
+    }
+    articleSlugs.add(article.slug);
+
+    if (articleCategoryIds.size > 0) {
+      if (!article.category) {
+        throw new Error(
+          `articles: article "${article.slug}" is missing a category (set \`category\` or place it under content/articles/<category>/).`,
+        );
+      }
+      if (!articleCategoryIds.has(article.category)) {
+        throw new Error(
+          `articles: article "${article.slug}" references unknown category "${article.category}".`,
+        );
+      }
+    }
+
+    const partIds = new Set<string>();
+    for (const part of article.parts) {
+      if (partIds.has(part.id)) {
+        throw new Error(`articles: article "${article.slug}" has duplicate part id "${part.id}".`);
+      }
+      partIds.add(part.id);
+    }
+  }
+
+  if (input.tools) {
+    const toolSlugs = new Set<string>();
+    for (const tool of input.tools) {
+      if (toolSlugs.has(tool.slug)) {
+        throw new Error(`tools: duplicate slug "${tool.slug}".`);
+      }
+      toolSlugs.add(tool.slug);
     }
   }
 

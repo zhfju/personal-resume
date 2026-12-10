@@ -1,8 +1,9 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import type { z } from 'zod';
+import { collectYamlEntries, loadArticleEntries } from './content-files.ts';
 import {
   articleItemSchema,
   assertCrossReferences,
@@ -13,9 +14,11 @@ import {
   siteSchema,
   skillsSchema,
   timelineSchema,
+  toolSchema,
   type ArticleItem,
   type MusicTrack,
   type ProjectContent,
+  type ToolItem,
 } from '../src/content/schemas.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -79,35 +82,29 @@ function main() {
     throw new Error('Missing content/projects/ directory.');
   }
 
-  const projectFiles = readdirSync(projectsDir)
-    .filter((file) => (file.endsWith('.yaml') || file.endsWith('.yml')) && !file.startsWith('_'))
-    .sort();
+  const projectFiles = collectYamlEntries(projectsDir);
 
-  const projects: ProjectContent[] = projectFiles.map((file) =>
-    readAndValidateYaml(path.join(projectsDir, file), projectSchema, `content/projects/${file}`),
+  const projects: ProjectContent[] = projectFiles.map(({ fullPath, relativePath }) =>
+    readAndValidateYaml(fullPath, projectSchema, `content/projects/${relativePath}`),
   );
 
   const musicDir = path.join(contentDir, 'music');
-  const musicTracks: MusicTrack[] = existsSync(musicDir)
-    ? readdirSync(musicDir)
-        .filter((file) => (file.endsWith('.yaml') || file.endsWith('.yml')) && !file.startsWith('_'))
-        .sort()
-        .map((file) =>
-          readAndValidateYaml(path.join(musicDir, file), musicTrackSchema, `content/music/${file}`),
-        )
-    : [];
+  const musicTracks: MusicTrack[] = collectYamlEntries(musicDir).map(({ fullPath, relativePath }) =>
+    readAndValidateYaml(fullPath, musicTrackSchema, `content/music/${relativePath}`),
+  );
 
   const articlesDir = path.join(contentDir, 'articles');
-  const articles: ArticleItem[] = existsSync(articlesDir)
-    ? readdirSync(articlesDir)
-        .filter((file) => (file.endsWith('.yaml') || file.endsWith('.yml')) && !file.startsWith('_'))
-        .sort()
-        .map((file) =>
-          readAndValidateYaml(path.join(articlesDir, file), articleItemSchema, `content/articles/${file}`),
-        )
-    : [];
+  const articleEntries = loadArticleEntries(articlesDir, ({ fullPath, relativePath }) =>
+    readAndValidateYaml(fullPath, articleItemSchema, `content/articles/${relativePath}`),
+  );
+  const articles: ArticleItem[] = articleEntries.map((entry) => entry.article);
 
-  assertCrossReferences({ skills, timeline, projects, musicTracks, articles, home });
+  const toolsDir = path.join(contentDir, 'tools');
+  const tools: ToolItem[] = collectYamlEntries(toolsDir).map(({ fullPath, relativePath }) =>
+    readAndValidateYaml(fullPath, toolSchema, `content/tools/${relativePath}`),
+  );
+
+  assertCrossReferences({ site, skills, timeline, projects, musicTracks, articles, tools, home });
 
   assertPublicAssetExists(site.favicon, 'content/site.yaml (favicon)');
   for (const [index, source] of site.sources.items.entries()) {
@@ -128,17 +125,27 @@ function main() {
     assertPublicAssetExists(project.media.poster, `content/projects/${project.slug}.yaml (media.poster)`);
   }
 
-  for (const article of articles) {
+  for (const { article, relativePath } of articleEntries) {
     for (const [index, attachment] of article.attachments.entries()) {
       assertPublicAssetExists(
         attachment.href,
-        `content/articles/${article.slug} (attachments.${index}.href)`,
+        `content/articles/${relativePath} (attachments.${index}.href)`,
       );
     }
   }
 
+  for (const tool of tools) {
+    assertPublicAssetExists(tool.media.src, `content/tools/${tool.slug} (media.src)`);
+    assertPublicAssetExists(tool.beforeMedia?.src, `content/tools/${tool.slug} (beforeMedia.src)`);
+    if (tool.demoSrc) {
+      const demoPath = tool.demoSrc.split('?')[0]?.split('#')[0];
+      assertPublicAssetExists(demoPath, `content/tools/${tool.slug} (demoSrc)`);
+    }
+    assertPublicAssetExists(tool.download.href, `content/tools/${tool.slug} (download.href)`);
+  }
+
   console.log(
-    `[content:check] OK — site.yaml, profile.yaml, ${skills.items.length} skills (${skills.categories.length} categories), ${timeline.items.length} timeline items, ${projects.length} projects, ${musicTracks.length} music tracks, ${articles.length} articles verified.`,
+    `[content:check] OK — site.yaml, profile.yaml, ${skills.items.length} skills (${skills.categories.length} categories), ${timeline.items.length} timeline items, ${projects.length} projects, ${musicTracks.length} music tracks, ${articles.length} articles, ${tools.length} tools verified.`,
   );
 }
 

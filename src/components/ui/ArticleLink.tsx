@@ -1,9 +1,20 @@
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import type { ArticleItem } from '@/content/schemas';
+import type { ArticlesSearch } from '@/lib/articles-filter';
 import { AppIcon } from '@/lib/icons';
 
-export function ArticleLink({ article, children, inDirectory = false }: { article: ArticleItem; children: ReactNode; inDirectory?: boolean }) {
+export function ArticleLink({
+  article,
+  children,
+  inDirectory = false,
+  articlesFilter,
+}: {
+  article: ArticleItem;
+  children: ReactNode;
+  inDirectory?: boolean;
+  articlesFilter?: ArticlesSearch;
+}) {
   if (article.href) {
     return (
       <a className="article-link article-title-link" href={article.href} target="_blank" rel="noopener noreferrer">
@@ -15,10 +26,16 @@ export function ArticleLink({ article, children, inDirectory = false }: { articl
   }
 
   return (
-    <Link className="article-link article-title-link" to="/articles/$slug" params={{ slug: article.slug }} viewTransition={inDirectory}>
+    <Link
+      className="article-link article-title-link"
+      to="/articles/$slug"
+      params={{ slug: article.slug }}
+      state={(prev) => ({ ...prev, articlesFilter })}
+      viewTransition={inDirectory}
+    >
       <span
         className="article-link-text inline-block [view-transition-class:article-heading]"
-        style={inDirectory ? { viewTransitionName: `article-${article.slug}` } : undefined}
+        style={inDirectory ? { viewTransitionName: `var(--article-heading-${article.slug}, none)` } : undefined}
       >{children}</span>
       <AppIcon name="arrow-right" className="size-[0.7em] text-muted" />
     </Link>

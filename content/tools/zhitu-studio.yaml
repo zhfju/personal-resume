@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=../schemas/tool.schema.json
+slug: zhitu-studio
+order: 1
+draft: false
+
+title: "知途重構工作台"
+category: "Chrome 擴充功能"
+version: "v1.0.0"
+
+summary: "原版白底重新排版成深色工作台，展開當週題號、摺疊未解鎖週次並即時監測 API。"
+interactiveMode: live-studio
+interactiveCue: "點擊體驗互動工作台"
+interactiveHint: "點擊切換題號、開關重構套件對比原版、即時調整 6 種主題色與 API 診斷列"
+demoCue: "可直接切換頂部「重構套件開關」對比原版，或點擊題號、設定色票與 API 終端機"
+demoMeta: "Chrome MV3 · Live Sandbox"
+
+tags:
+  - Manifest V3
+  - JavaScript
+  - CSS3
+
+media:
+  type: image
+  src: media/tool-zhitu.png
+  width: 1200
+  height: 750
+  alt: "知途重構工作台深色介面：呈現本週題號速切列、Java HashMap 對話與 API 延遲診斷"
+  label: "開啟後"
+
+demoSrc: demos/zhitu/studio.html
+
+download:
+  label: "下載套件"
+  href: downloads/zhitu-studio-v1.0.0.zip
+  fileName: zhitu-studio-v1.0.0.zip
+  sizeLabel: "1.66 MB"
+  format: "ZIP"

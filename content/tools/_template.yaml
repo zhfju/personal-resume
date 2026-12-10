@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../schemas/tool.schema.json
+# 複製此檔案並改名為 <slug>.yaml 即可新增一項工具（檔名以底線 _ 開頭的範本會被自動略過）。
+slug: my-tool
+order: 10
+draft: true
+
+title: "工具名稱"
+subtitle: "副標題（選填）"
+category: "Chrome 擴充功能"
+version: "v1.0.0"
+
+summary: "一句話清楚交代這個工具帶來什麼改變。"
+interactiveMode: before-after
+
+tags:
+  - Chrome Extension
+  - Manifest V3
+
+media:
+  type: image
+  src: media/tool-example.png
+  width: 1280
+  height: 720
+  alt: "開啟插件後畫面展示"
+  label: "開啟後"
+
+beforeMedia:
+  type: image
+  src: media/tool-example-before.png
+  width: 1280
+  height: 720
+  alt: "開啟插件前畫面"
+  label: "開啟前"
+
+hotspots:
+  - id: sample-hotspot
+    x: 50
+    y: 20
+    label: "亮點標記"
+    note: "點擊切換檢視開啟前後變化"
+    state: after
+
+download:
+  label: "下載套件"
+  href: downloads/example.zip
+  fileName: example.zip
+  sizeLabel: "100 KB"
+  format: "ZIP"

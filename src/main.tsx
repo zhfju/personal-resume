@@ -17,32 +17,51 @@ const router = createRouter({
   scrollRestoration: true,
   getScrollRestorationKey: (location) => {
     const path = location.pathname.replace(/\/+$/, '');
-    if (restoredLists.has(path)) return path;
+    if (restoredLists.has(path)) return `${path}${location.searchStr}`;
     return location.state.__TSR_key ?? location.href;
   },
   defaultViewTransition: true,
 });
 
-// Give only the selected cover a snapshot, including during history navigation.
+// Give only the selected cover or article heading a snapshot during list <-> detail transitions.
 let coverProperty: string | undefined;
+let articleProperty: string | undefined;
 let returningSlug: string | undefined;
 router.subscribe('onBeforeLoad', ({ fromLocation, toLocation }) => {
   const style = document.documentElement.style;
   if (coverProperty) style.removeProperty(coverProperty);
+  if (articleProperty) style.removeProperty(articleProperty);
   coverProperty = undefined;
+  articleProperty = undefined;
   returningSlug = undefined;
 
   const from = fromLocation?.pathname.replace(/\/+$/, '');
   const to = toLocation.pathname.replace(/\/+$/, '');
-  const list = [from, to].find((path) => path?.endsWith('/projects'));
-  if (!list) return;
-  const detail = from === list ? to : from;
-  if (!detail?.startsWith(list + '/')) return;
-  const slug = detail.slice(list.length + 1);
-  if (!/^[a-z0-9-]+$/.test(slug)) return;
-  if (to === list) returningSlug = slug;
-  coverProperty = `--project-cover-${slug}`;
-  style.setProperty(coverProperty, 'project-cover');
+
+  const projectList = [from, to].find((path) => path?.endsWith('/projects'));
+  if (projectList) {
+    const detail = from === projectList ? to : from;
+    if (detail?.startsWith(projectList + '/')) {
+      const slug = detail.slice(projectList.length + 1);
+      if (/^[a-z0-9-]+$/.test(slug)) {
+        if (to === projectList) returningSlug = slug;
+        coverProperty = `--project-cover-${slug}`;
+        style.setProperty(coverProperty, 'project-cover');
+      }
+    }
+  }
+
+  const articleList = [from, to].find((path) => path?.endsWith('/articles'));
+  if (articleList) {
+    const detail = from === articleList ? to : from;
+    if (detail?.startsWith(articleList + '/')) {
+      const slug = detail.slice(articleList.length + 1);
+      if (/^[a-z0-9-]+$/.test(slug)) {
+        articleProperty = `--article-heading-${slug}`;
+        style.setProperty(articleProperty, 'article-heading');
+      }
+    }
+  }
 });
 
 router.subscribe('onRendered', () => {

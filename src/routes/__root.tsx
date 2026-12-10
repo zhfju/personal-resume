@@ -1,6 +1,6 @@
 import { createRootRoute, Outlet, useRouterState } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
-import { getInitialIntroPhase, IntroOrchestrator } from '@/components/home/IntroOrchestrator';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { getInitialIntroPhase } from '@/components/home/intro-phase';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { SiteHeader } from '@/components/layout/SiteHeader';
@@ -14,6 +14,10 @@ import { site } from '@/content';
 import { AmbientAudioProvider } from '@/lib/ambient-audio-context';
 import { AppIcon } from '@/lib/icons';
 import { useSiteCounter } from '@/lib/use-site-counter';
+
+const LazyIntroOrchestrator = lazy(() =>
+  import('@/components/home/IntroOrchestrator').then((m) => ({ default: m.IntroOrchestrator })),
+);
 
 function RootNotFound() {
   return (
@@ -85,7 +89,11 @@ function RootLayout() {
       <AppTooltipProvider>
         <AmbientAudioProvider>
         {!isArticleRoute && <AmbientCursor />}
-        <IntroOrchestrator phase={introPhase} onPhaseChange={setIntroPhase} />
+        {introPhase !== 'done' ? (
+          <Suspense fallback={null}>
+            <LazyIntroOrchestrator phase={introPhase} onPhaseChange={setIntroPhase} />
+          </Suspense>
+        ) : null}
         <div
           data-intro-phase={introPhase !== 'done' ? introPhase : undefined}
           className="flex min-h-dvh w-full flex-col text-ink"

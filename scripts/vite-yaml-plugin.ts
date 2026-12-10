@@ -1,8 +1,9 @@
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 import { parse } from 'yaml';
 import type { z } from 'zod';
+import { collectYamlEntries, loadArticleEntries } from './content-files.ts';
 import {
   articleItemSchema,
   assertCrossReferences,
@@ -13,12 +14,15 @@ import {
   siteSchema,
   skillsSchema,
   timelineSchema,
+  toolSchema,
   type ArticleItem,
   type HomeContent,
   type MusicTrack,
   type ProjectContent,
+  type SiteContent,
   type SkillsContent,
   type TimelineContent,
+  type ToolItem,
 } from '../src/content/schemas.ts';
 
 function validateSchema<T extends z.ZodTypeAny>(schema: T, raw: unknown, sourceLabel: string): z.infer<T> {
@@ -62,11 +66,18 @@ function resolveSchemaForPath(normalizedPath: string): { schema: z.ZodTypeAny; l
       return { schema: musicTrackSchema, label: `content/music/${filename}` };
     }
   }
-  const articleMatch = normalizedPath.match(/\/content\/articles\/([^/]+\.ya?ml)$/);
+  const articleMatch = normalizedPath.match(/\/content\/articles\/(.+\.ya?ml)$/);
   if (articleMatch) {
-    const filename = articleMatch[1] ?? '';
+    const relPath = articleMatch[1] ?? '';
+    if (!relPath.split('/').some((seg) => seg.startsWith('_'))) {
+      return { schema: articleItemSchema, label: `content/articles/${relPath}` };
+    }
+  }
+  const toolMatch = normalizedPath.match(/\/content\/tools\/([^/]+\.ya?ml)$/);
+  if (toolMatch) {
+    const filename = toolMatch[1] ?? '';
     if (!filename.startsWith('_')) {
-      return { schema: articleItemSchema, label: `content/articles/${filename}` };
+      return { schema: toolSchema, label: `content/tools/${filename}` };
     }
   }
   return null;
@@ -74,6 +85,7 @@ function resolveSchemaForPath(normalizedPath: string): { schema: z.ZodTypeAny; l
 
 function validateAllCrossReferences(rootDir: string): void {
   const contentDir = path.join(rootDir, 'content');
+  const sitePath = path.join(contentDir, 'site.yaml');
   const homePath = path.join(contentDir, 'home.yaml');
   const skillsPath = path.join(contentDir, 'skills.yaml');
   const timelinePath = path.join(contentDir, 'timeline.yaml');
@@ -82,6 +94,14 @@ function validateAllCrossReferences(rootDir: string): void {
   if (!existsSync(skillsPath) || !existsSync(timelinePath) || !existsSync(projectsDir)) {
     return;
   }
+
+  const site = existsSync(sitePath)
+    ? (validateSchema(
+        siteSchema,
+        parse(readFileSync(sitePath, 'utf-8')),
+        'content/site.yaml',
+      ) as SiteContent)
+    : undefined;
 
   const home = existsSync(homePath)
     ? (validateSchema(
@@ -103,46 +123,44 @@ function validateAllCrossReferences(rootDir: string): void {
     'content/timeline.yaml',
   ) as TimelineContent;
 
-  const projects: ProjectContent[] = readdirSync(projectsDir)
-    .filter((file) => (file.endsWith('.yaml') || file.endsWith('.yml')) && !file.startsWith('_'))
-    .sort()
-    .map((file) =>
-      validateSchema(
-        projectSchema,
-        parse(readFileSync(path.join(projectsDir, file), 'utf-8')),
-        `content/projects/${file}`,
-      ) as ProjectContent,
-    );
+  const projects: ProjectContent[] = collectYamlEntries(projectsDir).map(({ fullPath, relativePath }) =>
+    validateSchema(
+      projectSchema,
+      parse(readFileSync(fullPath, 'utf-8')),
+      `content/projects/${relativePath}`,
+    ) as ProjectContent,
+  );
 
   const musicDir = path.join(contentDir, 'music');
-  const musicTracks: MusicTrack[] = existsSync(musicDir)
-    ? readdirSync(musicDir)
-        .filter((file) => (file.endsWith('.yaml') || file.endsWith('.yml')) && !file.startsWith('_'))
-        .sort()
-        .map((file) =>
-          validateSchema(
-            musicTrackSchema,
-            parse(readFileSync(path.join(musicDir, file), 'utf-8')),
-            `content/music/${file}`,
-          ) as MusicTrack,
-        )
-    : [];
+  const musicTracks: MusicTrack[] = collectYamlEntries(musicDir).map(({ fullPath, relativePath }) =>
+    validateSchema(
+      musicTrackSchema,
+      parse(readFileSync(fullPath, 'utf-8')),
+      `content/music/${relativePath}`,
+    ) as MusicTrack,
+  );
 
   const articlesDir = path.join(contentDir, 'articles');
-  const articles: ArticleItem[] = existsSync(articlesDir)
-    ? readdirSync(articlesDir)
-        .filter((file) => (file.endsWith('.yaml') || file.endsWith('.yml')) && !file.startsWith('_'))
-        .sort()
-        .map((file) =>
-          validateSchema(
-            articleItemSchema,
-            parse(readFileSync(path.join(articlesDir, file), 'utf-8')),
-            `content/articles/${file}`,
-          ) as ArticleItem,
-        )
-    : [];
+  const articles: ArticleItem[] = loadArticleEntries(
+    articlesDir,
+    ({ fullPath, relativePath }) =>
+      validateSchema(
+        articleItemSchema,
+        parse(readFileSync(fullPath, 'utf-8')),
+        `content/articles/${relativePath}`,
+      ) as ArticleItem,
+  ).map((entry) => entry.article);
 
-  assertCrossReferences({ skills, timeline, projects, musicTracks, articles, home });
+  const toolsDir = path.join(contentDir, 'tools');
+  const tools: ToolItem[] = collectYamlEntries(toolsDir).map(({ fullPath, relativePath }) =>
+    validateSchema(
+      toolSchema,
+      parse(readFileSync(fullPath, 'utf-8')),
+      `content/tools/${relativePath}`,
+    ) as ToolItem,
+  );
+
+  assertCrossReferences({ site, skills, timeline, projects, musicTracks, articles, tools, home });
 }
 
 export function yamlPlugin(): Plugin {

@@ -793,6 +793,29 @@
   }
 }
 
+.dark-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+.dark-scrollbar::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.dark-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dark-scrollbar::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.dark-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.34);
+}
+
 .page-enter {
   @media (prefers-reduced-motion: no-preference) {
     animation: pageEnter 260ms var(--ease-out-strong) backwards;
@@ -1276,7 +1299,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .spatial-player-zone:not([data-playing]) .spatial-viewport {
-    opacity: 0.34;
+    opacity: 0.52;
   }
 
   .spatial-viewport,
@@ -1285,11 +1308,11 @@
   }
 
   .spatial-player-zone[data-playing] .music-timeline-row:not([aria-current]) {
-    opacity: 0.28;
+    opacity: 0.42;
   }
 
   .spatial-mode-toggle {
-    opacity: 0.36;
+    opacity: 0.56;
     transition:
       opacity 480ms cubic-bezier(0.22, 1, 0.36, 1),
       scale 160ms var(--ease-out-strong),
@@ -1497,33 +1520,20 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(article-heading),
   ::view-transition-group(.article-heading) {
     animation-duration: 280ms;
     animation-timing-function: var(--ease-out-strong);
   }
 
-  .article-reader-body {
+  .article-reader-body,
+  .article-part-panel {
     animation: riseFadeIn 200ms var(--ease-out-strong) both;
   }
 
   .articles-row {
     animation: riseFadeIn 220ms var(--ease-out-strong) both;
-  }
-
-  .articles-row:nth-child(2) {
-    animation-delay: 35ms;
-  }
-
-  .articles-row:nth-child(3) {
-    animation-delay: 70ms;
-  }
-
-  .articles-row:nth-child(4) {
-    animation-delay: 105ms;
-  }
-
-  .articles-row:nth-child(5) {
-    animation-delay: 140ms;
+    animation-delay: calc(min(var(--article-index, 0), 6) * 28ms);
   }
 
   .skills-group {
@@ -1558,6 +1568,7 @@
 @media (prefers-reduced-motion: reduce) {
 
   .article-reader-body,
+  .article-part-panel,
   .articles-row,
   .skills-group,
   .timeline-entry {
@@ -1637,6 +1648,10 @@
   cursor: grab;
 }
 
+.tool-parallax-stage {
+  perspective: 1100px;
+}
+
 .sky-islands-stage:active {
   cursor: grabbing;
 }
@@ -1698,6 +1713,193 @@
 
   .sky-island-avatar,
   .sky-island-distant-label {
+    transition: none;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Tools showcase & interactive modal animations                              */
+/* -------------------------------------------------------------------------- */
+
+.tool-stage-frame {
+  transition:
+    border-color 220ms var(--ease-out-strong),
+    box-shadow 260ms var(--ease-out-strong);
+}
+
+.tool-stage-image {
+  transition: transform 420ms var(--ease-out-strong);
+}
+
+.tool-stage-cue,
+.tool-cue-arrow {
+  transition:
+    opacity 200ms var(--ease-out-strong),
+    transform 220ms var(--ease-out-strong),
+    border-color 200ms ease-out;
+}
+
+.tool-modal-backdrop {
+  transition: opacity 220ms var(--ease-out-strong);
+}
+
+.tool-modal-backdrop[data-starting-style],
+.tool-modal-backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.tool-modal-popup {
+  transform-origin: center 42%;
+  transition:
+    opacity 260ms var(--ease-out-strong),
+    transform 280ms var(--ease-out-strong);
+}
+
+.tool-modal-popup[data-starting-style] {
+  opacity: 0;
+  transform: translateY(12px) scale(0.96);
+}
+
+.tool-modal-popup[data-ending-style] {
+  opacity: 0;
+  transform: translateY(8px) scale(0.97);
+  transition-duration: 170ms;
+  transition-timing-function: cubic-bezier(0.32, 0, 0.67, 0);
+}
+
+.tool-compare-clip {
+  will-change: clip-path;
+  transition: clip-path 380ms var(--ease-out-strong);
+}
+
+.tool-compare-divider {
+  will-change: left;
+  transition: left 380ms var(--ease-out-strong);
+}
+
+.tool-compare-stage[data-dragging] .tool-compare-clip,
+.tool-compare-stage[data-dragging] .tool-compare-divider {
+  transition: none;
+}
+
+.tool-compare-knob {
+  transition:
+    transform 180ms var(--ease-out-strong),
+    box-shadow 180ms var(--ease-out-strong);
+}
+
+.tool-compare-stage[data-dragging] .tool-compare-knob {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 6px rgba(157, 164, 255, 0.18), 0 10px 28px rgba(0, 0, 0, 0.65);
+}
+
+.tool-hotspot-pulse {
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--theme-accent);
+  pointer-events: none;
+  opacity: 0;
+}
+
+@keyframes toolBeaconPulse {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.62;
+  }
+  70% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes toolCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes toolCaptionEnter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tool-card-enter {
+    animation: toolCardEnter 420ms var(--ease-out-strong) both;
+    animation-delay: calc(var(--tool-stagger, 0) * 80ms);
+  }
+
+  .tool-caption-enter {
+    animation: toolCaptionEnter 200ms var(--ease-out-strong) both;
+  }
+
+  .tool-hotspot-pin[aria-pressed="false"] .tool-hotspot-pulse {
+    animation: toolBeaconPulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tool-stage-cue {
+    opacity: 0.78;
+    transform: translateY(2px);
+  }
+
+  .group\/card:hover .tool-stage-frame {
+    border-color: rgba(157, 164, 255, 0.42);
+    box-shadow: 0 18px 42px rgba(3, 5, 10, 0.56);
+  }
+
+  .group\/card:hover .tool-stage-image {
+    transform: scale(1.025);
+  }
+
+  .group\/card:hover .tool-stage-cue {
+    opacity: 1;
+    transform: translateY(0);
+    border-color: rgba(157, 164, 255, 0.45);
+  }
+
+  .group\/card:hover .tool-cue-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  .tool-compare-divider:hover .tool-compare-knob {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-card-enter,
+  .tool-caption-enter,
+  .tool-hotspot-pin .tool-hotspot-pulse {
+    animation: none;
+  }
+
+  .tool-modal-backdrop,
+  .tool-modal-popup,
+  .tool-compare-clip,
+  .tool-compare-divider,
+  .tool-compare-knob,
+  .tool-stage-frame,
+  .tool-stage-image,
+  .tool-stage-cue,
+  .tool-cue-arrow {
     transition: none;
   }
 }

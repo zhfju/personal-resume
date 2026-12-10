@@ -11,6 +11,7 @@ import {
   siteSchema,
   skillsSchema,
   timelineSchema,
+  toolSchema,
 } from '../src/content/schemas.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -28,6 +29,7 @@ const targets: Array<{ name: string; schema: z.ZodTypeAny }> = [
   { name: 'project.schema.json', schema: projectSchema },
   { name: 'music-track.schema.json', schema: musicTrackSchema },
   { name: 'article.schema.json', schema: articleSchema },
+  { name: 'tool.schema.json', schema: toolSchema },
 ];
 
 for (const target of targets) {

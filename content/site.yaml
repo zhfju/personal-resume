@@ -19,6 +19,9 @@ nav:
   - label: 文章
     to: /articles
     emoticon: '(˶• ֊ •˶)'
+  - label: 工具
+    to: /tools
+    emoticon: '( •̀ ω •́ )✧'
   - label: 朋友們
     to: /friends
     emoticon: '( ⸝⸝⸝˃֊˂)'
@@ -31,7 +34,24 @@ nav:
 articles:
   heading: 文章
   emptyText: 目前還沒有發表的文章。
-  # 文章內容已獨立至 content/articles/*.yaml
+  allLabel: 全部
+  searchLabel: 搜尋文章
+  searchPlaceholder: 搜尋標題、摘要或關鍵字…
+  emptySearchText: 找不到符合條件的文章。
+  categories:
+    - id: ai-usage
+      label: AI 使用
+    - id: course
+      label: 課程筆記
+    - id: tech
+      label: 技術實作
+  # 文章內容已獨立至 content/articles/**/*.yaml（支援子資料夾分類與 category 欄位）
+
+tools:
+  heading: 工具
+  description: 下載解壓縮後，於 chrome://extensions/ 開啟開發人員模式載入資料夾即可使用。
+  emptyText: 目前還沒有公開的工具。
+  # 工具內容已獨立至 content/tools/*.yaml
 
 friends:
   heading: 朋友們

@@ -51,7 +51,7 @@ export function ProjectCard({
         {cover && !previewing ? (
           <>
             <Link to="/projects/$slug" params={{ slug: project.slug }} aria-label={`查看${project.title}`} className="block">
-              <VideoStage media={{ ...media, type: 'image', src: cover }} layout={project.layout} projectSlug={project.slug} className="project-overview-stage" />
+              <VideoStage media={{ ...media, type: 'image', src: cover }} layout={project.layout} projectSlug={project.slug} eager className="project-overview-stage" />
             </Link>
             {media.type === 'video' && (
               <button type="button" aria-label={`預覽${project.title}影片`} onClick={() => setPreviewing(true)}

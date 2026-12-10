@@ -1,9 +1,12 @@
 # yaml-language-server: $schema=../schemas/article.schema.json
-# 文章範本（檔名以 _ 開頭會被自動忽略；新增文章請複製此檔並命名為 e.g. 04-my-note.yaml）
+# 文章範本（檔名或資料夾以 _ 開頭會被自動忽略）
+# 新增文章可放於 content/articles/<category>/<filename>.yaml（記得將上方 $schema 改為 ../../schemas/article.schema.json），
+# 或直接指定 category 欄位（需對應 content/site.yaml 的 articles.categories[].id）
 
 slug: example-article
 order: 99
 draft: true
+category: course
 title: "範例文章標題"
 publishedAt: "2026-12"
 readingTime: "3 分鐘閱讀"
@@ -19,6 +22,13 @@ paragraphs:
 #   - heading: "1. 章節標題"
 #     paragraphs:
 #       - "章節內容……"
+# parts:
+#   - id: part-1
+#     label: "按鈕短標"
+#     title: "Part 1｜區塊標題"
+#     summary: "選填：該區塊的一句話摘要。"
+#     paragraphs:
+#       - "區塊內容……"
 # attachments:
 #   - label: "講義 PDF"
 #     href: "files/example.pdf"

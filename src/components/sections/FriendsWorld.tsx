@@ -545,7 +545,7 @@ export function FriendsWorld() {
       <section
         ref={stageRef}
         aria-label={`${heading}空中浮島世界`}
-        className="sky-islands-stage relative flex min-h-[calc(100dvh-4.25rem)] w-full flex-1 flex-col justify-between py-4 select-none lg:h-full lg:min-h-0 lg:py-8"
+        className="sky-islands-stage relative flex min-h-[calc(100dvh-4.5rem)] w-full flex-1 flex-col justify-between py-4 select-none lg:h-full lg:min-h-0 lg:py-8"
       >
         {/* Whisper-light frameless heading */}
         <header className="pointer-events-none flex items-baseline justify-between gap-4">

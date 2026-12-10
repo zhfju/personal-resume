@@ -18,8 +18,8 @@ hero:
 about:
   heading: "關於"
   introParagraphs:
-    - "Zh，就讀輔仁大學醫學資訊一。比較實用的專案只有拾頁和ZC。"
-    - "國中起於程式設計社接觸 Arduino、micro:bit 與 3D 列印建模；高中自學前端切版並學習 Java，大學不知道要做什麼。"
+    - "Zh，就讀輔仁大學醫學資訊一。比較實用的專案只有拾頁和ZC，另外也寫了幾個平常自己會用到的 Chrome 擴充功能。"
+    - "國中起於程式設計社接觸 Arduino、micro:bit 與 3D 列印建模；高中自學前端切版並學習 Java。上大學後除了系上課程，也去打 se4rch、準備育秀盃，課餘想到什麼缺的功能就自己動手寫。"
 
 contact:
   heading: "聯絡"

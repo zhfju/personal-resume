@@ -1,7 +1,8 @@
-# yaml-language-server: $schema=../schemas/article.schema.json
+# yaml-language-server: $schema=../../schemas/article.schema.json
 slug: bmi-1
-order: 2
+order: 3
 draft: false
+category: course
 title: "一上醫資概論一段"
 publishedAt: "2026-11-06"
 readingTime: "2 分鐘閱讀"

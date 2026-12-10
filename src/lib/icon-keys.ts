@@ -14,6 +14,7 @@ export const ICON_KEYS = [
   'menu',
   'x',
   'play',
+  'search',
   'terminal',
   'rotate-ccw',
   'cpu',

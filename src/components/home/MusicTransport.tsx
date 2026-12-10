@@ -1,10 +1,11 @@
 import { Button } from '@base-ui/react/button';
-import { Popover } from '@base-ui/react/popover';
 import { Slider } from '@base-ui/react/slider';
 import { ListOrdered, Pause, Play, Repeat1, Shuffle, SkipBack, SkipForward, Volume2, VolumeX } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { AppTooltip } from '@/components/ui/AppTooltip';
 import { formatTrackTime, type useAmbientAudio } from '@/lib/use-ambient-audio';
+
+const LazyMusicVolumePopover = lazy(() => import('@/components/home/MusicVolumePopover'));
 
 const playModes = {
   sequence: { label: '依序播放', Icon: ListOrdered },
@@ -14,6 +15,8 @@ const playModes = {
 
 export function MusicTransport({ audio }: { audio: ReturnType<typeof useAmbientAudio> }) {
   const [scrubTime, setScrubTime] = useState<number | null>(null);
+  const [volumePopoverMounted, setVolumePopoverMounted] = useState(false);
+  const [volumeOpen, setVolumeOpen] = useState(false);
 
   useEffect(() => {
     setScrubTime(null);
@@ -21,8 +24,25 @@ export function MusicTransport({ audio }: { audio: ReturnType<typeof useAmbientA
 
   const { label: modeLabel, Icon: ModeIcon } = playModes[audio.playMode];
   const playLabel = audio.isPlaying ? '暫停音樂' : '播放音樂';
-  const muteLabel = audio.muted ? '取消靜音' : '靜音';
   const displayedTime = Math.min(scrubTime ?? audio.currentTime, audio.duration);
+
+  const idleVolumeButton = (
+    <AppTooltip content="音量">
+      <Button
+        className="music-control"
+        aria-label="開啟音量控制"
+        aria-expanded={volumeOpen}
+        onClick={() => {
+          setVolumePopoverMounted(true);
+          setVolumeOpen(true);
+        }}
+      >
+        {audio.muted
+          ? <VolumeX className="music-icon-enter" size={16} aria-hidden="true" />
+          : <Volume2 className="music-icon-enter" size={16} aria-hidden="true" />}
+      </Button>
+    </AppTooltip>
+  );
 
   return (
     <div className="spatial-transport" role="group" aria-label="播放控制">
@@ -85,34 +105,13 @@ export function MusicTransport({ audio }: { audio: ReturnType<typeof useAmbientA
             <ModeIcon className="music-icon-enter" size={16} aria-hidden="true" />
           </Button>
         </AppTooltip>
-        <Popover.Root>
-          <AppTooltip content="音量">
-            <Popover.Trigger className="music-control" aria-label="開啟音量控制">
-              {audio.muted
-                ? <VolumeX className="music-icon-enter" size={16} aria-hidden="true" />
-                : <Volume2 className="music-icon-enter" size={16} aria-hidden="true" />}
-            </Popover.Trigger>
-          </AppTooltip>
-          <Popover.Portal>
-            <Popover.Positioner side="top" sideOffset={8} className="z-30">
-              <Popover.Popup className="music-volume-popover" aria-label="音量控制">
-                <AppTooltip content={muteLabel}>
-                  <Button className="music-control" onClick={audio.toggleMute} aria-label={muteLabel}>
-                    {audio.muted ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
-                  </Button>
-                </AppTooltip>
-                <Slider.Root className="min-w-0 flex-1" value={audio.muted ? 0 : audio.volume} onValueChange={audio.changeVolume}>
-                  <Slider.Control className="music-slider-control">
-                    <Slider.Track className="music-slider-track">
-                      <Slider.Indicator className="music-slider-indicator" />
-                      <Slider.Thumb className="music-slider-thumb" getAriaLabel={() => '音量'} getAriaValueText={(_, value) => `${value}%`} />
-                    </Slider.Track>
-                  </Slider.Control>
-                </Slider.Root>
-              </Popover.Popup>
-            </Popover.Positioner>
-          </Popover.Portal>
-        </Popover.Root>
+        {volumePopoverMounted ? (
+          <Suspense fallback={idleVolumeButton}>
+            <LazyMusicVolumePopover audio={audio} open={volumeOpen} onOpenChange={setVolumeOpen} />
+          </Suspense>
+        ) : (
+          idleVolumeButton
+        )}
       </div>
     </div>
   );

@@ -1,12 +1,28 @@
+import { lazy, Suspense } from 'react';
 import { ArticleCodeBlock } from '@/components/articles/ArticleCodeBlock';
+import { ArticleRulesBlock } from '@/components/articles/ArticleRulesBlock';
 import { InlineRichText } from '@/components/articles/InlineRichText';
-import {
-  HashcatMaskBuilderLab,
-  PdfEofTrimmerLab,
-  PdfHashInspectorLab,
-} from '@/components/articles/PdfCrackLabs';
 import type { ArticleBlock } from '@/content/schemas';
 import { cn } from '@/lib/cn';
+
+const PdfEofTrimmerLab = lazy(() =>
+  import('@/components/articles/PdfCrackLabs').then((m) => ({ default: m.PdfEofTrimmerLab })),
+);
+const PdfHashInspectorLab = lazy(() =>
+  import('@/components/articles/PdfCrackLabs').then((m) => ({ default: m.PdfHashInspectorLab })),
+);
+const HashcatMaskBuilderLab = lazy(() =>
+  import('@/components/articles/PdfCrackLabs').then((m) => ({ default: m.HashcatMaskBuilderLab })),
+);
+
+function LabSuspenseFallback() {
+  return (
+    <div
+      aria-hidden="true"
+      className="my-2 min-h-36 animate-pulse rounded-xl border border-rule/60 bg-surface-subtle/40"
+    />
+  );
+}
 
 function renderBlock(block: ArticleBlock, index: number) {
   switch (block.type) {
@@ -53,7 +69,7 @@ function renderBlock(block: ArticleBlock, index: number) {
 
     case 'table':
       return (
-        <div key={index} className="my-1 min-w-0 max-w-full overflow-x-auto border-y border-rule">
+        <div key={index} className="dark-scrollbar my-1 min-w-0 max-w-full overflow-x-auto border-y border-rule">
           {block.caption ? (
             <div className="border-b border-rule px-3 py-2 font-mono text-xs text-muted">
               {block.caption}
@@ -111,14 +127,29 @@ function renderBlock(block: ArticleBlock, index: number) {
         </aside>
       );
 
+    case 'rules':
+      return <ArticleRulesBlock key={index} {...block} />;
+
     case 'lab-pdf-eof':
-      return <PdfEofTrimmerLab key={index} {...block} />;
+      return (
+        <Suspense key={index} fallback={<LabSuspenseFallback />}>
+          <PdfEofTrimmerLab {...block} />
+        </Suspense>
+      );
 
     case 'lab-pdf-hash':
-      return <PdfHashInspectorLab key={index} {...block} />;
+      return (
+        <Suspense key={index} fallback={<LabSuspenseFallback />}>
+          <PdfHashInspectorLab {...block} />
+        </Suspense>
+      );
 
     case 'lab-hashcat-mask':
-      return <HashcatMaskBuilderLab key={index} {...block} />;
+      return (
+        <Suspense key={index} fallback={<LabSuspenseFallback />}>
+          <HashcatMaskBuilderLab {...block} />
+        </Suspense>
+      );
   }
 }
 

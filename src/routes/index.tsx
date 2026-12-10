@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { ArrowUpRight } from 'lucide-react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { SpatialMusicStage } from '@/components/home/SpatialMusicStage';
-import { VoxelWaveCanvas } from '@/components/home/VoxelWaveCanvas';
 import { ExternalAction, InternalAction } from '@/components/ui/ActionLink';
 import { CatAvatar } from '@/components/ui/CatAvatar';
 import { home, homeStatCards } from '@/content';
@@ -9,18 +9,33 @@ import { useAmbientAudioContext } from '@/lib/ambient-audio-context';
 import { cn } from '@/lib/cn';
 import { usePageTitle } from '@/lib/use-page-title';
 
+const LazyVoxelWaveCanvas = lazy(() =>
+  import('@/components/home/VoxelWaveCanvas').then((m) => ({ default: m.VoxelWaveCanvas })),
+);
+
 function HomePage() {
   usePageTitle();
 
   const audio = useAmbientAudioContext();
+  const [waveMounted, setWaveMounted] = useState(() => audio.isPlaying);
+
+  useEffect(() => {
+    if (audio.isPlaying) {
+      setWaveMounted(true);
+    }
+  }, [audio.isPlaying]);
 
   return (
     <>
-      <VoxelWaveCanvas
-        isPlaying={audio.isPlaying}
-        readAudioTelemetry={audio.readAudioTelemetry}
-        consumeImpulses={audio.consumeImpulses}
-      />
+      {waveMounted ? (
+        <Suspense fallback={null}>
+          <LazyVoxelWaveCanvas
+            isPlaying={audio.isPlaying}
+            readAudioTelemetry={audio.readAudioTelemetry}
+            consumeImpulses={audio.consumeImpulses}
+          />
+        </Suspense>
+      ) : null}
 
       <div className="home-spread grid flex-1 grid-cols-1 gap-10 lg:items-center">
         <div className="home-intro flex min-w-0 flex-col justify-center gap-12">
