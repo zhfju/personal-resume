@@ -208,33 +208,36 @@
             </div>
           </header>
 
-          <!-- Chat Message Stream -->
-          <div id="chat-stream" class="zt-chat-stream" role="log" aria-live="polite"></div>
+          <!-- Chat Stage (Stream + Floating HUD) -->
+          <div class="zt-chat-stage">
+            <!-- Chat Message Stream -->
+            <div id="chat-stream" class="zt-chat-stream" role="log" aria-live="polite"></div>
 
-          <!-- API Diagnostic Floating HUD (Extension ON) -->
-          <div id="api-hud-wrap" class="zt-api-hud-wrap">
-            <div id="api-hud-panel" class="zt-api-panel" hidden>
-              <div class="zt-api-panel-head">
-                <div class="zt-api-tabs" role="tablist">
-                  <button type="button" class="zt-api-tab is-active" data-hud-tab="diag">AI 診斷與額度</button>
-                  <button type="button" class="zt-api-tab" data-hud-tab="logs">API 日誌</button>
-                  <button type="button" class="zt-api-tab" data-hud-tab="check">課程與自檢</button>
+            <!-- API Diagnostic Floating HUD (Extension ON) -->
+            <div id="api-hud-wrap" class="zt-api-hud-wrap">
+              <div id="api-hud-panel" class="zt-api-panel" hidden>
+                <div class="zt-api-panel-head">
+                  <div class="zt-api-tabs" role="tablist">
+                    <button type="button" class="zt-api-tab is-active" data-hud-tab="diag">AI 診斷與額度</button>
+                    <button type="button" class="zt-api-tab" data-hud-tab="logs">API 日誌</button>
+                    <button type="button" class="zt-api-tab" data-hud-tab="check">課程與自檢</button>
+                  </div>
+                  <button type="button" id="btn-hud-close" class="zt-hud-close" aria-label="收合診斷終端機">✕</button>
                 </div>
-                <button type="button" id="btn-hud-close" class="zt-hud-close" aria-label="收合診斷終端機">✕</button>
+                <div id="api-hud-body" class="zt-api-panel-body"></div>
               </div>
-              <div id="api-hud-body" class="zt-api-panel-body"></div>
-            </div>
 
-            <button type="button" id="btn-api-hud" class="zt-api-pill" title="開啟 API 診斷終端機 (Alt+`)">
-              <span class="zt-hud-status-dot" aria-hidden="true"></span>
-              <span class="zt-hud-prompt" aria-hidden="true">&gt;_</span>
-              <span id="hud-stage-text">撰寫程式</span>
-              <span aria-hidden="true">•</span>
-              <span id="hud-quota-text">98/100</span>
-              <span aria-hidden="true">•</span>
-              <span id="hud-latency-text">142ms</span>
-              <span id="hud-caret" class="zt-hud-caret" aria-hidden="true">^</span>
-            </button>
+              <button type="button" id="btn-api-hud" class="zt-api-pill" title="開啟 API 診斷終端機 (Alt+`)">
+                <span class="zt-hud-status-dot" aria-hidden="true"></span>
+                <span class="zt-hud-prompt" aria-hidden="true">&gt;_</span>
+                <span id="hud-stage-text">撰寫程式</span>
+                <span aria-hidden="true">•</span>
+                <span id="hud-quota-text">98/100</span>
+                <span aria-hidden="true">•</span>
+                <span id="hud-latency-text">142ms</span>
+                <span id="hud-caret" class="zt-hud-caret" aria-hidden="true">^</span>
+              </button>
+            </div>
           </div>
 
           <!-- Composer Area -->
@@ -251,30 +254,35 @@
               </p>
             </div>
 
-            <div class="zt-composer-box">
-              <div class="zt-attach-wrap">
-                <button type="button" id="btn-composer-plus" class="zt-plus-btn" title="插入程式碼範本或快捷提問" aria-label="工具選單">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-                </button>
-                <div id="plus-menu" class="zt-popover zt-plus-menu" hidden>
-                  <button type="button" class="zt-menu-item" data-insert="java-template">插入 Java 解題架構</button>
-                  <button type="button" class="zt-menu-item" data-insert="edge-check">問助教：幫我檢查邊界條件</button>
-                  <button type="button" class="zt-menu-item" data-insert="complexity">問助教：分析時間與空間複雜度</button>
+            <div class="zt-composer-shell">
+              <div id="code-suggest-pill" class="zt-code-suggest-pill" role="region" aria-label="程式碼區塊建議" hidden></div>
+
+              <div id="composer-box" class="zt-composer-box">
+                <div class="zt-attach-wrap">
+                  <button type="button" id="btn-composer-plus" class="zt-plus-btn" title="插入程式碼區塊卡片或快捷提問" aria-label="工具選單">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                  </button>
+                  <div id="plus-menu" class="zt-popover zt-plus-menu" hidden>
+                    <button type="button" class="zt-menu-item" data-insert="code-block">插入程式碼區塊卡片</button>
+                    <button type="button" class="zt-menu-item" data-insert="demo-java-paste">貼入示範 Java 程式碼（自動轉換）</button>
+                    <button type="button" class="zt-menu-item" data-insert="edge-check">問助教：幫我檢查邊界條件</button>
+                    <button type="button" class="zt-menu-item" data-insert="complexity">問助教：分析時間與空間複雜度</button>
+                  </div>
                 </div>
+
+                <textarea
+                  id="composer-input"
+                  class="zt-textarea"
+                  rows="1"
+                  placeholder="輸入問題、貼上程式碼，或輸入 ```java 後按 Enter…（/ 聚焦，Enter 送出）"
+                ></textarea>
+
+                <button type="button" id="btn-voice-sim" class="zt-voice-btn" title="語音輸入相容保留區">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                </button>
+
+                <button type="button" id="btn-send" class="zt-send-btn">送出</button>
               </div>
-
-              <textarea
-                id="composer-input"
-                class="zt-textarea"
-                rows="1"
-                placeholder="輸入你的問題…（按 / 快速聚焦，Enter 送出）"
-              ></textarea>
-
-              <button type="button" id="btn-voice-sim" class="zt-voice-btn" title="語音輸入相容保留區">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
-              </button>
-
-              <button type="button" id="btn-send" class="zt-send-btn">送出</button>
             </div>
           </footer>
         </section>
@@ -298,7 +306,7 @@
         <section id="view-settings" class="zt-view zt-subview">
           <div class="zt-subview-inner">
             <div class="zt-settings-head">
-              <p class="zt-eyebrow">Zhitu Studio 擴充套件設定</p>
+              <p class="zt-eyebrow">Zhitu Studio v1.1.0 擴充套件設定</p>
               <h2>個人設定工作台</h2>
               <p class="zt-sub">調整介面外觀、主題點綴色與 AI 助教引導風格，所有設定即時套用。</p>
             </div>
@@ -427,6 +435,9 @@
       <div class="zt-dialog-body">
         <ul class="zt-shortcut-list">
           <li><span>聚焦輸入框</span><kbd>/</kbd></li>
+          <li><span>插入程式碼區塊卡片</span><kbd>```java + Enter</kbd></li>
+          <li><span>程式碼縮排 / 反縮排</span><kbd>Tab / Shift+Tab</kbd></li>
+          <li><span>於程式碼卡片內送出</span><kbd>Ctrl + Enter</kbd></li>
           <li><span>開啟題目快速搜尋選單</span><kbd>Ctrl + K</kbd></li>
           <li><span>收合 / 展開側邊欄（專注模式）</span><kbd>Ctrl + B</kbd></li>
           <li><span>開啟「新增題目」彈窗</span><kbd>Alt + N</kbd></li>
@@ -441,6 +452,7 @@
     <div id="zt-toast" class="zt-toast" role="status" aria-live="polite" hidden></div>
   </div>
 
+  <script src="code-blocks.js"></script>
   <script src="studio.js"></script>
 </body>
 </html>
