@@ -3,7 +3,7 @@ slug: muse-day-1
 order: 0
 draft: false
 category: ai-usage
-title: "Muse 體驗Day 1：授權、瀏覽器架構與 Telegram Bot "
+title: "Muse 體驗：授權、瀏覽器架構與 Telegram Bot "
 publishedAt: "2026-12-10"
 readingTime: "6 分鐘閱讀"
 summary: "第一天把 Muse 當作個人 AI 助理實際串接工作流：從替它訂下應用程式授權 Rules、搞懂 Muse Mail 與三種瀏覽器＋終端架構，到把 Telegram Bot 的權限、防濫用與防當機一次補齊，最後測試雲端瀏覽器直連 TronClass API。"
