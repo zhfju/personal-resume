@@ -145,6 +145,33 @@ const articleHashcatLabBlockSchema = z.object({
     .min(1),
 });
 
+const articleCollapsibleBlockSchema = z
+  .object({
+    type: z.literal('collapsible'),
+    title: nonEmptyString,
+    summary: nonEmptyString.optional(),
+    defaultOpen: z.boolean().default(false),
+    items: z.array(nonEmptyString).min(1).optional(),
+    text: nonEmptyString.optional(),
+  })
+  .refine((block) => Boolean(block.items?.length) || Boolean(block.text), {
+    message: 'Collapsible block must contain `items` or `text`.',
+  });
+
+const articleAudioSubtitleSchema = z.object({
+  time: z.number().nonnegative(),
+  primary: nonEmptyString,
+  secondary: nonEmptyString.optional(),
+});
+
+const articleAudioBlockSchema = z.object({
+  type: z.literal('audio'),
+  src: nonEmptyString,
+  title: nonEmptyString.optional(),
+  caption: nonEmptyString.optional(),
+  subtitles: z.array(articleAudioSubtitleSchema).default([]),
+});
+
 export const articleBlockSchema = z.discriminatedUnion('type', [
   articleParagraphBlockSchema,
   articleCodeBlockSchema,
@@ -152,6 +179,8 @@ export const articleBlockSchema = z.discriminatedUnion('type', [
   articleTableBlockSchema,
   articleNoteBlockSchema,
   articleRulesBlockSchema,
+  articleCollapsibleBlockSchema,
+  articleAudioBlockSchema,
   articlePdfEofLabBlockSchema,
   articlePdfHashLabBlockSchema,
   articleHashcatLabBlockSchema,

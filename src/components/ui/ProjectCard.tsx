@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { Play } from 'lucide-react';
 import { useState } from 'react';
-import { InternalAction } from '@/components/ui/ActionLink';
+import { ExternalAction, InternalAction } from '@/components/ui/ActionLink';
 import { VideoStage } from '@/components/ui/VideoStage';
 import { PROJECT_STATUS_LABELS } from '@/content';
 import type { ProjectContent } from '@/content/schemas';
@@ -87,20 +87,35 @@ export function ProjectCard({
           {project.summary}
         </p>
 
-        <footer className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-rule/60 pt-3.5">
+        <footer className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-rule/60 pt-3.5">
           <p className="m-0 text-xs text-muted">{project.tags.join(' · ')}</p>
 
-          <InternalAction
-            to="/projects/$slug"
-            params={{ slug: project.slug }}
-            className="group/btn inline-flex min-h-9 shrink-0 items-center gap-1 text-xs font-semibold text-accent no-underline transition-colors duration-150 hover:text-accent-hover"
-          >
-            <span>查看詳情</span>
-            <AppIcon
-              name="arrow-right"
-              className="size-3.5 transition-transform duration-150 ease-[var(--ease-out-strong)] group-hover/btn:translate-x-0.5"
-            />
-          </InternalAction>
+          <div className="flex shrink-0 items-center gap-4">
+            {project.links?.demo ? (
+              <ExternalAction
+                href={project.links.demo}
+                className="group/ext inline-flex min-h-9 shrink-0 items-center gap-1 text-xs font-medium text-ink-secondary no-underline transition-colors duration-150 hover:text-accent"
+              >
+                <span>線上展示</span>
+                <AppIcon
+                  name="arrow-up-right"
+                  className="size-3.5 transition-transform duration-150 ease-[var(--ease-out-strong)] group-hover/ext:translate-x-0.5 group-hover/ext:-translate-y-0.5"
+                />
+              </ExternalAction>
+            ) : null}
+
+            <InternalAction
+              to="/projects/$slug"
+              params={{ slug: project.slug }}
+              className="group/btn inline-flex min-h-9 shrink-0 items-center gap-1 text-xs font-semibold text-accent no-underline transition-colors duration-150 hover:text-accent-hover"
+            >
+              <span>查看詳情</span>
+              <AppIcon
+                name="arrow-right"
+                className="size-3.5 transition-transform duration-150 ease-[var(--ease-out-strong)] group-hover/btn:translate-x-0.5"
+              />
+            </InternalAction>
+          </div>
         </footer>
       </div>
     </article>

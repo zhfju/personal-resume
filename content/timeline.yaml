@@ -6,11 +6,16 @@ items:
     period: "2026 – 現在"
     stage: "大一 · 醫學資訊"
     title: "大學生活"
-    summary: "打 se4rch 查證賽、準備育秀盃，課餘寫了檢查 HTTP 標頭與 Cookie 的被動式網站安全分析工具、Android 書架「拾頁」，以及配合 Java 課寫題做的 Chrome 擴充功能。"
+    summary: "就讀輔大醫學資訊，課餘參與查證與設計競賽，並針對日常需求開發工具與應用。"
+    highlights:
+      - "育秀盃"
+      - "2026/12/5 參加 se4rch"
+      - "開發防詐騙連結與訊息檢測工具「Link Inspector」"
+      - "開發Android 專用treads 文章收藏app「拾頁」"
     tags:
-      - Java
-      - 網站安全分析
-      - 醫學資訊
+      - 程式
+      - app
+      - 比賽
 
   - id: highschool-clubs
     period: "2023 – 2026"

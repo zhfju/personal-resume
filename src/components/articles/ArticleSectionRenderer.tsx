@@ -1,5 +1,7 @@
 import { lazy, Suspense } from 'react';
+import { ArticleAudioBlock } from '@/components/articles/ArticleAudioBlock';
 import { ArticleCodeBlock } from '@/components/articles/ArticleCodeBlock';
+import { ArticleCollapsibleBlock } from '@/components/articles/ArticleCollapsibleBlock';
 import { ArticleRulesBlock } from '@/components/articles/ArticleRulesBlock';
 import { InlineRichText } from '@/components/articles/InlineRichText';
 import type { ArticleBlock } from '@/content/schemas';
@@ -129,6 +131,12 @@ function renderBlock(block: ArticleBlock, index: number) {
 
     case 'rules':
       return <ArticleRulesBlock key={index} {...block} />;
+
+    case 'collapsible':
+      return <ArticleCollapsibleBlock key={index} {...block} />;
+
+    case 'audio':
+      return <ArticleAudioBlock key={index} {...block} />;
 
     case 'lab-pdf-eof':
       return (

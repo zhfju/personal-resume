@@ -171,6 +171,17 @@ export function yamlPlugin(): Plugin {
     configResolved(config) {
       rootDir = config.root;
     },
+    configureServer(server) {
+      const schemaFiles = new Set([
+        path.resolve(rootDir, 'src/content/schemas.ts').replace(/\\/g, '/').toLowerCase(),
+        path.resolve(rootDir, 'src/lib/icon-keys.ts').replace(/\\/g, '/').toLowerCase(),
+      ]);
+      server.watcher.on('change', (changedPath) => {
+        if (schemaFiles.has(path.resolve(changedPath).replace(/\\/g, '/').toLowerCase())) {
+          void server.restart();
+        }
+      });
+    },
     buildStart() {
       validateAllCrossReferences(rootDir);
     },

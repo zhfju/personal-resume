@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=../schemas/project.schema.json
+slug: link-inspector
+order: 4
+featured: true
+draft: false
+
+title: "Link Inspector 連結風險檢測"
+period: "2026/12"
+status: completed
+category: "行動與工具應用"
+
+summary: "整合無頭瀏覽器跳轉展開、RDAP／WHOIS 網域年齡、5 大外部情資與 14 條防詐規則，支援直接貼上整則簡訊進行多模態風險檢測。"
+role: "專題設計、全端開發與 Cloud Run 部署"
+tags:
+  - FastAPI
+  - Playwright
+  - Python
+  - Gemini Vision
+  - Cloud Run
+
+layout: landscape
+
+media:
+  type: image
+  src: media/link-inspector-demo.png
+  width: 1152
+  height: 648
+  alt: "Link Inspector 連結與訊息風險檢測實機畫面，呈現中華郵政官網之網域年資、首屏預覽與五欄等寬指標檢測結果"
+
+links:
+  demo: "https://zhfju-link-check.cloud.run/"
+  repo: "https://github.com/zhfju/llm-web-security-analyzer"
+
+details:
+  overview: "針對一般民眾與長輩常遇到的簡訊、Email 與社群不明連結，打造純被動唯讀的網頁深度檢測工具，從「網站安全設定健檢」專題進一步收斂轉型為實用的防詐騙與反釣魚分析平台。"
+  problem: "現今釣魚網站同樣會套用免費 CDN 與 HTTPS 憑證，且剛上線的免洗網域尚未被黑名單收錄；民眾又常透過短網址或夾在整段簡訊中的裸網域受騙，傳統僅靠靜態黑名單或檢查伺服器標頭的方式容易漏判或誤判。"
+  solution: "先以獨立無狀態的 Playwright 無頭 Chromium 被動展開 3xx 與前端跳轉鏈、攔截危險下載與非唯讀請求並拍攝首屏預覽，再對最終落地網域查詢 IANA RDAP／Port-43 WHOIS 年資與 5 大情資，最後結合 SCM-01～SCM-14 四態規則引擎與 Gemini／Groq 多模態 AI 交叉判讀。"
+  highlights:
+    - "支援直接貼上整則簡訊或 Email，自動萃取多個網址（含無協定裸網域）並依風險優先序切換檢測"
+    - "免 API Key 即可查詢 IANA RDAP／Port-43 WHOIS（含 .tw）網域註冊天數與 TLS OV/EV 實名憑證，避免高防護官網遭誤判"
+    - "Playwright 一次性沙盒僅放行 GET／HEAD／OPTIONS、自動取消 .apk／.exe 下載，並遮罩敏感 Query 與 Set-Cookie 參數"
+    - "14 條防詐規則（SCM-01～SCM-14）搭配雙軌金鑰圖片／密語解鎖保護，並通過 27 項單元與 Ground Truth 整合測試"
+  techStack:
+    - "FastAPI & Uvicorn（Python 3.12）"
+    - "Playwright 無頭 Chromium（獨立唯讀沙盒 + SSRF 防護）"
+    - "RDAP / Port-43 WHOIS / TLS 憑證查驗 & 5 大外部威脅情資"
+    - "Gemini Vision / Groq / Ollama 多模態多引擎判讀（含 rule_id 防幻覺檢核）"
+    - "原生 HTML / CSS / JavaScript 深色編輯風介面（CSP 防護 & 無 innerHTML 風險）"
+    - "Docker & Google Cloud Run 部署託管（asia-east1）"

@@ -3,10 +3,10 @@ slug: muse-space-subagents-skills
 order: 0
 draft: false
 category: ai-usage
-title: "我把 Muse 拆開來看：Space、子代理，還有可以自己裝的 Skill"
+title: "Muse 玩法：Space、子代理、Skill"
 publishedAt: "2026-12-13"
 readingTime: "6 分鐘閱讀"
-summary: "把 Muse 拆解成三個可以自己長大的核心零件：作為共享結構化狀態的 Space、各自隔離記憶與人設但能透過共享黑板協作的子代理，以及從 GitHub 安裝並檢查安全性的自訂 Skill。"
+summary: "把 Muse 拆解成三個可以持續擴充的核心零件：作為共享結構化狀態的 Space、不同隔離層級的代理分工，以及從 GitHub 安裝並檢查安全性的自訂 Skill。它們不會自己成長，而是把狀態、角色和方法累積下來，形成能力複利。"
 tags:
   - Muse
   - AI 使用
@@ -15,54 +15,174 @@ tags:
   - Skill
   - Multi-Agent
   - TTS
-callout: "一般 AI 的能力在你註冊那天就定型了，這個東西的能力，是你跟它一起慢慢拼出來的。"
+callout: "他是一個……變化很明顯的 AI，你只要讓它改一個東西，它可以很明確地讓你知道它出現了什麼變化，或者應該這麼說吧：它的效果是非常即時性的。"
 paragraphs:
-  - "用 Muse 一段時間之後，我發現它跟一般 AI 聊天最不一樣的地方，不是它比較會聊天，而是它有三個可以自己長大的零件：**Space、子代理、Skill**。"
-  - "聊天只是入口。真正讓它變成「我的助理」的，是它能把東西做成長期存在的介面、能分出不同角色的代理、還能安裝別人寫好的技能。這篇就分三個部分，把我目前摸到的底層邏輯整理出來。"
+  - "用 Muse 一段時間之後，我發現它跟一般 AI 聊天最不一樣的地方，不是它比較會聊天，而是它有三個可以讓他更好用的零件：**Space、子代理、Skill**。"
+  - "聊天只是入口。真正讓它從公用工具變成為我服務的，是它能把東西做成長期存在的介面、能分出不同角色的代理、還能安裝自己或別人寫好的技能。那這篇我想就這三個部分，把我目前摸到的想法整理出來。有一些還沒有實踐，但都是我理論上的想法（應該是可行的，畢竟我這麼聰明 (. ❛ ᴗ ❛.) )"
 
 parts:
   - id: space
     label: "Space"
-    title: "Part 1｜Space 的底層邏輯——它不是 App，是一份被代管的網頁程式"
-    summary: "Space 不是獨立 App，而是由身分登記、版本化程式、雲端代管、資料庫與動作，以及外部代理共同組成的共享狀態。"
-    paragraphs:
-      - "很多人第一次看到 Space，會以為它就是「AI 生成的一個小 App」。但從底層拆，它其實是五個零件的組合："
-      - "1. **身份登記**：每個 Space 在系統目錄裡有一筆紀錄，有自己的 slug、名稱、放在側邊欄還是 Library。種類在建立時就決定了，是靜態（static）還是互動型（fullstack），之後不能直接互換。"
-      - "2. **版本化的程式碼**：你下需求，建置代理把需求寫成真的網頁程式，放在 Muse 的雲端電腦裡。每次修改產生新版本，舊版可以還原。關鍵是：還原程式不會還原資料，程式和資料是兩條獨立的線。"
-      - "3. **雲端代管、手機渲染**：Space 的程式不住在你的手機裡，沒有安裝、沒有離線模式。打開時才把頁面載下來，用瀏覽器技術渲染。關掉頁面，前端就停止運作——它不是一個 24 小時在跑的程式。"
-      - "4. **資料庫與動作（actions）**：這是靜態和互動型的分水嶺。靜態 Space 只有畫面，內容埋在程式裡，重新整理就重置，像我的 Java 重點整理筆記。互動型 Space 多了一個專屬資料庫和一組宣告好的伺服器動作：你在畫面上勾選完成、助理在聊天裡同步資料，走的都是同一組動作，誰都不直接碰資料庫。我的 FJU 事項 Dashboard 和 Telegram 管理器就是這種。"
-      - "5. **外部資料靠代理，不靠 Space 自己**：這是最容易誤會的一層。Space 不會自己登入學校系統或讀信箱。當它需要外部資料時，是排程或背景代理去外面抓，抓完再透過寫入動作存回資料庫。Space 是白板，代理才是手。"
-      - "### 那前端能裝框架嗎？能，而且這正是好玩的地方"
-      - "Space 前端最後跑的還是 HTML、CSS、JavaScript，所以 React、Vue、Svelte 這類框架，Tailwind 這類 CSS 工具，Three.js、D3、ECharts、Mermaid 這種函式庫，技術上都能用。建置時打包成網頁就好，你不用自己架 Node 或打包工具，建置代理會處理。"
-      - "我實際試過：在手機上跑一個全螢幕 3D 測試 Space，可以拖曳旋轉、雙指縮放、切換物件和顏色、即時顯示 FPS，底層就是 Three.js。框架選型我後來乾脆授權助理自己依用途決定：複雜狀態的 Dashboard 用 React + TypeScript，重氛圍互動的實驗用 Svelte，閱讀型筆記用 Astro 或原生 HTML，極小工具就原生 JS。兩個但書：實際工具鏈由建置代理決定，冷門套件能不能裝起來要實測；後端不是讓你自己開一個常駐伺服器，而是「動作＋資料庫」的模式。"
-      - "理解底層之後，Space 的玩法就跳脫「筆記和 Dashboard」了。它的本質是：**聊天是無結構的訊息流，Space 是你和代理共享的結構化狀態。**狀態能跨時間累積、代理能在你不在時被排程喚醒推進、你的每次點擊都變成下一輪的輸入。所以它可以是決策收件匣、個人控制台、持久遊戲世界，甚至是下一部分要講的——多代理的共享黑板。"
+    title: "Part 1｜Space 的底層邏輯——一份被代管的網頁程式"
+    summary: "Space 不是獨立 App，而是由身分登記、版本化程式、代管與渲染、資料庫與動作，以及外部代理共同組成的介面。其中只有 fullstack Space 才有能長期保存、供我和代理共同讀寫的結構化狀態。"
+    blocks:
+      - type: paragraph
+        text: "它其實是五個零件的組合："
+      - type: list
+        ordered: true
+        items:
+          - title: "身份登記"
+            text: "每個 Space 在系統目錄裡有一筆紀錄，有自己的 slug、名稱，可以放在側邊欄或 Library，位置之後也能移動。種類在建立時就決定了，是靜態（static）還是互動型（fullstack），這互動不是指和前端能不能互動，而是有沒有持久資料庫與共享狀態；編輯不會改變種類，想換種類等於新建一個，原本保存的資料也不會自動搬過去。"
+          - title: "版本化的程式碼"
+            text: "你下需求，建置代理把需求寫成真的網頁程式，放在自己的 Muse 環境裡。每次修改產生新版本，舊版可以還原。關鍵是：還原程式不會還原資料，程式和資料是兩條獨立的線。"
+          - title: "代管、裝置渲染"
+            text: "Space 的程式不住在你的手機裡，沒有安裝、沒有離線模式。打開時才把頁面載下來，用瀏覽器技術渲染。關掉頁面，前端就停止運作；它不是一個 24 小時在跑的自訂伺服器。不過 fullstack Space 的動作可以在被呼叫時執行，排程更新也能在你沒打開頁面時被喚醒。"
+          - title: "資料庫與動作（actions）"
+            text: "這是靜態和互動型的分水嶺，但差別不是「能不能互動」。靜態 Space 一樣可以有動畫、拖曳、遊戲和 3D，只是內容在建置時固定，沒有自己的持久資料庫，訪客的操作不會保存，也不會共享給其他訪客。互動型 Space 多了一個專屬資料庫和一組宣告好的伺服器動作：你在畫面上勾選完成、助理在聊天裡同步資料，走的都是同一組動作，正常使用路徑上誰都不直接碰資料庫。像我自己的 Muse Dashboard 就是這種。"
+          - title: "外部資料需要宣告與授權"
+            text: "這是最容易誤會的一層。Space 不能任意拿你的帳號登入學校系統或讀信箱。它能碰的外部資料，必須是建置時宣告過的公開網路或 connector 能力，並經過授權；其他情況則由排程或背景代理去外面抓，抓完再透過寫入動作存回資料庫。簡單來說，Space 就是個介面，代理和授權過的動作才能把內容寫上去。"
+      - type: paragraph
+        text: "還有一個分享上的邊界：能發布公開連結的是 static Space，而且發布的是當時版本的快照，之後修改不會自動同步到公開連結，要重新分享。每位訪客都是各自執行頁面，不會共享同一個狀態。fullstack Space 保存的個人資料，也不會跟著 static 快照一起公開。"
+    sections:
+      - heading: "既然 Space 是前端……那能裝框架嗎？——能，而且這正是好玩的地方"
+        paragraphs:
+          - "Space 前端最後跑的還是 HTML、CSS、JavaScript，所以 React、Vue、Svelte 這類框架，Tailwind 這類 CSS 工具，Three.js、D3、ECharts、Mermaid 這種函式庫，理論上都有機會打包進去。你不用自己架 Node 或打包工具，建置代理會處理工具鏈。"
+          - "但「理論上能打包」不等於「每個框架、版本和套件都保證能裝」。實際支援程度由建置環境決定，冷門套件要實測；像 Astro 這種牽涉完整建置方式的工具，也不能只把它當成一個前端函式庫塞進去。後端同樣不是讓你自己開一個常駐伺服器，而是「動作＋資料庫」的模式。"
+          - "我個人的選型原則是依用途彈性決定：複雜狀態的 Dashboard 用 React + TypeScript，重氛圍互動的實驗用 Svelte，閱讀型筆記用 Astro 或原生 HTML，極小工具就原生 JS。這是我的慣例，不是 Muse 的規則。"
+          - "理解之後，Space 的玩法就跳脫「筆記和 Dashboard」了。fullstack Space 的本質是：**你和代理共享的結構化狀態。**狀態能跨時間累積，排程能在你不在時喚醒代理推進，你的點擊也能先被存成狀態，等代理下次讀取時成為輸入——但點擊本身不會即時把代理叫醒。所以它可以是決策收件匣、個人控制台、保存進度的遊戲，或是下一部分要講的——多代理的共享黑板。當然，如果你不想管實用性，純粹想體驗看看他裝上框架的樣子，我做了一版給你參考："
+          - "[沉浸式海底世界](https://muse.ai/s/chen-jin-shi-hai-di-shi-jie-qk6yxexyxnzq9xg/eRryWqkguKkgGNqtshN_V6f2LjkMjiB2NiRm_EX6e5o)"
+          - "順帶一提這是 static Space 的公開快照。"
 
   - id: subagents
     label: "子代理"
-    title: "Part 2｜子代理不共享記憶、不共享人設——但可以用 Space 讓它們討論"
-    summary: "子代理之間預設隔離記憶與人設，但透過互動型 Space 作為共享黑板，就能拼出真正的多代理協作。"
+    title: "Part 2｜代理分工有不同隔離層級——再用 Space 當共享黑板"
     paragraphs:
-      - "Muse 可以有子代理：我有一個專門教 Java 的家教「咖啡」，住在自己的 side chat 裡；Telegram 群組裡還有一個叫「大便」的 Bot 分身，人設、回覆風格、記憶都跟主助理完全分開。"
-      - "這裡有個重要的底層事實：**子代理之間預設不共享記憶，也不共享人設。**咖啡不知道我跟主助理聊了什麼，大便也不知道主聊天室的任何事——這其實是刻意的隔離，群組裡的東西不會污染主助理，主人的私人資訊也不會漏進群組。代價是，它們之間溝通只能靠轉述：我叫主助理「叫咖啡幫我看這題」，主助理把題目丟過去，再把答案帶回來。"
-      - "但如果想要真正的 multi-agent 效果——幾個代理針對同一件事各自提出主張、互相反駁、最後收斂出結論——轉述就不夠了。這時候 Part 1 的 Space 就派上用場：**把一個互動型 Space 當成共享黑板。**"
-      - "做法是這樣的：Space 的資料庫裡存討論的結構化狀態——議題、每個代理的主張、證據、信心程度、還沒解決的分歧。每個子代理透過 Space 的動作往黑板上寫「我主張什麼、我的證據是什麼」，也能讀別人寫了什麼。排程或主助理負責喚醒下一個代理接棒，你打開 Space 就能看到討論進行到哪、共識和分歧各在哪裡，最後由你或主代理做裁決。"
-      - "這樣做的關鍵差別是：討論的狀態不再埋在某個代理的聊天紀錄裡，而是存在一份大家都看得到、改得動、而且長期保存的結構化資料裡。代理可以換、可以重跑、可以中途加入新的角色，黑板上的進度不會消失。這就是用 Space 的互通性，補上子代理不共享記憶的缺口，拼出 multi-agent 的效果。"
-      - "當然也要老實說：multi-agent 不是免費的。每個代理讀黑板、寫主張都要花 token，討論輪數越多越貴；而且沒有設計好欄位和規則，幾個代理只會在黑板上各說各話。黑板的 schema 和「誰能改什麼」的權限邊界，才是這個玩法真正的工程所在。"
+      - "先講清楚一件事：我平常說的「子代理」，其實混了三種不同機制，隔離程度不一樣。"
+      - "第一種是**真正的子代理**：主代理臨時派出去處理一件事的代理，通常會繼承當下任務需要的上下文，做完把結果帶回來。它適合分工和平行處理，但不是長期存在、擁有獨立人設的角色。"
+      - "第二種是**side chat 裡的長期角色**。我有一個住在自己 side chat 裡、專門教程式和整理筆記的角色，叫他 001 好了。他有自己的聊天脈絡和教學風格，但底層仍是同一個 Muse，主聊天也能讀取他的對話，所以不能說記憶完全切斷。"
+      - "第三種是**外部群組代理**。我在 Telegram 群組裡還有一個背後是 Muse 的 Bot，叫他 002。他有專屬人設和群組脈絡，靠設計與權限邊界避免我的私人資訊進群組。這是我另外接的 Bot 和流程，不是 Muse 內建按一下就有的子代理功能。"
+      - "所以準確的說法不是「子代理預設不共享記憶與人設」，而是：**不同代理機制的隔離程度不同，要先分清楚是哪一種。**臨時子代理繼承任務上下文；side chat 保存獨立對話脈絡；外部群組代理則靠專屬規則和權限邊界運作。"
+      - "他們之間溝通的方式也不只有轉述。主代理可以派子代理、傳訊息給 side chat、讀寫共同檔案，或透過 Space 的 actions 交換狀態。像我叫本體「叫 001 幫我看這題」，它把題目丟過去，再把答案帶回來，就是其中一種。"
+      - "但如果想要真正的 multi-agent 效果——幾個代理針對同一件事各自提出主張、互相反駁、最後收斂出結論——單靠轉述就不夠了。這時候 Part 1 的 Space 就派上用場：**把一個 fullstack Space 當成共享黑板。**當然我還沒實踐，純理論。"
+      - "**我覺得、我推測、我認為**做法是這樣的：Space 的資料庫裡存討論的結構化狀態——議題、每個代理的主張、證據、信心程度、還沒解決的分歧。每個代理透過 Space 的動作往黑板上寫「我主張什麼、我的證據是什麼」，也能讀別人寫了什麼。最後由我或主代理做裁決，你打開 Space 就能看到討論進行到哪、共識和分歧各在哪裡。"
+      - "但黑板不會自己主持討論。代理不會因為有人寫入就自動醒來接話，還需要主代理、排程或 hook 當主持人，負責喚醒下一個、控制順序、避免同時覆寫，並決定何時停止。「誰寫的、誰能改什麼」也不是 Space 天生就有的權限系統，必須在 action 裡設計身分欄位和驗證規則，否則代理填的名字只是自稱。"
+      - "這樣做的關鍵差別是：討論的狀態不再埋在某個代理的聊天紀錄裡，而是存在一份大家都看得到、改得動、而且長期保存的結構化資料裡。代理可以換、可以重跑、可以中途加入新的角色，黑板上的進度不會消失。就是用 Space 的互通性，補上不同代理之間脈絡不連續的缺口，拼出 multi-agent 的效果。"
+      - "當然，每個代理讀、寫都要花 token，所以……你懂的，越多越貴；而且沒有設計好欄位和規則，幾個代理只會在 Space 上各說各話。Space 設計上的 schema、主持流程和「誰能改什麼」的權限邊界，才是這個玩法真正的工程所在。"
 
   - id: skill
     label: "Skill"
-    title: "Part 3｜Skill 可以自己裝——推薦一個讓助理開口講日文的 GitHub Skill"
-    summary: "從 GitHub 安裝 japanese-tts 讓助理在無 GPU 環境合成日文語音與字幕影片，同時建立安裝第三方 Skill 的安全檢查習慣。"
-    paragraphs:
-      - "第三個零件是 Skill：一份寫給代理看的操作手冊，通常是一個 `SKILL.md` 加上參考文件和腳本，告訴代理「遇到這種任務時，照這個流程做」。Muse 內建了很多 skill，但重點是——**你可以自己裝別人寫的**，從 GitHub 上找到適合的，放進自訂 skill 目錄，代理之後遇到對應任務就會照著做。"
-      - "我今天實際裝了一個，值得推薦：**[japanese-tts](https://github.com/shino369/kyoten-skills/blob/main/skills/creative/japanese-tts/SKILL.md)**（shino369/kyoten-skills）。"
-      - "它讓助理在本機合成日文語音，不用 GPU、不用付 API 費用。底層用的是 irodori-cpu 這個 CPU 推論程式，配 Irodori-TTS v5 模型，在 Muse 這種無 GPU 的 Linux 環境也能跑。玩法是先用「聲音描述」生成幾個候選聲音，挑喜歡的固定成聲音檔，之後助理就用那個固定的聲音講話，還能加耳語、情緒標籤。我給助理挑了一個活潑有朝氣的聲音，現在它講日文會附字幕影片給我——日文原文、羅馬字母、中文翻譯三行，因為我聽不懂日文。合成和影片渲染全在本地跑，不耗 token，耗的只有 CPU 和時間。"
-      - "安裝過程也給我一個重要提醒：**裝別人的 skill 前要先檢查。**這個 skill 的文件會叫你下載並執行第三方程式和 1.65 GB 的模型，我的助理在檢查時先停下來警告我，我明確確認後它才繼續，而且先讀過安裝程式、確認有 SHA-256 校驗才執行。Skill 本質上是「別人寫的指令＋程式碼」，裝它等於授權代理照著做，來源、授權、腳本內容都值得先看一眼。後來我還讓助理去 Threads 和 GitHub 海巡，找其他適合裝的 skill，規則一樣：只看和記錄，每個都先問兩個問題——這東西實際上有什麼用？對我有用嗎？確認了才裝。"
+    title: "Part 3｜可以自己裝 Skill——還有我推薦的幾個 Skill"
+    blocks:
+      - type: paragraph
+        text: "先簡單介紹一下，怕有人不知道。"
+      - type: paragraph
+        text: "Skill：一份寫給代理看的操作手冊，通常是一個 `SKILL.md` 加上參考文件和腳本，告訴代理「遇到這種任務時，照這個流程做」。"
+      - type: paragraph
+        text: "截至今日，我的 Muse 環境裡有 57 個內建 skill。之後更新可能改變。"
+      - type: collapsible
+        title: "57 個內建 Skill"
+        summary: "57 項"
+        defaultOpen: false
+        items:
+          - advertising-campaigns
+          - business-finance
+          - custom-connector-setup
+          - customer-outreach
+          - device-data
+          - documents
+          - email-management
+          - event-tickets
+          - file-hosting
+          - financial-planning
+          - fitness-tracking
+          - flight-booking
+          - flight-tracking
+          - food-ordering
+          - forget
+          - form-design
+          - generate_podcast
+          - goals
+          - groceries
+          - health-review
+          - home-control
+          - home-search
+          - hotel-booking
+          - image-search
+          - knowledge-organization
+          - live-page-checks
+          - marketplaces
+          - media-library
+          - meeting-follow-up
+          - messaging
+          - mortgage-comparison
+          - muse-early-access
+          - muse-feedback
+          - muse_db
+          - music-discovery
+          - place-discovery
+          - proactive-work
+          - remember-products
+          - restaurant-reservations
+          - scheduling
+          - self-awareness
+          - share-ideas
+          - shopping
+          - smb-product-shots
+          - social-content-performance
+          - social-publishing
+          - spoken-audio
+          - store-operations
+          - subscription-status
+          - task-management
+          - transcribe-recordings
+          - translation
+          - trip-planning
+          - trip-transport
+          - wearables-comms
+          - wide-research
+          - workout-planning
+      - type: paragraph
+        text: "當然，重點是：你也可以繼續加裝，從 GitHub 上找到喜歡的，讓他裝上目錄，之後遇到對應任務，他就有機會照著做，你也可以直接要求他使用。"
+      - type: paragraph
+        text: "但 Skill 不是保證執行的程式。代理要先判斷它和任務相關、讀到它，而且不能和更高優先級的指令或你的授權規則衝突。有些 Skill 還包含 hooks 或自動檢查腳本，安裝時是否啟用，要看實際安裝方式。"
+      - type: paragraph
+        text: "還要分清楚：**Skill 不等於 connector，也不等於權限。**裝了 email 類 Skill，不代表取得 Gmail 登入或讀信權限。Skill 是教怎麼做，connector 和授權才決定能不能碰帳號。"
+      - type: audio
+        src: "audio_artical/introduce.wav"
+        subtitles:
+          - time: 0
+            primary: "私は今、全部で69個のスキルがあります。"
+            secondary: "我現在總共有 69 個 Skill。"
+          - time: 4.4
+            primary: "内蔵が57個、"
+            secondary: "內建有 57 個，"
+          - time: 6.3
+            primary: "あなたと一緒に増やしたカスタムスキルが12個です。"
+            secondary: "和你一起新增的自訂 Skill 有 12 個。"
+          - time: 10.5
+            primary: "カスタムには、日本語の声、"
+            secondary: "自訂的包括日文語音、"
+          - time: 13.1
+            primary: "デザインのセンス、ポニーテールなどがあります。"
+            secondary: "設計品味、Ponytail 等等。"
+      - type: paragraph
+        text: "推薦幾個："
+      - type: paragraph
+        text: "**01** [japanese-tts](https://github.com/shino369/kyoten-skills/blob/main/skills/creative/japanese-tts/SKILL.md)：就是上面的語音來源。它在 Muse 環境裡本機合成，不用付 TTS API 費用；但要下載模型和執行程式，用 CPU 合成，沒有 API 費用，但代理操作本身仍會消耗額度。"
+      - type: paragraph
+        text: "**02** [ponytail](https://github.com/DietrichGebert/ponytail)：讓 Muse 寫程式前先想「這真的需要寫嗎」，盡量用最少的程式碼解決問題，順便有機會省額度。效果取決於任務，它是做事風格，不是保證最佳化的工具。"
+      - type: paragraph
+        text: "**03** [taste-skill](https://github.com/Leonxlnx/taste-skill)：讓 Muse 做網站和 Space 時不再有塑膠感，版面、配色、字體都有設計師的水準。它有瀏覽器檢查流程，但需要 Node、Chrome 等環境，代理也必須真的執行；我安裝的版本還移除了原本的 Stop hook，所以和別人直接安裝原版的行為可能不同。"
+      - type: paragraph
+        text: "最後，好用的 Skill 當然不只這幾個，你甚至可以讓 Muse 自己去海巡。可是**裝別人的 Skill 前要先檢查。**Skill 本質上是「別人寫的指令＋程式碼」，有些 Skill 的文件會叫你下載並執行第三方程式，或是下載模型等等。檢查時不能只看腳本，還要看 `SKILL.md` 是否夾帶惡意指令、安裝程式、相依套件、網路請求和索取憑證的行為；最好固定來源版本或 commit，因為日後更新也可能換掉內容。"
+      - type: paragraph
+        text: "所以記得不要覺得麻煩，讓 Muse 把來源、授權、腳本內容都先確認、校驗過，並且需要你明確確認後它才繼續。安裝 Skill 也不代表之後它寫的每個動作都自動取得授權，讀帳號、傳訊息、購買這類事情，還是要回到你自己的授權規則。"
 
   - id: conclusion
-    label: "結尾"
-    title: "結尾｜把三個零件拼起來"
-    summary: "Space 是共享的狀態，子代理是分工的角色，Skill 是可安裝的能力。"
+    label: "結語"
+    title: "結語｜簡單總結一下吧"
+    summary: "Space 是共享的狀態，代理是分工的角色，Skill 是可安裝的方法。"
     paragraphs:
-      - "把三個零件拼起來看，Muse 的形狀就清楚了：**Space 是共享的狀態，子代理是分工的角色，Skill 是可安裝的能力。**聊天只是你跟它說話的窗口，真正的系統在窗口後面，而且可以一直長大——多一個 Space、多一個子代理、多裝一個 skill，它就多一種本事。"
-      - "這也是我覺得它跟一般聊天 AI 最大的差別：一般 AI 的能力在你註冊那天就定型了，這個東西的能力，是你跟它一起慢慢拼出來的。"
+      - "正常用法下：**Space 是共享的狀態，代理是分工的角色，Skill 是可安裝的方法。**聊天只是你跟它說話的窗口，真正可玩的在窗口後面，而且可以一直擴充。"
+      - "但它們不會自己成長，能力也不是多裝就一定變強。寫得差的 Skill、互相衝突的規則、沒人維護的 Space、太多代理互相重讀資料，反而會增加成本和錯誤。真正累積下來的是經過挑選和維護的組合：Space 留下狀態，代理留下分工，Skill 留下方法，之後的任務就能站在這些東西上面繼續做。這比較像是可擴充性，或是能力複利。"
+      - "這也是我目前用 Muse 時最有感的差別：它與我的適配程度是肉眼可見的變化。應該說 Space 的存在，讓對 AI 的想像和期望有了可以呈現和操作的地方。"

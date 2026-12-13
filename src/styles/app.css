@@ -1903,3 +1903,193 @@
     transition: none;
   }
 }
+
+@property --voice-rim-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes voiceRimSpin {
+  to {
+    --voice-rim-angle: 360deg;
+  }
+}
+
+@keyframes voiceSubtitleIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes voiceSubtitleOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.voice-pill {
+  --voice-energy: 0;
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(
+    148deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(20, 24, 38, 0.72) 55%,
+    rgba(255, 255, 255, 0.045) 100%
+  );
+  border: 1px solid var(--theme-rule);
+  -webkit-backdrop-filter: blur(14px) saturate(155%);
+  backdrop-filter: blur(14px) saturate(155%);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 0 rgba(255, 255, 255, 0.04),
+    0 8px 24px -14px rgba(0, 0, 0, 0.55);
+  transition:
+    border-color 240ms ease-out,
+    box-shadow 180ms ease-out;
+}
+
+.voice-pill::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--voice-rim-angle),
+    transparent 0deg,
+    rgba(157, 164, 255, 0.06) 110deg,
+    rgba(157, 164, 255, 0.62) 175deg,
+    rgba(241, 183, 147, 0.44) 215deg,
+    rgba(157, 164, 255, 0.12) 265deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 280ms var(--ease-out-strong);
+}
+
+.voice-pill[data-playing] {
+  border-color: rgba(157, 164, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 0 rgba(157, 164, 255, 0.08),
+    0 0 calc(10px + var(--voice-energy) * 20px) rgba(157, 164, 255, calc(0.08 + var(--voice-energy) * 0.24)),
+    0 10px 26px -14px rgba(0, 0, 0, 0.65);
+}
+
+.voice-pill[data-playing]::before {
+  opacity: calc(0.48 + var(--voice-energy) * 0.52);
+}
+
+.voice-play-halo {
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  pointer-events: none;
+  border: 1px solid rgba(157, 164, 255, 0.42);
+  opacity: 0;
+  transform: scale(0.92);
+  transition: opacity 200ms ease-out;
+}
+
+.voice-pill[data-playing] .voice-play-halo {
+  opacity: calc(0.18 + var(--voice-energy) * 0.68);
+  transform: scale(calc(1 + var(--voice-energy) * 0.18));
+}
+
+.voice-subtitle-shell {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 300ms var(--ease-out-strong),
+    opacity 220ms ease-out;
+}
+
+.voice-subtitle-shell[data-open] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.voice-subtitle-shell > .voice-subtitle-clip {
+  overflow: hidden;
+  min-height: 0;
+}
+
+@media (min-width: 640px) {
+  .voice-subtitle-shell {
+    min-width: 0;
+    flex: 1 1 0%;
+    transform: translateX(-8px);
+    pointer-events: none;
+    transition:
+      grid-template-rows 300ms var(--ease-out-strong),
+      opacity 260ms var(--ease-out-strong),
+      transform 300ms var(--ease-out-strong);
+  }
+
+  .voice-subtitle-shell[data-open] {
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .voice-pill[data-playing]::before {
+    animation: voiceRimSpin 4.4s linear infinite;
+  }
+
+  .voice-subtitle-enter {
+    animation: voiceSubtitleIn 280ms var(--ease-out-strong) both;
+  }
+
+  .voice-subtitle-exit {
+    animation: voiceSubtitleOut 210ms var(--ease-out-strong) both;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .voice-pill {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--theme-surface-solid);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-pill[data-playing]::before {
+    animation: none;
+  }
+
+  .voice-pill[data-playing] .voice-play-halo {
+    transform: none;
+  }
+
+  .voice-subtitle-shell,
+  .voice-subtitle-enter,
+  .voice-subtitle-exit {
+    animation: none;
+    transition: none;
+    transform: none;
+  }
+}

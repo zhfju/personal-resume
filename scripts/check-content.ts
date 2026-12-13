@@ -132,6 +132,22 @@ function main() {
         `content/articles/${relativePath} (attachments.${index}.href)`,
       );
     }
+
+    const articleBlocks = [
+      ...article.sections.flatMap((section) => section.blocks),
+      ...article.parts.flatMap((part) => [
+        ...part.blocks,
+        ...part.sections.flatMap((section) => section.blocks),
+      ]),
+    ];
+    for (const [index, block] of articleBlocks.entries()) {
+      if (block.type === 'audio') {
+        assertPublicAssetExists(
+          block.src,
+          `content/articles/${relativePath} (audio block #${index}.src)`,
+        );
+      }
+    }
   }
 
   for (const tool of tools) {
