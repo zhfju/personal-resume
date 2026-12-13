@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=../../schemas/article.schema.json
 slug: muse-day-1
-order: 0
+order: 1
 draft: false
 category: ai-usage
 title: "Muse 體驗：授權、瀏覽器架構與 Telegram Bot "

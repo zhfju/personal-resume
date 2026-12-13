@@ -84,7 +84,11 @@ const visibleMusicTracks: readonly MusicTrack[] = [...parsedMusicTracks, ...pars
 
 const visibleArticles: readonly ArticleItem[] = [...parsedArticles, ...parsedSite.articles.items]
   .filter((article) => import.meta.env.DEV || !article.draft)
-  .sort((a, b) => a.order - b.order);
+  .sort((a, b) => {
+    const dateDiff = b.publishedAt.localeCompare(a.publishedAt);
+    if (dateDiff !== 0) return dateDiff;
+    return b.order - a.order;
+  });
 
 const visibleTools: readonly ToolItem[] = [...parsedTools, ...parsedSite.tools.items]
   .filter((tool) => import.meta.env.DEV || !tool.draft)
