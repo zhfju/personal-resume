@@ -200,7 +200,9 @@ return x == rev || x == rev / 10;`,
     hudStageText: $('#hud-stage-text'),
     hudQuotaText: $('#hud-quota-text'),
     hudLatencyText: $('#hud-latency-text'),
+    composerBox: $('#composer-box'),
     composerInput: $('#composer-input'),
+    codeSuggestPill: $('#code-suggest-pill'),
     plusMenu: $('#plus-menu'),
     courseMapGrid: $('#course-map-grid'),
     toast: $('#zt-toast'),
@@ -225,37 +227,109 @@ return x == rev || x == rev / 10;`,
       .replaceAll("'", '&#39;');
   }
 
-  function highlightJava(code) {
-    const tokens = [];
-    let out = escapeHtml(code);
-    out = out.replace(/(\/\/[^\n]*)/g, (m) => {
-      const id = tokens.push(`<span class="tok-cmt">${m}</span>`) - 1;
-      return `\u0000${id}\u0000`;
-    });
-    out = out.replace(/(&quot;[^&]*?&quot;)/g, (m) => {
-      const id = tokens.push(`<span class="tok-str">${m}</span>`) - 1;
-      return `\u0000${id}\u0000`;
-    });
-    out = out.replace(
-      /\b(class|public|private|static|int|boolean|void|for|while|if|else|return|new)\b/g,
-      '<span class="tok-kw">$1</span>',
-    );
-    out = out.replace(
-      /\b(Map|HashMap|Integer|String|Solution)\b/g,
-      '<span class="tok-type">$1</span>',
-    );
-    out = out.replace(/\b(\d+)\b/g, '<span class="tok-num">$1</span>');
-    return out.replace(/\u0000(\d+)\u0000/g, (_, idx) => tokens[Number(idx)] ?? '');
-  }
-
   function formatRichText(text) {
-    return text
+    return String(text || '')
       .split('\n\n')
       .map((para) => {
-        const html = escapeHtml(para).replace(/`([^`]+)`/g, '<code class="zt-inline-code">$1</code>');
+        let html = escapeHtml(para);
+        html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+        html = html.replace(/`([^`]+)`/g, '<code class="zt-inline-code">$1</code>');
         return `<p>${html.replace(/\n/g, '<br>')}</p>`;
       })
       .join('');
+  }
+
+  function getMessageCombinedText(msg) {
+    const base = String(msg.text || '').trim();
+    if (!msg.code || !msg.code.content) return base;
+    const lang = msg.code.lang || 'java';
+    const fence = `\`\`\`${lang}\n${msg.code.content}\n\`\`\``;
+    return base ? `${base}\n\n${fence}` : fence;
+  }
+
+  function createRichCodeBlockElement(seg) {
+    const CodeEngine = window.ZhituCodeBlocks;
+    const lang = CodeEngine ? (CodeEngine.normalizeExplicitLang(seg.lang) || 'code') : (seg.lang || 'java');
+    const langLabel = CodeEngine ? CodeEngine.getLanguageLabel(lang) : lang;
+    const lineFrags = CodeEngine ? CodeEngine.tokenizeCodeToLines(seg.code, lang) : null;
+
+    const block = document.createElement('div');
+    block.className = 'zt-rich-code-block';
+
+    const head = document.createElement('div');
+    head.className = 'zt-rich-code-head';
+
+    const langSpan = document.createElement('span');
+    langSpan.className = 'zt-rich-code-lang';
+    langSpan.textContent = langLabel;
+
+    const headRight = document.createElement('div');
+    headRight.className = 'zt-code-head-right';
+
+    const linesCount = String(seg.code || '').replace(/\r\n?/g, '\n').split('\n').length;
+    const countSpan = document.createElement('span');
+    countSpan.className = 'zt-code-lines-count';
+    countSpan.textContent = `${linesCount} 行`;
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'zt-code-inline-copy';
+    copyBtn.textContent = '複製';
+    copyBtn.addEventListener('click', async (ev) => {
+      ev.stopPropagation();
+      try {
+        await navigator.clipboard.writeText(seg.code);
+      } catch {
+        // Clipboard may be restricted inside nested contexts
+      }
+      copyBtn.textContent = '已複製 ✓';
+      showToast('程式碼已複製到剪貼簿');
+      window.setTimeout(() => {
+        if (copyBtn.isConnected) copyBtn.textContent = '複製';
+      }, 1400);
+    });
+
+    headRight.append(countSpan, copyBtn);
+    head.append(langSpan, headRight);
+
+    const scroll = document.createElement('div');
+    scroll.className = 'zt-rich-code-scroll';
+    const pre = document.createElement('pre');
+    const codeEl = document.createElement('code');
+    codeEl.className = `language-${lang}`;
+
+    const linesWrap = document.createElement('span');
+    linesWrap.className = 'code-lines';
+
+    if (lineFrags) {
+      lineFrags.forEach((frag, idx) => {
+        const lineSpan = document.createElement('span');
+        lineSpan.className = 'code-line';
+        lineSpan.dataset.line = String(idx + 1);
+        const contentSpan = document.createElement('span');
+        contentSpan.className = 'code-content';
+        contentSpan.appendChild(frag);
+        lineSpan.appendChild(contentSpan);
+        linesWrap.appendChild(lineSpan);
+      });
+    } else {
+      String(seg.code || '').split('\n').forEach((ln, idx) => {
+        const lineSpan = document.createElement('span');
+        lineSpan.className = 'code-line';
+        lineSpan.dataset.line = String(idx + 1);
+        const contentSpan = document.createElement('span');
+        contentSpan.className = 'code-content';
+        contentSpan.textContent = ln;
+        lineSpan.appendChild(contentSpan);
+        linesWrap.appendChild(lineSpan);
+      });
+    }
+
+    codeEl.appendChild(linesWrap);
+    pre.appendChild(codeEl);
+    scroll.appendChild(pre);
+    block.append(head, scroll);
+    return block;
   }
 
   function getActiveTopic() {
@@ -444,6 +518,7 @@ return x == rev || x == rev / 10;`,
 
   function renderChatStream(scrollToBottom = false) {
     const topic = getActiveTopic();
+    const CodeEngine = window.ZhituCodeBlocks;
     els.chatStream.innerHTML = '';
 
     for (const msg of topic.messages) {
@@ -456,32 +531,46 @@ return x == rev || x == rev / 10;`,
 
       const bubble = document.createElement('div');
       bubble.className = 'zt-bubble';
-      bubble.innerHTML = formatRichText(msg.text);
 
-      if (msg.code) {
-        const block = document.createElement('div');
-        block.className = 'zt-code-block';
-        block.innerHTML = `
-          <div class="zt-code-head">
-            <span>${escapeHtml(msg.code.lang)}</span>
-            <button type="button" class="zt-code-copy">複製</button>
-          </div>
-          <pre class="zt-code-pre"><code>${highlightJava(msg.code.content)}</code></pre>
-        `;
-        block.querySelector('.zt-code-copy').addEventListener('click', async (ev) => {
-          const btn = ev.currentTarget;
-          try {
-            await navigator.clipboard.writeText(msg.code.content);
-          } catch {
-            // Clipboard may be restricted inside nested contexts
-          }
-          btn.textContent = '已複製 ✓';
-          showToast('程式碼已複製到剪貼簿');
-          window.setTimeout(() => {
-            btn.textContent = '複製';
-          }, 1400);
+      if (state.enabled && CodeEngine) {
+        const combined = getMessageCombinedText(msg);
+        const segments = CodeEngine.parseMessageToSegments(combined, {
+          autoDetectRawCode: msg.role === 'student',
+          allowUnclosedTrailingFence: true,
         });
-        bubble.appendChild(block);
+        const hasCode = segments.some((s) => s.type === 'code');
+
+        if (hasCode) {
+          const richWrap = document.createElement('div');
+          richWrap.className = 'zt-rich-msg';
+          for (const seg of segments) {
+            if (seg.type === 'code') {
+              richWrap.appendChild(createRichCodeBlockElement(seg));
+            } else if (seg.type === 'text' && seg.text.trim()) {
+              const proseDiv = document.createElement('div');
+              proseDiv.innerHTML = formatRichText(seg.text);
+              richWrap.appendChild(proseDiv);
+            }
+          }
+          bubble.appendChild(richWrap);
+        } else {
+          bubble.innerHTML = formatRichText(msg.text);
+        }
+      } else {
+        // Native unrefactored rendering when extension is OFF
+        bubble.innerHTML = formatRichText(msg.text);
+        if (msg.code) {
+          const block = document.createElement('div');
+          block.className = 'zt-code-block';
+          block.innerHTML = `
+            <div class="zt-code-head">
+              <span>${escapeHtml(msg.code.lang)}</span>
+              <button type="button" class="zt-code-copy">複製</button>
+            </div>
+            <pre class="zt-code-pre"><code>${escapeHtml(msg.code.content)}</code></pre>
+          `;
+          bubble.appendChild(block);
+        }
       }
 
       const time = document.createElement('div');
@@ -572,7 +661,678 @@ return x == rev || x == rev / 10;`,
     }
   }
 
+  // =========================================================
+  // Smart Block Composer (Synced with v1.1.0 Extension)
+  // =========================================================
+  const composerBlockState = {
+    active: false,
+    blocks: [],
+    blockSeq: 0,
+    autoDetectDismissed: false,
+    blocksHostEl: null,
+    lastFocusedBlockId: null,
+    lastCompositionEndAt: 0,
+    pendingPaste: null,
+    suggestCandidate: null,
+  };
+
+  function nextComposerBlockId() {
+    composerBlockState.blockSeq += 1;
+    return `ztb_${composerBlockState.blockSeq}`;
+  }
+
+  function makeComposerBlock(type, value = '', lang = 'java', fenced = true) {
+    const CodeEngine = window.ZhituCodeBlocks;
+    return {
+      id: nextComposerBlockId(),
+      type,
+      value: String(value || ''),
+      lang: type === 'code' ? (CodeEngine?.normalizeExplicitLang(lang) || 'java') : undefined,
+      fenced: Boolean(fenced),
+    };
+  }
+
+  function isImeConfirmingEvent(event) {
+    if (!event) return false;
+    if (event.isComposing || event.keyCode === 229) return true;
+    if (composerBlockState.lastCompositionEndAt && Math.abs(event.timeStamp - composerBlockState.lastCompositionEndAt) < 50) {
+      return true;
+    }
+    return false;
+  }
+
+  function syncCodeEditorSize(ta, gutterEl) {
+    if (!ta) return;
+    const lineCount = Math.max(1, String(ta.value || '').split('\n').length);
+    if (gutterEl && Number(gutterEl.dataset.lineCount || 0) !== lineCount) {
+      gutterEl.dataset.lineCount = String(lineCount);
+      gutterEl.textContent = Array.from({ length: lineCount }, (_, idx) => idx + 1).join('\n');
+    }
+    ta.style.height = '0px';
+    const overflowPad = ta.scrollWidth > ta.clientWidth ? 14 : 0;
+    const targetH = Math.max(62, ta.scrollHeight + overflowPad);
+    ta.style.height = `${targetH}px`;
+    if (gutterEl) {
+      gutterEl.style.minHeight = `${targetH}px`;
+    }
+  }
+
+  function syncProseEditorSize(ta) {
+    if (!ta) return;
+    ta.style.height = '0px';
+    const sh = ta.scrollHeight;
+    ta.style.overflowY = sh > 140 ? 'auto' : 'hidden';
+    ta.style.height = `${Math.max(28, Math.min(140, sh))}px`;
+  }
+
+  function normalizeComposerBlocks(rawBlocks) {
+    const cleaned = [];
+    for (const b of rawBlocks || []) {
+      if (!b) continue;
+      if (b.type === 'text') {
+        const prev = cleaned[cleaned.length - 1];
+        if (prev && prev.type === 'text') {
+          const joiner = prev.value && b.value ? '\n' : '';
+          prev.value = `${prev.value}${joiner}${b.value}`;
+        } else {
+          cleaned.push(b);
+        }
+      } else {
+        cleaned.push(b);
+      }
+    }
+    while (cleaned.length > 0 && cleaned[0].type === 'text' && !cleaned[0].value.trim()) {
+      cleaned.shift();
+    }
+    const last = cleaned[cleaned.length - 1];
+    if (!last || last.type !== 'text') {
+      cleaned.push(makeComposerBlock('text', ''));
+    }
+    return cleaned;
+  }
+
+  function renderCodeSuggestPill(candidate = null) {
+    composerBlockState.suggestCandidate = candidate;
+    if (!state.enabled || state.activeView !== 'chat' || composerBlockState.active || !candidate || !window.ZhituCodeBlocks) {
+      els.codeSuggestPill.hidden = true;
+      return;
+    }
+    const langLabel = window.ZhituCodeBlocks.getLanguageLabel(candidate.lang).toUpperCase();
+    els.codeSuggestPill.innerHTML = '';
+
+    const dot = document.createElement('span');
+    dot.className = 'zt-code-suggest-dot';
+    const label = document.createElement('span');
+    label.className = 'zt-code-suggest-label';
+    label.textContent = `偵測到 ${langLabel} 程式碼`;
+
+    const convertBtn = document.createElement('button');
+    convertBtn.type = 'button';
+    convertBtn.className = 'zt-code-suggest-btn';
+    convertBtn.textContent = '轉為程式碼區塊';
+    convertBtn.addEventListener('click', () => convertPlainDraftToCodeBlock(candidate.lang));
+
+    const dismissBtn = document.createElement('button');
+    dismissBtn.type = 'button';
+    dismissBtn.className = 'zt-code-suggest-dismiss';
+    dismissBtn.setAttribute('aria-label', '忽略程式碼偵測提示');
+    dismissBtn.title = '暫不轉換';
+    dismissBtn.textContent = '✕';
+    dismissBtn.addEventListener('click', () => {
+      composerBlockState.autoDetectDismissed = true;
+      renderCodeSuggestPill(null);
+    });
+
+    els.codeSuggestPill.append(dot, label, convertBtn, dismissBtn);
+    els.codeSuggestPill.hidden = false;
+  }
+
+  function syncBlocksToNative() {
+    if (!window.ZhituCodeBlocks) return '';
+    const serialized = window.ZhituCodeBlocks.serializeBlocks(composerBlockState.blocks);
+    els.composerInput.value = serialized;
+    return serialized;
+  }
+
+  function focusComposerBlock(blockId, caretPos = null) {
+    const host = composerBlockState.blocksHostEl;
+    if (!host) return;
+    const target = host.querySelector(`[data-block-id="${blockId}"]`);
+    if (!target) return;
+    composerBlockState.lastFocusedBlockId = blockId;
+    target.focus();
+    const pos = caretPos === null ? target.value.length : Math.max(0, Math.min(caretPos, target.value.length));
+    try {
+      target.setSelectionRange(pos, pos);
+    } catch {
+      // ignore
+    }
+  }
+
+  function deactivateBlockMode(options = {}) {
+    const { restoreText = null, focus = false, resetDismissed = false } = options;
+    els.composerBox.classList.remove('zt-has-blocks');
+    if (composerBlockState.blocksHostEl) {
+      composerBlockState.blocksHostEl.remove();
+      composerBlockState.blocksHostEl = null;
+    }
+    els.composerInput.removeAttribute('tabindex');
+    els.composerInput.removeAttribute('aria-hidden');
+    composerBlockState.active = false;
+    composerBlockState.blocks = [];
+    composerBlockState.lastFocusedBlockId = null;
+    if (resetDismissed) {
+      composerBlockState.autoDetectDismissed = false;
+    }
+    if (restoreText !== null) {
+      els.composerInput.value = String(restoreText);
+    }
+    if (focus) {
+      els.composerInput.focus();
+    }
+  }
+
+  function unwrapCodeBlockToPlain(blockId) {
+    const idx = composerBlockState.blocks.findIndex((b) => b.id === blockId);
+    if (idx === -1) return;
+    const target = composerBlockState.blocks[idx];
+    const nextBlocks = composerBlockState.blocks.map((b) =>
+      b.id === blockId ? makeComposerBlock('text', target.value) : b,
+    );
+    const normalized = normalizeComposerBlocks(nextBlocks);
+    composerBlockState.autoDetectDismissed = true;
+
+    if (!normalized.some((b) => b.type === 'code')) {
+      const plainText = normalized.map((b) => b.value).join('\n').replace(/^\n+|\n+$/g, '');
+      deactivateBlockMode({ restoreText: plainText, focus: true });
+      return;
+    }
+
+    composerBlockState.blocks = normalized;
+    renderComposerBlocks();
+    syncBlocksToNative();
+  }
+
+  function removeCodeBlock(blockId) {
+    const idx = composerBlockState.blocks.findIndex((b) => b.id === blockId);
+    if (idx === -1) return;
+    const remaining = composerBlockState.blocks.filter((b) => b.id !== blockId);
+    if (!remaining.some((b) => b.type === 'code')) {
+      const plainText = remaining.map((b) => b.value).filter((s) => s.trim()).join('\n\n');
+      deactivateBlockMode({ restoreText: plainText, focus: true });
+      return;
+    }
+    composerBlockState.blocks = normalizeComposerBlocks(remaining);
+    const focusBlock = composerBlockState.blocks[Math.min(idx, composerBlockState.blocks.length - 1)];
+    renderComposerBlocks(focusBlock ? { blockId: focusBlock.id, caretPos: 0 } : null);
+    syncBlocksToNative();
+  }
+
+  function activateBlockMode(blocks, focusTarget = null) {
+    if (!state.enabled) return;
+    els.composerInput.setAttribute('tabindex', '-1');
+    els.composerInput.setAttribute('aria-hidden', 'true');
+    els.composerBox.classList.add('zt-has-blocks');
+    composerBlockState.active = true;
+    composerBlockState.blocks = normalizeComposerBlocks(blocks);
+    renderCodeSuggestPill(null);
+
+    if (!composerBlockState.blocksHostEl || !els.composerBox.contains(composerBlockState.blocksHostEl)) {
+      const host = document.createElement('div');
+      host.className = 'zt-composer-blocks';
+      host.setAttribute('role', 'group');
+      host.setAttribute('aria-label', '訊息與程式碼區塊編輯區');
+      composerBlockState.blocksHostEl = host;
+      els.composerBox.insertBefore(host, els.composerInput);
+    }
+
+    renderComposerBlocks(focusTarget);
+    syncBlocksToNative();
+  }
+
+  function buildBlocksAndFocusFromSegments(segments, caretPos = null) {
+    let focusTarget = null;
+    const newBlocks = segments.map((seg) => {
+      const b =
+        seg.type === 'code'
+          ? makeComposerBlock('code', seg.code, seg.lang, seg.fenced)
+          : makeComposerBlock('text', seg.text);
+      if (
+        caretPos !== null &&
+        typeof seg.contentStart === 'number' &&
+        typeof seg.contentEnd === 'number' &&
+        caretPos >= seg.contentStart &&
+        caretPos <= seg.contentEnd
+      ) {
+        focusTarget = { blockId: b.id, caretPos: caretPos - seg.contentStart };
+      }
+      return b;
+    });
+    if (!focusTarget) {
+      const lastBlock = newBlocks[newBlocks.length - 1];
+      const lastCode = [...newBlocks].reverse().find((b) => b.type === 'code');
+      if (
+        lastBlock &&
+        lastBlock.type === 'text' &&
+        caretPos !== null &&
+        caretPos > (segments[segments.length - 1]?.contentStart ?? 0)
+      ) {
+        focusTarget = { blockId: lastBlock.id, caretPos: lastBlock.value.length };
+      } else if (lastCode) {
+        focusTarget = { blockId: lastCode.id, caretPos: lastCode.value.length };
+      }
+    }
+    return { newBlocks, focusTarget };
+  }
+
+  function spliceSegmentsIntoBlock(blockId, segs, caretPos = null) {
+    const idx = composerBlockState.blocks.findIndex((b) => b.id === blockId);
+    if (idx === -1) return;
+    const { newBlocks, focusTarget } = buildBlocksAndFocusFromSegments(segs, caretPos);
+    const nextAll = [
+      ...composerBlockState.blocks.slice(0, idx),
+      ...newBlocks,
+      ...composerBlockState.blocks.slice(idx + 1),
+    ];
+    composerBlockState.blocks = normalizeComposerBlocks(nextAll);
+    renderComposerBlocks(focusTarget);
+    syncBlocksToNative();
+  }
+
+  function promotePlainTextWithSegments(rawText, caretPos = null, allowUnclosed = false) {
+    if (!state.enabled || !window.ZhituCodeBlocks) return false;
+    const segs = window.ZhituCodeBlocks.parseMessageToSegments(rawText, {
+      autoDetectRawCode: true,
+      allowUnclosedTrailingFence: allowUnclosed,
+    });
+    if (!segs.some((s) => s.type === 'code')) return false;
+    const { newBlocks, focusTarget } = buildBlocksAndFocusFromSegments(segs, caretPos);
+    activateBlockMode(newBlocks, focusTarget);
+    return true;
+  }
+
+  function convertPlainDraftToCodeBlock(lang = 'java') {
+    const raw = els.composerInput.value || '';
+    const caret = els.composerInput.selectionStart ?? raw.length;
+    if (promotePlainTextWithSegments(raw, caret, true)) return;
+    const codeBlock = makeComposerBlock('code', raw, lang, true);
+    activateBlockMode([codeBlock, makeComposerBlock('text', '')], {
+      blockId: codeBlock.id,
+      caretPos: caret,
+    });
+  }
+
+  function insertCodeBlockInComposer(lang = 'java') {
+    if (!state.enabled || !window.ZhituCodeBlocks) return;
+    if (!composerBlockState.active) {
+      const prev = els.composerInput.value || '';
+      const segs = prev.trim()
+        ? window.ZhituCodeBlocks.parseMessageToSegments(prev, {
+            autoDetectRawCode: true,
+            allowUnclosedTrailingFence: true,
+          })
+        : [];
+      const baseBlocks = segs.map((s) =>
+        s.type === 'code' ? makeComposerBlock('code', s.code, s.lang, s.fenced) : makeComposerBlock('text', s.text),
+      );
+      const newCode = makeComposerBlock('code', '', lang, true);
+      baseBlocks.push(newCode, makeComposerBlock('text', ''));
+      activateBlockMode(baseBlocks, { blockId: newCode.id, caretPos: 0 });
+      return;
+    }
+
+    const newCode = makeComposerBlock('code', '', lang, true);
+    const focusIdx = composerBlockState.blocks.findIndex(
+      (b) => b.id === composerBlockState.lastFocusedBlockId,
+    );
+    const insertAt = focusIdx >= 0 ? focusIdx + 1 : Math.max(0, composerBlockState.blocks.length - 1);
+    const nextBlocks = [
+      ...composerBlockState.blocks.slice(0, insertAt),
+      newCode,
+      ...composerBlockState.blocks.slice(insertAt),
+    ];
+    composerBlockState.blocks = normalizeComposerBlocks(nextBlocks);
+    renderComposerBlocks({ blockId: newCode.id, caretPos: 0 });
+    syncBlocksToNative();
+  }
+
+  function renderComposerBlocks(focusTarget = null) {
+    const host = composerBlockState.blocksHostEl;
+    const CodeEngine = window.ZhituCodeBlocks;
+    if (!host || !CodeEngine) return;
+    host.innerHTML = '';
+
+    const blocks = composerBlockState.blocks;
+    blocks.forEach((block, index) => {
+      if (block.type === 'code') {
+        const card = document.createElement('div');
+        card.className = 'zt-cm-code-card';
+
+        const head = document.createElement('div');
+        head.className = 'zt-cm-code-head';
+
+        const headLeft = document.createElement('div');
+        headLeft.className = 'zt-cm-code-head-left';
+        headLeft.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>';
+
+        const langSelect = document.createElement('select');
+        langSelect.className = 'zt-cm-lang-select';
+        langSelect.setAttribute('aria-label', '程式碼區塊語言');
+        for (const opt of CodeEngine.SUPPORTED_LANGUAGES) {
+          const optionEl = document.createElement('option');
+          optionEl.value = opt.id;
+          optionEl.textContent = opt.label;
+          langSelect.appendChild(optionEl);
+        }
+        langSelect.value = CodeEngine.SUPPORTED_LANGUAGES.some((o) => o.id === block.lang)
+          ? block.lang
+          : 'java';
+        langSelect.addEventListener('change', (ev) => {
+          block.lang = ev.target.value;
+          syncBlocksToNative();
+        });
+        headLeft.appendChild(langSelect);
+
+        const headRight = document.createElement('div');
+        headRight.className = 'zt-cm-code-head-right';
+
+        const hintSpan = document.createElement('span');
+        hintSpan.className = 'zt-cm-hint';
+        hintSpan.textContent = 'Enter 換行 · Tab 縮排 · Ctrl+Enter 送出';
+
+        const unwrapBtn = document.createElement('button');
+        unwrapBtn.type = 'button';
+        unwrapBtn.className = 'zt-cm-head-btn';
+        unwrapBtn.title = '將此程式碼區塊轉回純文字';
+        unwrapBtn.textContent = '轉純文字';
+        unwrapBtn.addEventListener('click', () => unwrapCodeBlockToPlain(block.id));
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'zt-cm-head-btn is-danger';
+        removeBtn.setAttribute('aria-label', '移除程式碼區塊');
+        removeBtn.title = '移除程式碼區塊';
+        removeBtn.textContent = '✕';
+        removeBtn.addEventListener('click', () => removeCodeBlock(block.id));
+
+        headRight.append(hintSpan, unwrapBtn, removeBtn);
+        head.append(headLeft, headRight);
+
+        const body = document.createElement('div');
+        body.className = 'zt-cm-code-body';
+
+        const gutterEl = document.createElement('div');
+        gutterEl.className = 'zt-cm-code-gutter';
+        gutterEl.setAttribute('aria-hidden', 'true');
+
+        const codeTa = document.createElement('textarea');
+        codeTa.className = 'zt-cm-code';
+        codeTa.dataset.blockId = block.id;
+        codeTa.rows = 3;
+        codeTa.wrap = 'off';
+        codeTa.spellcheck = false;
+        codeTa.placeholder = '在此貼上或輸入程式碼（Tab 縮排、Enter 換行、Ctrl+Enter 送出）…';
+        codeTa.setAttribute('aria-label', `${CodeEngine.getLanguageLabel(block.lang)} 程式碼編輯區`);
+        codeTa.value = block.value;
+
+        codeTa.addEventListener('focus', () => {
+          composerBlockState.lastFocusedBlockId = block.id;
+        });
+        codeTa.addEventListener('compositionend', (ev) => {
+          composerBlockState.lastCompositionEndAt = ev.timeStamp;
+        });
+        codeTa.addEventListener('input', () => {
+          block.value = codeTa.value;
+          syncCodeEditorSize(codeTa, gutterEl);
+          syncBlocksToNative();
+        });
+        codeTa.addEventListener('keydown', (ev) => {
+          ev.stopPropagation();
+          if (isImeConfirmingEvent(ev)) return;
+
+          if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) {
+            ev.preventDefault();
+            sendMessage();
+            return;
+          }
+
+          if (ev.key === 'Tab' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+            ev.preventDefault();
+            const val = codeTa.value;
+            const start = codeTa.selectionStart;
+            const end = codeTa.selectionEnd;
+
+            if (start === end && !ev.shiftKey) {
+              codeTa.setRangeText('    ', start, end, 'end');
+            } else {
+              const lineStart = val.lastIndexOf('\n', Math.max(0, start - 1)) + 1;
+              const lineEndIdx = val.indexOf('\n', end);
+              const blockEnd = lineEndIdx === -1 ? val.length : lineEndIdx;
+              const selectedSlice = val.slice(lineStart, blockEnd);
+              const lines = selectedSlice.split('\n');
+              let firstDelta = 0;
+              let totalDelta = 0;
+              const nextLines = lines.map((ln, li) => {
+                if (ev.shiftKey) {
+                  const rm = ln.match(/^( {1,4}|\t)/);
+                  const delta = rm ? rm[1].length : 0;
+                  if (li === 0) firstDelta = -delta;
+                  totalDelta -= delta;
+                  return ln.slice(delta);
+                }
+                if (li === 0) firstDelta = 4;
+                totalDelta += 4;
+                return `    ${ln}`;
+              });
+              codeTa.setRangeText(nextLines.join('\n'), lineStart, blockEnd, 'select');
+              const nextStart = Math.max(lineStart, start + firstDelta);
+              const nextEnd = Math.max(nextStart, end + totalDelta);
+              codeTa.setSelectionRange(nextStart, nextEnd);
+            }
+            block.value = codeTa.value;
+            syncCodeEditorSize(codeTa, gutterEl);
+            syncBlocksToNative();
+            return;
+          }
+
+          if (ev.key === 'Enter' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+            ev.preventDefault();
+            const val = codeTa.value;
+            const start = codeTa.selectionStart;
+            const end = codeTa.selectionEnd;
+            const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+            const lineBefore = val.slice(lineStart, start);
+            const lineAfterIdx = val.indexOf('\n', end);
+            const lineAfter = val.slice(end, lineAfterIdx === -1 ? val.length : lineAfterIdx);
+
+            if (!ev.shiftKey && /^\s*```\s*$/.test(lineBefore) && !lineAfter.trim()) {
+              const stripped = (val.slice(0, lineStart).replace(/\n$/, '') + val.slice(end)).replace(/\n+$/, '');
+              block.value = stripped;
+              codeTa.value = stripped;
+              syncCodeEditorSize(codeTa, gutterEl);
+              syncBlocksToNative();
+              const nextBlock = composerBlockState.blocks[index + 1];
+              if (nextBlock) focusComposerBlock(nextBlock.id, 0);
+              return;
+            }
+
+            const baseIndent = (lineBefore.match(/^([ \t]*)/) || ['', ''])[1];
+            const trimmedBefore = lineBefore.trimEnd();
+            const shouldExtraIndent =
+              trimmedBefore.endsWith('{') || (block.lang === 'python' && trimmedBefore.endsWith(':'));
+            const extra = shouldExtraIndent ? '    ' : '';
+            const charAfter = val.slice(end, end + 1);
+            if (shouldExtraIndent && charAfter === '}') {
+              const insertStr = `\n${baseIndent}${extra}\n${baseIndent}`;
+              codeTa.setRangeText(insertStr, start, end, 'end');
+              const midPos = start + 1 + baseIndent.length + extra.length;
+              codeTa.setSelectionRange(midPos, midPos);
+            } else {
+              codeTa.setRangeText(`\n${baseIndent}${extra}`, start, end, 'end');
+            }
+            block.value = codeTa.value;
+            syncCodeEditorSize(codeTa, gutterEl);
+            syncBlocksToNative();
+            return;
+          }
+
+          if (ev.key === 'Backspace' && codeTa.value === '') {
+            ev.preventDefault();
+            removeCodeBlock(block.id);
+            return;
+          }
+
+          if (ev.key === 'ArrowDown' && codeTa.selectionStart === codeTa.value.length && codeTa.selectionEnd === codeTa.value.length) {
+            const nextBlock = composerBlockState.blocks[index + 1];
+            if (nextBlock) {
+              ev.preventDefault();
+              focusComposerBlock(nextBlock.id, 0);
+            }
+          } else if (ev.key === 'ArrowUp' && codeTa.selectionStart === 0 && codeTa.selectionEnd === 0) {
+            const prevBlock = composerBlockState.blocks[index - 1];
+            if (prevBlock) {
+              ev.preventDefault();
+              focusComposerBlock(prevBlock.id, prevBlock.value.length);
+            }
+          }
+        });
+
+        body.append(gutterEl, codeTa);
+        card.append(head, body);
+        host.appendChild(card);
+        requestAnimationFrame(() => syncCodeEditorSize(codeTa, gutterEl));
+      } else {
+        const isLast = index === blocks.length - 1;
+        const proseTa = document.createElement('textarea');
+        proseTa.className = 'zt-cm-prose';
+        proseTa.dataset.blockId = block.id;
+        proseTa.rows = 1;
+        proseTa.placeholder = isLast ? '補充說明或提問（Enter 送出，Shift+Enter 換行）…' : '前導說明文字…';
+        proseTa.setAttribute('aria-label', isLast ? '補充說明或提問輸入框' : '前導說明文字輸入框');
+        proseTa.value = block.value;
+
+        proseTa.addEventListener('focus', () => {
+          composerBlockState.lastFocusedBlockId = block.id;
+        });
+        proseTa.addEventListener('compositionend', (ev) => {
+          composerBlockState.lastCompositionEndAt = ev.timeStamp;
+        });
+        proseTa.addEventListener('paste', (ev) => {
+          if (composerBlockState.autoDetectDismissed) return;
+          const clip = ev.clipboardData?.getData('text/plain') || '';
+          if (!clip) return;
+          composerBlockState.pendingPaste = {
+            blockId: block.id,
+            expectedCaret: (proseTa.selectionStart ?? 0) + clip.length,
+            at: Date.now(),
+          };
+        });
+        proseTa.addEventListener('input', (ev) => {
+          block.value = proseTa.value;
+          syncProseEditorSize(proseTa);
+          const pasteInfo = composerBlockState.pendingPaste;
+          composerBlockState.pendingPaste = null;
+          const fromPaste = Boolean(
+            pasteInfo && pasteInfo.blockId === block.id && Date.now() - pasteInfo.at < 250,
+          );
+          if (!ev.isComposing && !composerBlockState.autoDetectDismissed) {
+            const segs = CodeEngine.parseMessageToSegments(block.value, {
+              autoDetectRawCode: true,
+              allowUnclosedTrailingFence: fromPaste,
+            });
+            if (segs.some((s) => s.type === 'code')) {
+              const caretPos = fromPaste ? pasteInfo.expectedCaret : proseTa.selectionStart;
+              spliceSegmentsIntoBlock(block.id, segs, caretPos);
+              return;
+            }
+          }
+          syncBlocksToNative();
+        });
+        proseTa.addEventListener('blur', () => {
+          if (!isLast && !block.value.trim()) {
+            composerBlockState.blocks = normalizeComposerBlocks(
+              composerBlockState.blocks.filter((b) => b.id !== block.id),
+            );
+            renderComposerBlocks();
+            syncBlocksToNative();
+          }
+        });
+        proseTa.addEventListener('keydown', (ev) => {
+          ev.stopPropagation();
+          if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) {
+            ev.preventDefault();
+            sendMessage();
+            return;
+          }
+          if (ev.key === 'Enter' && !ev.altKey && !ev.ctrlKey && !ev.metaKey) {
+            if (isImeConfirmingEvent(ev)) return;
+            const before = proseTa.value.slice(0, proseTa.selectionStart);
+            const openFence = CodeEngine.detectOpenFenceLine(before);
+            if (openFence) {
+              ev.preventDefault();
+              const after = proseTa.value.slice(proseTa.selectionEnd).replace(/^\n+/, '');
+              const replacement = [];
+              if (openFence.prefixText.trim()) {
+                replacement.push(makeComposerBlock('text', openFence.prefixText));
+              }
+              const newCode = makeComposerBlock('code', '', openFence.lang, true);
+              replacement.push(newCode);
+              if (after.trim() || index === blocks.length - 1) {
+                replacement.push(makeComposerBlock('text', after));
+              }
+              const nextAll = [
+                ...composerBlockState.blocks.slice(0, index),
+                ...replacement,
+                ...composerBlockState.blocks.slice(index + 1),
+              ];
+              composerBlockState.blocks = normalizeComposerBlocks(nextAll);
+              renderComposerBlocks({ blockId: newCode.id, caretPos: 0 });
+              syncBlocksToNative();
+              return;
+            }
+            if (!ev.shiftKey) {
+              ev.preventDefault();
+              sendMessage();
+              return;
+            }
+          }
+          if (ev.key === 'ArrowUp' && proseTa.selectionStart === 0 && proseTa.selectionEnd === 0) {
+            const prevBlock = composerBlockState.blocks[index - 1];
+            if (prevBlock) {
+              ev.preventDefault();
+              focusComposerBlock(prevBlock.id, prevBlock.value.length);
+            }
+          } else if (
+            ev.key === 'ArrowDown' &&
+            proseTa.selectionStart === proseTa.value.length &&
+            proseTa.selectionEnd === proseTa.value.length
+          ) {
+            const nextBlock = composerBlockState.blocks[index + 1];
+            if (nextBlock) {
+              ev.preventDefault();
+              focusComposerBlock(nextBlock.id, 0);
+            }
+          }
+        });
+
+        host.appendChild(proseTa);
+        requestAnimationFrame(() => syncProseEditorSize(proseTa));
+      }
+    });
+
+    if (focusTarget && focusTarget.blockId) {
+      focusComposerBlock(focusTarget.blockId, focusTarget.caretPos ?? null);
+    }
+  }
+
   function selectTopic(topicId) {
+    if (composerBlockState.active) {
+      deactivateBlockMode({ restoreText: '', focus: false, resetDismissed: true });
+    } else {
+      els.composerInput.value = '';
+      composerBlockState.autoDetectDismissed = false;
+      renderCodeSuggestPill(null);
+    }
     state.activeTopicId = topicId;
     pushApiLog('GET', `/chat/topic?id=${topicId}`, Math.floor(85 + Math.random() * 90));
     renderAll();
@@ -591,11 +1351,16 @@ return x == rev || x == rev / 10;`,
 
   function generateTutorReply(topic, userText) {
     const lower = userText.toLowerCase();
+    const hasCodeFence = /```/.test(userText);
     let core = '';
     if (lower.includes('複雜度') || lower.includes('complexity')) {
       core = '這個作法只需線性掃描一次，時間複雜度是 `O(n)`；輔助空間僅使用額外暫存結構，空間複雜度最多 `O(n)`。';
     } else if (lower.includes('邊界') || lower.includes('edge')) {
       core = '建議優先驗證三個邊界情況：空陣列或長度為 `1`、輸入含重複或負數、以及結果剛好落在最後兩個元素時索引是否正確。';
+    } else if (hasCodeFence && /plusone|digits|carry/i.test(userText)) {
+      core = '這段 `plusOne` 由陣列尾端往前判斷進位很直覺！當 `digits[i] < 9` 時直接加一並 `return digits` 就能提早結束；若迴圈跑完代表全為 `9`，最後再建一個長度 `n + 1` 且 `res[0] = 1` 的陣列即可。';
+    } else if (hasCodeFence) {
+      core = '程式碼結構已經很清楚！你可以先用一組最小邊界測資手算追蹤迴圈索引與條件分支，確認沒有多算或漏判最後一個元素。';
     } else if (topic.num === 66) {
       core = '做 `Plus One` 時記得從陣列尾端往前處理進位：遇到 `9` 歸零繼續進位；若整排都是 `9`（例如 `[9, 9]`），最後要回傳一個長度 `n + 1` 且首位為 `1` 的新陣列。';
     } else {
@@ -615,7 +1380,14 @@ return x == rev || x == rev / 10;`,
   }
 
   function sendMessage(customText) {
-    const raw = (customText ?? els.composerInput.value).trim();
+    let raw = '';
+    if (customText !== undefined) {
+      raw = String(customText).trim();
+    } else if (composerBlockState.active && window.ZhituCodeBlocks) {
+      raw = window.ZhituCodeBlocks.serializeBlocks(composerBlockState.blocks).trim();
+    } else {
+      raw = els.composerInput.value.trim();
+    }
     if (!raw) return;
 
     const topic = getActiveTopic();
@@ -625,8 +1397,14 @@ return x == rev || x == rev / 10;`,
     topic.messages.push({ role: 'student', time, text: raw });
     if (topic.stage === 'not_started') topic.stage = 'coding';
 
-    if (!customText) {
-      els.composerInput.value = '';
+    if (customText === undefined) {
+      composerBlockState.autoDetectDismissed = false;
+      renderCodeSuggestPill(null);
+      if (composerBlockState.active) {
+        deactivateBlockMode({ restoreText: '', focus: true, resetDismissed: true });
+      } else {
+        els.composerInput.value = '';
+      }
     }
 
     state.quota = Math.max(0, state.quota - 1);
@@ -709,20 +1487,31 @@ return x == rev || x == rev / 10;`,
     renderHud();
   }
 
+  function applyExtensionToggle(nextEnabled) {
+    if (state.enabled === nextEnabled) return;
+    state.enabled = nextEnabled;
+    if (!state.enabled) {
+      renderCodeSuggestPill(null);
+      if (composerBlockState.active && window.ZhituCodeBlocks) {
+        const serialized = window.ZhituCodeBlocks.serializeBlocks(composerBlockState.blocks);
+        deactivateBlockMode({ restoreText: serialized, focus: false });
+      }
+    } else if (!composerBlockState.autoDetectDismissed && els.composerInput.value.trim()) {
+      promotePlainTextWithSegments(els.composerInput.value, els.composerInput.value.length, true);
+    }
+    renderAll();
+  }
+
   // Event Bindings
   els.extSwitch.addEventListener('click', () => {
-    state.enabled = !state.enabled;
-    renderAll();
+    applyExtensionToggle(!state.enabled);
     showToast(state.enabled ? '已開啟 Zhitu Studio 重構套件' : '已切換回原版知途畫面');
   });
 
   $$('.zt-ext-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
       const next = btn.dataset.extState === 'on';
-      if (state.enabled !== next) {
-        state.enabled = next;
-        renderAll();
-      }
+      applyExtensionToggle(next);
     });
   });
 
@@ -821,14 +1610,60 @@ return x == rev || x == rev / 10;`,
   $$('#plus-menu .zt-menu-item').forEach((btn) => {
     btn.addEventListener('click', () => {
       const action = btn.dataset.insert;
-      if (action === 'java-template') {
-        els.composerInput.value = '請幫我看這段 Java 寫法有沒有可以優化的地方？';
-      } else if (action === 'edge-check') {
-        els.composerInput.value = '這題我寫完了，可以幫我檢查還有沒有漏掉的邊界條件嗎？';
-      } else if (action === 'complexity') {
-        els.composerInput.value = '想確認這個作法的時間複雜度與空間複雜度是否達到最佳？';
-      }
       els.plusMenu.hidden = true;
+      if (action === 'code-block') {
+        insertCodeBlockInComposer('java');
+        return;
+      }
+      if (action === 'demo-java-paste') {
+        const sampleDraft = [
+          '老師，這段寫法有漏掉全部都是 9 的進位情況嗎？',
+          'public int[] plusOne(int[] digits) {',
+          '    for (int i = digits.length - 1; i >= 0; i--) {',
+          '        if (digits[i] < 9) {',
+          '            digits[i]++;',
+          '            return digits;',
+          '        }',
+          '        digits[i] = 0;',
+          '    }',
+          '    int[] res = new int[digits.length + 1];',
+          '    res[0] = 1;',
+          '    return res;',
+          '}',
+        ].join('\n');
+        composerBlockState.autoDetectDismissed = false;
+        if (!promotePlainTextWithSegments(sampleDraft, sampleDraft.length, true)) {
+          els.composerInput.value = sampleDraft;
+          els.composerInput.focus();
+        }
+        showToast('已自動將貼上的 Java 程式碼轉為智慧區塊');
+        return;
+      }
+      if (action === 'edge-check') {
+        const msg = '這題我寫完了，可以幫我檢查還有沒有漏掉的邊界條件嗎？';
+        if (composerBlockState.active) {
+          const last = composerBlockState.blocks[composerBlockState.blocks.length - 1];
+          if (last && last.type === 'text') {
+            last.value = msg;
+            renderComposerBlocks({ blockId: last.id, caretPos: msg.length });
+            syncBlocksToNative();
+            return;
+          }
+        }
+        els.composerInput.value = msg;
+      } else if (action === 'complexity') {
+        const msg = '想確認這個作法的時間複雜度與空間複雜度是否達到最佳？';
+        if (composerBlockState.active) {
+          const last = composerBlockState.blocks[composerBlockState.blocks.length - 1];
+          if (last && last.type === 'text') {
+            last.value = msg;
+            renderComposerBlocks({ blockId: last.id, caretPos: msg.length });
+            syncBlocksToNative();
+            return;
+          }
+        }
+        els.composerInput.value = msg;
+      }
       els.composerInput.focus();
     });
   });
@@ -920,10 +1755,61 @@ return x == rev || x == rev / 10;`,
     });
   });
 
-  // Composer Send & Shortcuts
+  // Composer Send, Smart Code Detection & Shortcuts
   $('#btn-send').addEventListener('click', () => sendMessage());
+  els.composerInput.addEventListener('compositionend', (ev) => {
+    composerBlockState.lastCompositionEndAt = ev.timeStamp;
+  });
+  els.composerInput.addEventListener('paste', (ev) => {
+    if (!state.enabled || composerBlockState.active || composerBlockState.autoDetectDismissed) return;
+    const clip = ev.clipboardData?.getData('text/plain') || '';
+    if (!clip) return;
+    composerBlockState.pendingPaste = {
+      expectedCaret: (els.composerInput.selectionStart ?? 0) + clip.length,
+      at: Date.now(),
+    };
+  });
+  els.composerInput.addEventListener('input', (ev) => {
+    if (!state.enabled || composerBlockState.active || !window.ZhituCodeBlocks) return;
+    const val = els.composerInput.value || '';
+    if (!val.trim()) {
+      composerBlockState.autoDetectDismissed = false;
+      renderCodeSuggestPill(null);
+      return;
+    }
+    const pasteInfo = composerBlockState.pendingPaste;
+    composerBlockState.pendingPaste = null;
+    const fromPaste = Boolean(pasteInfo && Date.now() - pasteInfo.at < 250);
+    if (!ev.isComposing && !composerBlockState.autoDetectDismissed) {
+      const caret = fromPaste ? pasteInfo.expectedCaret : (els.composerInput.selectionStart ?? val.length);
+      if (promotePlainTextWithSegments(val, caret, fromPaste)) {
+        return;
+      }
+      const cand = window.ZhituCodeBlocks.detectSingleLineCodeCandidate(val);
+      renderCodeSuggestPill(cand);
+    }
+  });
   els.composerInput.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Enter' && !ev.shiftKey) {
+    if (ev.key === 'Enter' && !ev.shiftKey && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      if (isImeConfirmingEvent(ev)) return;
+      if (state.enabled && !composerBlockState.active && window.ZhituCodeBlocks) {
+        const val = els.composerInput.value || '';
+        const selStart = els.composerInput.selectionStart ?? val.length;
+        const selEnd = els.composerInput.selectionEnd ?? selStart;
+        const openFence = window.ZhituCodeBlocks.detectOpenFenceLine(val.slice(0, selStart));
+        if (openFence) {
+          ev.preventDefault();
+          const after = val.slice(selEnd).replace(/^\n+/, '');
+          const blocks = [];
+          if (openFence.prefixText.trim()) {
+            blocks.push(makeComposerBlock('text', openFence.prefixText));
+          }
+          const codeBlock = makeComposerBlock('code', '', openFence.lang, true);
+          blocks.push(codeBlock, makeComposerBlock('text', after));
+          activateBlockMode(blocks, { blockId: codeBlock.id, caretPos: 0 });
+          return;
+        }
+      }
       ev.preventDefault();
       sendMessage();
     }
@@ -969,7 +1855,14 @@ return x == rev || x == rev / 10;`,
     }
     if (!inField && ev.key === '/') {
       ev.preventDefault();
-      els.composerInput.focus();
+      if (composerBlockState.active && composerBlockState.blocks.length > 0) {
+        const targetId =
+          composerBlockState.lastFocusedBlockId ||
+          composerBlockState.blocks[composerBlockState.blocks.length - 1].id;
+        focusComposerBlock(targetId);
+      } else {
+        els.composerInput.focus();
+      }
     } else if (!inField && ev.key === '?') {
       ev.preventDefault();
       $('#shortcuts-dialog').showModal();
