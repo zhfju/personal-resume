@@ -76,7 +76,7 @@ const visibleSkillItems: readonly SkillItem[] = parsedSkills.items.filter((item)
 const visibleTimelineItems: readonly TimelineItem[] = parsedTimeline.items.filter((item) => !item.hidden);
 const visibleProjects: readonly ProjectContent[] = parsedProjects
   .filter((project) => import.meta.env.DEV || !project.draft)
-  .sort((a, b) => a.order - b.order);
+  .sort((a, b) => b.order - a.order);
 
 const visibleMusicTracks: readonly MusicTrack[] = [...parsedMusicTracks, ...parsedHome.music.tracks]
   .filter((track) => !track.hidden)
