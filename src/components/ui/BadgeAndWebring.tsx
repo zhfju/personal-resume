@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { AppTooltip } from '@/components/ui/AppTooltip';
 import { Button } from '@/components/ui/Button';
 import { useAppToast } from '@/components/ui/ToastProvider';
 import { site } from '@/content';
@@ -22,14 +21,8 @@ export function BadgeAndWebring({
   showEmbedPreview = true,
 }: BadgeAndWebringProps) {
   const [copied, setCopied] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
   const timerRef = useRef<number | null>(null);
   const toast = useAppToast();
-
-  const friends = site.friends.items;
-  const friendCount = friends.length;
-  const prevFriend = friendCount > 0 ? friends[(activeIndex - 1 + friendCount) % friendCount] : undefined;
-  const nextFriend = friendCount > 0 ? friends[(activeIndex + 1) % friendCount] : undefined;
 
   useEffect(() => {
     return () => {
@@ -57,28 +50,6 @@ export function BadgeAndWebring({
         description: '請手動選取下方的 HTML 嵌入碼複製。',
       });
     }
-  }
-
-  function handleRandomFriend() {
-    if (friendCount === 0) return;
-    const randomIndex =
-      friendCount === 1
-        ? 0
-        : (() => {
-            let next = Math.floor(Math.random() * friendCount);
-            if (next === activeIndex) {
-              next = (next + 1) % friendCount;
-            }
-            return next;
-          })();
-    const chosen = friends[randomIndex];
-    if (!chosen) return;
-    setActiveIndex(randomIndex);
-    toast.add({
-      title: `隨機友站：${chosen.name}`,
-      description: chosen.href,
-    });
-    window.open(chosen.href, '_blank', 'noopener,noreferrer');
   }
 
   return (
@@ -127,84 +98,6 @@ export function BadgeAndWebring({
         <pre className="dark-scrollbar m-0 overflow-x-auto border-y border-rule/70 bg-surface-solid/60 px-3.5 py-2.5 font-mono text-xs leading-relaxed text-ink-secondary select-all">
           <code>{BADGE_EMBED_HTML}</code>
         </pre>
-      ) : null}
-
-      {friendCount > 0 ? (
-        <nav
-          aria-label="友站串連 Webring"
-          className="flex flex-wrap items-center justify-between gap-3 border-t border-rule pt-5 text-xs"
-        >
-          <div className="flex items-center gap-2 font-mono text-muted">
-            <span className="inline-block size-1.5 rounded-full bg-accent" aria-hidden="true" />
-            <span>WEBRING</span>
-            <span aria-hidden="true">·</span>
-            <span className="tabular-nums">{friendCount} 站</span>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            {prevFriend ? (
-              <AppTooltip content={`前往 ${prevFriend.name}`}>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  render={
-                    <a
-                      href={prevFriend.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setActiveIndex((activeIndex - 1 + friendCount) % friendCount)}
-                    />
-                  }
-                  className="min-h-8 px-2.5 py-1 font-mono text-xs"
-                >
-                  <AppIcon name="arrow-left" className="size-3.5 shrink-0" />
-                  <span>上一站</span>
-                </Button>
-              </AppTooltip>
-            ) : null}
-
-            <span aria-hidden="true" className="text-rule">
-              /
-            </span>
-
-            <AppTooltip content="在新分頁隨機造訪一個友站">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleRandomFriend}
-                className="min-h-8 px-2.5 py-1 font-mono text-xs text-accent hover:text-accent-hover"
-              >
-                <span>隨機站</span>
-              </Button>
-            </AppTooltip>
-
-            <span aria-hidden="true" className="text-rule">
-              /
-            </span>
-
-            {nextFriend ? (
-              <AppTooltip content={`前往 ${nextFriend.name}`}>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  render={
-                    <a
-                      href={nextFriend.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={() => setActiveIndex((activeIndex + 1) % friendCount)}
-                    />
-                  }
-                  className="min-h-8 px-2.5 py-1 font-mono text-xs"
-                >
-                  <span>下一站</span>
-                  <AppIcon name="arrow-right" className="size-3.5 shrink-0" />
-                </Button>
-              </AppTooltip>
-            ) : null}
-          </div>
-        </nav>
       ) : null}
     </div>
   );

@@ -385,59 +385,48 @@ export function TerminalOverlay() {
   return (
     <Dialog.Root open={open} onOpenChange={handleOpenChange}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-scrim backdrop-blur-xs transition-opacity duration-200 ease-[var(--ease-out-strong)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-scrim/80 backdrop-blur-sm transition-opacity duration-200 ease-[var(--ease-out-strong)] data-[starting-style]:opacity-0 data-[ending-style]:opacity-0" />
 
-        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
+        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
           <Dialog.Popup
             data-allow-tab="true"
             aria-describedby={undefined}
-            className="glass-surface pointer-events-auto flex h-[min(78dvh,640px)] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-[#0D1019]/92 font-mono text-ink shadow-[0_28px_80px_rgba(3,5,10,0.82)] transition-[opacity,transform] duration-200 ease-[var(--ease-out-strong)] data-[starting-style]:translate-y-2 data-[starting-style]:scale-[0.98] data-[starting-style]:opacity-0 data-[ending-style]:translate-y-2 data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0"
+            className="glass-surface pointer-events-auto flex h-[min(70dvh,560px)] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-rule/60 bg-[#0D1019]/82 font-mono text-ink shadow-[0_24px_80px_rgba(3,5,10,0.65)] backdrop-blur-2xl transition-[opacity,transform] duration-200 ease-[var(--ease-out-strong)] data-[starting-style]:translate-y-2 data-[starting-style]:scale-[0.985] data-[starting-style]:opacity-0 data-[ending-style]:translate-y-2 data-[ending-style]:scale-[0.985] data-[ending-style]:opacity-0"
           >
-            {/* Title bar */}
-            <header className="flex items-center justify-between gap-3 border-b border-rule bg-surface-solid/80 px-4 py-2.5">
+            {/* Minimal top bar */}
+            <header className="flex items-center justify-between gap-3 px-6 pt-5 pb-3">
               <div className="flex min-w-0 items-center gap-2.5">
-                <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-md border border-accent/30 bg-accent-soft text-accent">
-                  <AppIcon name="terminal" className="size-3.5" />
-                </span>
-                <Dialog.Title className="m-0 truncate text-xs font-semibold tracking-tight text-ink">
-                  {profile.handle}@{site.brandWordmark}
-                  <span className="ml-1.5 font-normal text-muted">:{normalizedPath}</span>
+                <Dialog.Title className="m-0 truncate text-xs font-normal tracking-wide text-muted">
+                  ~{normalizedPath === '/' ? '' : normalizedPath}
                 </Dialog.Title>
                 {audio.isPlaying && audio.track ? (
-                  <span className="hidden items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft/70 px-2 py-0.5 text-[10px] text-accent sm:inline-flex">
-                    <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" />
-                    <span className="max-w-[140px] truncate">{audio.track.title}</span>
+                  <span className="hidden items-center gap-1.5 text-[11px] text-accent/85 sm:inline-flex">
+                    <span className="size-1.5 rounded-full bg-accent/80" aria-hidden="true" />
+                    <span className="max-w-[160px] truncate">{audio.track.title}</span>
                   </span>
                 ) : null}
               </div>
 
-              <div className="flex shrink-0 items-center gap-2">
-                <span className="hidden text-[11px] text-muted sm:inline">
-                  ` / Ctrl+Shift+K
-                </span>
-                <Dialog.Close
-                  aria-label="關閉終端機"
-                  className="inline-flex size-7 cursor-pointer items-center justify-center rounded-lg border border-rule/70 bg-transparent text-muted transition-[background-color,color,border-color,transform] duration-150 hover:border-rule hover:bg-surface-subtle hover:text-ink active:scale-95"
-                >
-                  <AppIcon name="x" className="size-3.5" />
-                </Dialog.Close>
-              </div>
+              <Dialog.Close
+                aria-label="關閉終端機"
+                className="inline-flex size-7 cursor-pointer items-center justify-center rounded-full bg-transparent text-muted transition-colors duration-150 hover:bg-surface-subtle hover:text-ink"
+              >
+                <AppIcon name="x" className="size-3.5" />
+              </Dialog.Close>
             </header>
 
             {/* Scrollable output log */}
             <div
               ref={outputRef}
               onClick={handleSurfaceClick}
-              className="dark-scrollbar flex-1 cursor-text overflow-y-auto px-4 py-3.5 text-[12.5px] leading-relaxed select-text sm:px-5 sm:text-[13px]"
+              className="dark-scrollbar flex-1 cursor-text overflow-y-auto px-6 py-2 text-[13px] leading-7 select-text"
             >
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {entries.map((entry) => (
-                  <div key={entry.id} className="space-y-0.5">
+                  <div key={entry.id} className="space-y-1">
                     {entry.command !== undefined ? (
-                      <div className="flex flex-wrap items-baseline gap-x-1.5 text-ink">
-                        <span className="text-accent">{profile.handle}</span>
-                        <span className="text-muted">:{entry.path ?? '/'}</span>
-                        <span className="text-muted">$</span>
+                      <div className="flex flex-wrap items-baseline gap-x-2 text-ink">
+                        <span className="text-accent/80">›</span>
                         <span className="break-all text-ink">{entry.command}</span>
                       </div>
                     ) : null}
@@ -445,7 +434,7 @@ export function TerminalOverlay() {
                       <pre
                         key={`${entry.id}-${idx}`}
                         className={cn(
-                          'm-0 whitespace-pre-wrap break-words font-mono text-[12.5px] leading-relaxed sm:text-[13px]',
+                          'm-0 whitespace-pre-wrap break-words font-mono text-[13px] leading-7',
                           item.text === '' ? 'h-2' : toneClass(item.tone),
                         )}
                       >
@@ -457,16 +446,15 @@ export function TerminalOverlay() {
               </div>
             </div>
 
-            {/* Autocomplete suggestions bar */}
+            {/* Autocomplete suggestions */}
             {suggestions.length > 0 ? (
-              <div className="flex flex-wrap items-center gap-1.5 border-t border-rule/60 bg-surface-solid/60 px-4 py-1.5 text-[11px] sm:px-5">
-                <span className="text-muted">tab:</span>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-6 py-2 text-xs text-muted">
                 {suggestions.map((item) => (
                   <button
                     key={item}
                     type="button"
                     onClick={() => handleSuggestionClick(item)}
-                    className="cursor-pointer rounded border border-accent/30 bg-accent-soft/60 px-1.5 py-0.5 font-mono text-[11px] text-accent transition-colors duration-150 hover:border-accent/60 hover:bg-accent-soft"
+                    className="cursor-pointer bg-transparent p-0 font-mono text-xs text-accent/90 transition-colors duration-150 hover:text-ink"
                   >
                     {item}
                   </button>
@@ -474,15 +462,13 @@ export function TerminalOverlay() {
               </div>
             ) : null}
 
-            {/* Input prompt */}
-            <div className="flex items-center gap-2 border-t border-rule bg-surface-solid/85 px-4 py-2.5 sm:px-5">
+            {/* Clean borderless input prompt */}
+            <div className="flex items-center gap-2.5 border-t border-rule/45 px-6 py-4">
               <label
                 htmlFor="zhou-terminal-input"
-                className="flex shrink-0 items-center gap-1 text-xs select-none"
+                className="shrink-0 text-sm text-accent/85 select-none"
               >
-                <span className="text-accent">{profile.handle}</span>
-                <span className="hidden text-muted sm:inline">:{normalizedPath}</span>
-                <span className="text-muted">$</span>
+                ›
               </label>
               <input
                 ref={inputRef}
@@ -494,35 +480,25 @@ export function TerminalOverlay() {
                 autoCorrect="off"
                 autoCapitalize="off"
                 spellCheck={false}
-                placeholder="輸入指令（如 help、neofetch、meow）..."
+                placeholder="help · neofetch · meow · music"
                 onChange={(event) => {
                   setInput(event.target.value);
                   setHistoryCursor(-1);
                   if (suggestions.length > 0) setSuggestions([]);
                 }}
                 onKeyDown={handleInputKeyDown}
-                className="min-w-0 flex-1 border-0 bg-transparent font-mono text-[13px] text-ink placeholder:text-muted/70 focus:outline-none"
+                className="min-w-0 flex-1 border-0 bg-transparent font-mono text-[13.5px] text-ink placeholder:text-muted/50 focus:outline-none"
               />
-              <button
-                type="button"
-                onClick={() => void runCommand(input)}
-                className="shrink-0 cursor-pointer rounded-md border border-rule bg-surface-subtle px-2 py-1 font-mono text-[11px] text-ink-secondary transition-[background-color,color,border-color,transform] duration-150 hover:border-accent/45 hover:text-accent active:scale-95"
-              >
-                Enter
-              </button>
             </div>
 
-            {/* Clickable command hints (mobile & quick discovery) */}
-            <div className="dark-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-rule/70 bg-canvas/75 px-4 py-2 sm:px-5">
-              <span className="shrink-0 text-[10px] tracking-wider text-muted uppercase">
-                quick:
-              </span>
-              {QUICK_HINT_COMMANDS.map((cmd) => (
+            {/* Quiet inline command links */}
+            <div className="dark-scrollbar flex items-center gap-3 overflow-x-auto px-6 pb-4 text-[11px] text-muted/70">
+              {QUICK_HINT_COMMANDS.slice(0, 6).map((cmd) => (
                 <button
                   key={cmd}
                   type="button"
                   onClick={() => handleHintClick(cmd)}
-                  className="shrink-0 cursor-pointer rounded-md border border-rule/80 bg-surface-subtle/70 px-2 py-0.5 font-mono text-[11px] text-ink-secondary transition-[background-color,color,border-color,transform] duration-150 hover:border-accent/45 hover:bg-accent-soft/50 hover:text-accent active:scale-95"
+                  className="shrink-0 cursor-pointer bg-transparent p-0 font-mono text-[11px] text-muted/70 transition-colors duration-150 hover:text-ink-secondary"
                 >
                   {cmd}
                 </button>

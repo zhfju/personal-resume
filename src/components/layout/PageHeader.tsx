@@ -23,15 +23,15 @@ export function PageHeader({
         className,
       )}
     >
-      <div className="max-w-3xl space-y-2.5">
+      <div className="flex max-w-3xl flex-col gap-3">
         {subtitle ? (
-          <p className="m-0 text-sm font-medium text-muted">{subtitle}</p>
+          <p className="m-0 text-sm font-medium leading-snug text-muted">{subtitle}</p>
         ) : null}
-        <h1 className="m-0 font-serif text-[clamp(2rem,1.45rem+2.1vw,3.1rem)] leading-[1.15] font-semibold tracking-[-0.025em] text-ink">
+        <h1 className="m-0 font-serif text-[clamp(2rem,1.45rem+2.1vw,3.1rem)] leading-[1.18] font-semibold tracking-[-0.025em] text-ink">
           {title}
         </h1>
         {description ? (
-          <p className="m-0 max-w-2xl text-sm leading-relaxed text-ink-secondary sm:text-base">
+          <p className="m-0 max-w-2xl pt-0.5 text-sm leading-relaxed text-ink-secondary sm:text-base">
             {description}
           </p>
         ) : null}
