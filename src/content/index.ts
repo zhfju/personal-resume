@@ -1,3 +1,5 @@
+import rawChangelog from '../../content/changelog.yaml';
+import rawColophon from '../../content/colophon.yaml';
 import rawHome from '../../content/home.yaml';
 import rawProfile from '../../content/profile.yaml';
 import rawSite from '../../content/site.yaml';
@@ -6,6 +8,9 @@ import rawTimeline from '../../content/timeline.yaml';
 import type {
   ArticleCategory,
   ArticleItem,
+  ChangelogContent,
+  ChangelogMilestone,
+  ColophonContent,
   HeroMetric,
   HomeContent,
   HomeStatCard,
@@ -71,9 +76,14 @@ const parsedHome = rawHome as HomeContent;
 const parsedProfile = rawProfile as ProfileContent;
 const parsedSkills = rawSkills as SkillsContent;
 const parsedTimeline = rawTimeline as TimelineContent;
+const parsedColophon = rawColophon as ColophonContent;
+const parsedChangelog = rawChangelog as ChangelogContent;
 
 const visibleSkillItems: readonly SkillItem[] = parsedSkills.items.filter((item) => !item.hidden);
 const visibleTimelineItems: readonly TimelineItem[] = parsedTimeline.items.filter((item) => !item.hidden);
+const visibleChangelogMilestones: readonly ChangelogMilestone[] = parsedChangelog.milestones.filter(
+  (milestone) => !milestone.hidden,
+);
 const visibleProjects: readonly ProjectContent[] = parsedProjects
   .filter((project) => import.meta.env.DEV || !project.draft)
   .sort((a, b) => b.order - a.order);
@@ -133,6 +143,11 @@ export const skills: Readonly<SkillsContent> = {
 export const timeline: Readonly<TimelineContent> = {
   ...parsedTimeline,
   items: [...visibleTimelineItems],
+};
+export const colophon: Readonly<ColophonContent> = parsedColophon;
+export const changelog: Readonly<ChangelogContent> = {
+  ...parsedChangelog,
+  milestones: [...visibleChangelogMilestones],
 };
 export const projects: readonly ProjectContent[] = visibleProjects;
 

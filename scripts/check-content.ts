@@ -7,6 +7,8 @@ import { collectYamlEntries, loadArticleEntries } from './content-files.ts';
 import {
   articleItemSchema,
   assertCrossReferences,
+  changelogSchema,
+  colophonSchema,
   homeSchema,
   musicTrackSchema,
   profileSchema,
@@ -76,6 +78,16 @@ function main() {
     timelineSchema,
     'content/timeline.yaml',
   );
+  const colophon = readAndValidateYaml(
+    path.join(contentDir, 'colophon.yaml'),
+    colophonSchema,
+    'content/colophon.yaml',
+  );
+  const changelog = readAndValidateYaml(
+    path.join(contentDir, 'changelog.yaml'),
+    changelogSchema,
+    'content/changelog.yaml',
+  );
 
   const projectsDir = path.join(contentDir, 'projects');
   if (!existsSync(projectsDir)) {
@@ -104,7 +116,18 @@ function main() {
     readAndValidateYaml(fullPath, toolSchema, `content/tools/${relativePath}`),
   );
 
-  assertCrossReferences({ site, skills, timeline, projects, musicTracks, articles, tools, home });
+  assertCrossReferences({
+    site,
+    skills,
+    timeline,
+    projects,
+    musicTracks,
+    articles,
+    tools,
+    home,
+    colophon,
+    changelog,
+  });
 
   assertPublicAssetExists(site.favicon, 'content/site.yaml (favicon)');
   for (const [index, source] of site.sources.items.entries()) {
@@ -161,7 +184,7 @@ function main() {
   }
 
   console.log(
-    `[content:check] OK — site.yaml, profile.yaml, ${skills.items.length} skills (${skills.categories.length} categories), ${timeline.items.length} timeline items, ${projects.length} projects, ${musicTracks.length} music tracks, ${articles.length} articles, ${tools.length} tools verified.`,
+    `[content:check] OK — site.yaml, profile.yaml, colophon.yaml, changelog.yaml (${changelog.milestones.length} milestones), ${skills.items.length} skills (${skills.categories.length} categories), ${timeline.items.length} timeline items, ${projects.length} projects, ${musicTracks.length} music tracks, ${articles.length} articles, ${tools.length} tools verified.`,
   );
 }
 

@@ -1,7 +1,18 @@
 import { z } from 'zod';
 import { ICON_KEYS } from '../lib/icon-keys.ts';
 
-export const routePathSchema = z.enum(['/', '/about', '/projects', '/articles', '/tools', '/friends', '/contact', '/sources']);
+export const routePathSchema = z.enum([
+  '/',
+  '/about',
+  '/projects',
+  '/articles',
+  '/tools',
+  '/friends',
+  '/contact',
+  '/sources',
+  '/colophon',
+  '/changelog',
+]);
 export type RoutePath = z.infer<typeof routePathSchema>;
 
 export const iconKeySchema = z.enum(ICON_KEYS);
@@ -640,6 +651,114 @@ export const homeSchema = z.object({
 
 export type HomeContent = z.infer<typeof homeSchema>;
 
+const colophonTypographySpecimenSchema = z.object({
+  id: nonEmptyString,
+  name: nonEmptyString,
+  role: nonEmptyString,
+  token: nonEmptyString,
+  fontKey: z.enum(['brand', 'serif', 'sans', 'mono']),
+  sample: nonEmptyString,
+  secondarySample: nonEmptyString.optional(),
+  note: nonEmptyString.optional(),
+});
+
+const colophonColorTokenSchema = z.object({
+  name: nonEmptyString,
+  cssVar: nonEmptyString,
+  tailwindToken: nonEmptyString,
+  role: nonEmptyString,
+});
+
+const colophonColorGroupSchema = z.object({
+  id: nonEmptyString,
+  label: nonEmptyString,
+  items: z.array(colophonColorTokenSchema).min(1),
+});
+
+const colophonGlassSurfaceSchema = z.object({
+  id: nonEmptyString,
+  className: z.enum(['glass-bar', 'glass-surface', 'glass-surface-warm', 'glass-subtle', 'glass-drawer']),
+  label: nonEmptyString,
+  usage: nonEmptyString,
+  specs: nonEmptyString,
+});
+
+const colophonDesignNoteSchema = z.object({
+  id: nonEmptyString,
+  title: nonEmptyString,
+  summary: nonEmptyString,
+  details: nonEmptyString,
+});
+
+const colophonStackItemSchema = z.object({
+  label: nonEmptyString,
+  value: nonEmptyString,
+  note: nonEmptyString.optional(),
+});
+
+export const colophonSchema = z.object({
+  heading: nonEmptyString,
+  subtitle: nonEmptyString.optional(),
+  description: nonEmptyString,
+  typography: z.object({
+    heading: nonEmptyString,
+    description: nonEmptyString.optional(),
+    specimens: z.array(colophonTypographySpecimenSchema).min(1),
+  }),
+  tokens: z.object({
+    heading: nonEmptyString,
+    description: nonEmptyString.optional(),
+    groups: z.array(colophonColorGroupSchema).min(1),
+  }),
+  surfaces: z.object({
+    heading: nonEmptyString,
+    description: nonEmptyString.optional(),
+    items: z.array(colophonGlassSurfaceSchema).min(1),
+  }),
+  notes: z.object({
+    heading: nonEmptyString,
+    description: nonEmptyString.optional(),
+    items: z.array(colophonDesignNoteSchema).min(1),
+  }),
+  stack: z
+    .object({
+      heading: nonEmptyString,
+      items: z.array(colophonStackItemSchema).min(1),
+    })
+    .optional(),
+});
+
+export type ColophonContent = z.infer<typeof colophonSchema>;
+export type ColophonTypographySpecimen = z.infer<typeof colophonTypographySpecimenSchema>;
+export type ColophonColorToken = z.infer<typeof colophonColorTokenSchema>;
+export type ColophonGlassSurface = z.infer<typeof colophonGlassSurfaceSchema>;
+
+const changelogMilestoneSchema = z.object({
+  id: nonEmptyString,
+  version: nonEmptyString,
+  period: nonEmptyString,
+  era: nonEmptyString,
+  title: nonEmptyString,
+  summary: nonEmptyString,
+  changes: z.array(nonEmptyString).min(1),
+  tags: z.array(nonEmptyString).default([]),
+  hidden: z.boolean().optional(),
+});
+
+export const changelogSchema = z.object({
+  heading: nonEmptyString,
+  subtitle: nonEmptyString.optional(),
+  description: nonEmptyString,
+  milestonesHeading: nonEmptyString.default('演進里程碑'),
+  commitsHeading: nonEmptyString.default('近期提交紀錄'),
+  commitsDescription: nonEmptyString.optional(),
+  commitsEmptyText: nonEmptyString.default('目前尚未產生自動提交紀錄，建置時將從 Git 歷史同步。'),
+  milestones: z.array(changelogMilestoneSchema).min(1),
+});
+
+export type ChangelogContent = z.infer<typeof changelogSchema>;
+export type ChangelogMilestone = z.infer<typeof changelogMilestoneSchema>;
+
 export function assertCrossReferences(input: {
   site?: SiteContent;
   skills: SkillsContent;
@@ -649,6 +768,8 @@ export function assertCrossReferences(input: {
   articles?: ArticleItem[];
   tools?: ToolItem[];
   home?: HomeContent;
+  colophon?: ColophonContent;
+  changelog?: ChangelogContent;
 }): void {
   const categoryIds = new Set<string>();
   for (const cat of input.skills.categories) {
@@ -751,6 +872,26 @@ export function assertCrossReferences(input: {
         throw new Error(`home.yaml: duplicate card id "${card.id}".`);
       }
       cardIds.add(card.id);
+    }
+  }
+
+  if (input.changelog) {
+    const milestoneIds = new Set<string>();
+    for (const milestone of input.changelog.milestones) {
+      if (milestoneIds.has(milestone.id)) {
+        throw new Error(`changelog.yaml: duplicate milestone id "${milestone.id}".`);
+      }
+      milestoneIds.add(milestone.id);
+    }
+  }
+
+  if (input.colophon) {
+    const specimenIds = new Set<string>();
+    for (const specimen of input.colophon.typography.specimens) {
+      if (specimenIds.has(specimen.id)) {
+        throw new Error(`colophon.yaml: duplicate typography specimen id "${specimen.id}".`);
+      }
+      specimenIds.add(specimen.id);
     }
   }
 }

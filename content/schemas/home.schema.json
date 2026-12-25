@@ -90,7 +90,9 @@
               "/tools",
               "/friends",
               "/contact",
-              "/sources"
+              "/sources",
+              "/colophon",
+              "/changelog"
             ]
           },
           "href": {
