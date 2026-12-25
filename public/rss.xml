@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="rss.xsl"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>zhou｜個人網站</title>
+    <link>https://zhfju.github.io/personal-resume/</link>
+    <description>zhou — Keep it simple, keep it real.</description>
+    <language>zh-Hant</language>
+    <lastBuildDate>Sun, 13 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <atom:link href="https://zhfju.github.io/personal-resume/rss.xml" rel="self" type="application/rss+xml" />
+    <generator>scripts/generate-feeds.ts</generator>
+    <item>
+      <title>Muse 玩法：Space、子代理、Skill</title>
+      <link>https://zhfju.github.io/personal-resume/articles/muse-space-subagents-skills</link>
+      <guid isPermaLink="true">https://zhfju.github.io/personal-resume/articles/muse-space-subagents-skills</guid>
+      <pubDate>Sun, 13 Dec 2026 00:00:00 GMT</pubDate>
+      <category>AI 使用</category>
+      <description>把 Muse 拆解成三個可以持續擴充的核心零件：作為共享結構化狀態的 Space、不同隔離層級的代理分工，以及從 GitHub 安裝並檢查安全性的自訂 Skill。它們不會自己成長，而是把狀態、角色和方法累積下來，形成能力複利。</description>
+    </item>
+    <item>
+      <title>Muse 體驗：授權、瀏覽器架構與 Telegram Bot</title>
+      <link>https://zhfju.github.io/personal-resume/articles/muse-day-1</link>
+      <guid isPermaLink="true">https://zhfju.github.io/personal-resume/articles/muse-day-1</guid>
+      <pubDate>Thu, 10 Dec 2026 00:00:00 GMT</pubDate>
+      <category>AI 使用</category>
+      <description>第一天把 Muse 當作個人 AI 助理實際串接工作流：從替它訂下應用程式授權 Rules、搞懂 Muse Mail 與三種瀏覽器＋終端架構，到把 Telegram Bot 的權限、防濫用與防當機一次補齊，最後測試雲端瀏覽器直連 TronClass API。</description>
+    </item>
+    <item>
+      <title>PDF 開啟密碼（Document Open Password）本地端提取與破解指南</title>
+      <link>https://zhfju.github.io/personal-resume/articles/pdf-open-password-lab</link>
+      <guid isPermaLink="true">https://zhfju.github.io/personal-resume/articles/pdf-open-password-lab</guid>
+      <pubDate>Sun, 06 Dec 2026 00:00:00 GMT</pubDate>
+      <category>技術實作</category>
+      <description>在 Windows 本地環境使用 John the Ripper（pdf2john.py）與 Hashcat，從加密 PDF 提取雜湊值並呼叫 GPU 還原開啟密碼的完整流程。</description>
+    </item>
+    <item>
+      <title>應數線性代數練習</title>
+      <link>https://zhfju.github.io/personal-resume/articles/math-2</link>
+      <guid isPermaLink="true">https://zhfju.github.io/personal-resume/articles/math-2</guid>
+      <pubDate>Fri, 13 Nov 2026 00:00:00 GMT</pubDate>
+      <category>課程筆記</category>
+      <description>大一上人工智慧應用數學線性代數練習講義</description>
+    </item>
+    <item>
+      <title>一上醫資概論一段</title>
+      <link>https://zhfju.github.io/personal-resume/articles/bmi-1</link>
+      <guid isPermaLink="true">https://zhfju.github.io/personal-resume/articles/bmi-1</guid>
+      <pubDate>Fri, 06 Nov 2026 00:00:00 GMT</pubDate>
+      <category>課程筆記</category>
+      <description>大一上醫資概論第一次段考</description>
+    </item>
+    <item>
+      <title>一上計概一段</title>
+      <link>https://zhfju.github.io/personal-resume/articles/ics-1</link>
+      <guid isPermaLink="true">https://zhfju.github.io/personal-resume/articles/ics-1</guid>
+      <pubDate>Wed, 04 Nov 2026 00:00:00 GMT</pubDate>
+      <category>課程筆記</category>
+      <description>大一上計算機概論第一次段考</description>
+    </item>
+    <item>
+      <title>一上應數一段</title>
+      <link>https://zhfju.github.io/personal-resume/articles/math-1</link>
+      <guid isPermaLink="true">https://zhfju.github.io/personal-resume/articles/math-1</guid>
+      <pubDate>Tue, 03 Nov 2026 00:00:00 GMT</pubDate>
+      <category>課程筆記</category>
+      <description>大一上人工智慧應用數學第一次段考</description>
+    </item>
+  </channel>
+</rss>
