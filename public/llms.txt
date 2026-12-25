@@ -1,0 +1,61 @@
+# zhou
+
+> zhou — Keep it simple, keep it real. 享受生活。
+
+Zh，就讀輔仁大學醫學資訊一。比較實用的專案只有拾頁和ZC，另外也寫了幾個平常自己會用到的 Chrome 擴充功能。
+
+國中起於程式設計社接觸 Arduino、micro:bit 與 3D 列印建模；高中自學前端切版並學習 Java。上大學後除了系上課程，也去打 se4rch、準備育秀盃，課餘想到什麼缺的功能就自己動手寫。
+
+## Profile
+
+- Name: zhou (zh_fju)
+- Role: 醫資一
+- Location: 地球
+- Website: https://zhfju.github.io/personal-resume/
+- 電子郵件: fjuzhou@gmail.com (https://mail.google.com/mail/?view=cm&fs=1&to=fjuzhou@gmail.com)
+- Instagram: @zh.__.ou0 (https://www.instagram.com/zh.__.ou0/)
+- GitHub: github.com/zhfju (https://github.com/zhfju)
+
+## Core Pages
+
+- [Home](https://zhfju.github.io/personal-resume/): Landing page with introduction, highlights, and interactive music player.
+- [About](https://zhfju.github.io/personal-resume/about): Background, skills matrix, and learning timeline.
+- [Projects](https://zhfju.github.io/personal-resume/projects): Selected software, web, and mobile engineering projects.
+- [Articles](https://zhfju.github.io/personal-resume/articles): Technical guides, AI workflow logs, and university coursework notes.
+- [Tools](https://zhfju.github.io/personal-resume/tools): Browser extensions and interactive developer utilities.
+- [Friends](https://zhfju.github.io/personal-resume/friends): Directory of friends and linked personal websites.
+- [Contact](https://zhfju.github.io/personal-resume/contact): Email, GitHub, Instagram, and contact channels.
+- [Sources](https://zhfju.github.io/personal-resume/sources): Open-source licenses, font attributions, and asset credits.
+- [Colophon](https://zhfju.github.io/personal-resume/colophon): Design system documentation covering typography, color tokens, and surfaces.
+- [Changelog](https://zhfju.github.io/personal-resume/changelog): Site evolution milestones and recent Git commit history.
+- [Now](https://zhfju.github.io/personal-resume/now): What zhou is currently working on, studying, and exploring.
+- [Uses](https://zhfju.github.io/personal-resume/uses): Hardware, software, editor setup, and daily tools.
+- [Guestbook](https://zhfju.github.io/personal-resume/guestbook): Public visitor guestbook and notes.
+
+## Projects
+
+- [匿名投稿入口](https://zhfju.github.io/personal-resume/projects/anon-entry): 整合投稿須知與版規的入口導向網頁，讀完即可一鍵前往投稿表單。 [網頁前端 | 2024/7 | completed] (Tags: HTML5, CSS3, JavaScript, VanillaTilt.js)
+- [ZC](https://zhfju.github.io/personal-resume/projects/zc): 雙向帳號互動 App。雙方互發日常任務、確認進度並發放金幣，搭配金庫與商城兌換。 [行動與工具應用 | 2026/4 | completed] (Tags: Vue 3, TypeScript, Supabase, PWA)
+- [拾頁](https://zhfju.github.io/personal-resume/projects/shiye): Threads 私人書架。支援手機外部分享一鍵收錄串文，結合圖片 OCR、AI 摘要與雲端備份。 [行動與工具應用 | 2026/11 | active] (Tags: Android, Kotlin, Jetpack Compose, Gemini AI)
+- [Link Inspector 連結風險檢測](https://zhfju.github.io/personal-resume/projects/link-inspector): 整合無頭瀏覽器跳轉展開、RDAP／WHOIS 網域年齡、5 大外部情資與 14 條防詐規則，支援直接貼上整則簡訊進行多模態風險檢測。 [行動與工具應用 | 2026/12 | completed] (Tags: FastAPI, Playwright, Python, Gemini Vision, Cloud Run)
+
+## Tools
+
+- [知途重構工作台](https://zhfju.github.io/personal-resume/tools): 原版白底重構為深色工作台，速切當週題號與智慧程式碼區塊輸入，並為學生氣泡即時語法著色與監測 API。 [Chrome 擴充功能 | v1.1.0] (Tags: Manifest V3, JavaScript, CSS3)
+- [SketchBoard 演算法白板](https://zhfju.github.io/personal-resume/tools): 瀏覽器側邊欄一鍵拉出手繪白板，內建雙指標陣列與二元樹積木，畫完直接複製成圖片。 [Chrome 擴充功能 | v1.0.0] (Tags: Manifest V3, Canvas 2D, Side Panel)
+
+## Articles
+
+- [Muse 玩法：Space、子代理、Skill](https://zhfju.github.io/personal-resume/articles/muse-space-subagents-skills): 把 Muse 拆解成三個可以持續擴充的核心零件：作為共享結構化狀態的 Space、不同隔離層級的代理分工，以及從 GitHub 安裝並檢查安全性的自訂 Skill。它們不會自己成長，而是把狀態、角色和方法累積下來，形成能力複利。 [2026-12-13 | AI 使用 | 6 分鐘閱讀]
+- [Muse 體驗：授權、瀏覽器架構與 Telegram Bot](https://zhfju.github.io/personal-resume/articles/muse-day-1): 第一天把 Muse 當作個人 AI 助理實際串接工作流：從替它訂下應用程式授權 Rules、搞懂 Muse Mail 與三種瀏覽器＋終端架構，到把 Telegram Bot 的權限、防濫用與防當機一次補齊，最後測試雲端瀏覽器直連 TronClass API。 [2026-12-10 | AI 使用 | 6 分鐘閱讀]
+- [PDF 開啟密碼（Document Open Password）本地端提取與破解指南](https://zhfju.github.io/personal-resume/articles/pdf-open-password-lab): 在 Windows 本地環境使用 John the Ripper（pdf2john.py）與 Hashcat，從加密 PDF 提取雜湊值並呼叫 GPU 還原開啟密碼的完整流程。 [2026-12-06 | 技術實作 | 5 分鐘閱讀]
+- [應數線性代數練習](https://zhfju.github.io/personal-resume/articles/math-2): 大一上人工智慧應用數學線性代數練習講義 [2026-11-13 | 課程筆記 | 1 分鐘閱讀]
+- [一上醫資概論一段](https://zhfju.github.io/personal-resume/articles/bmi-1): 大一上醫資概論第一次段考 [2026-11-06 | 課程筆記 | 2 分鐘閱讀]
+- [一上計概一段](https://zhfju.github.io/personal-resume/articles/ics-1): 大一上計算機概論第一次段考 [2026-11-04 | 課程筆記 | 4 分鐘閱讀]
+- [一上應數一段](https://zhfju.github.io/personal-resume/articles/math-1): 大一上人工智慧應用數學第一次段考 [2026-11-03 | 課程筆記 | 4 分鐘閱讀]
+
+## Feeds & Discovery
+
+- [RSS 2.0 Feed](https://zhfju.github.io/personal-resume/rss.xml): Latest published articles.
+- [XML Sitemap](https://zhfju.github.io/personal-resume/sitemap.xml): Complete list of public URLs.
+- [Robots Policy](https://zhfju.github.io/personal-resume/robots.txt): Crawler directives and sitemap location.
