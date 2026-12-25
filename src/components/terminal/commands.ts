@@ -224,6 +224,12 @@ const ROUTE_ALIASES: Record<string, RoutePath> = {
   '/colophon': '/colophon',
   changelog: '/changelog',
   '/changelog': '/changelog',
+  now: '/now',
+  '/now': '/now',
+  uses: '/uses',
+  '/uses': '/uses',
+  guestbook: '/guestbook',
+  '/guestbook': '/guestbook',
 };
 
 const CAT_TARGETS = [
@@ -1107,7 +1113,7 @@ export async function executeCommand(
       return finalize({
         lines: [
           line(`cd: 找不到路徑 "${rawDest}"`, 'error'),
-          line('可用路由: /, about, projects, articles, tools, friends, contact, sources', 'muted'),
+          line('可用路由: /, about, projects, articles, tools, friends, contact, sources, now, uses, guestbook, colophon, changelog', 'muted'),
         ],
       });
     }
@@ -1677,6 +1683,9 @@ function getArgCandidates(cmd: string): string[] {
         'sources',
         'colophon',
         'changelog',
+        'now',
+        'uses',
+        'guestbook',
         '..',
         ...projects.map((p) => `projects/${p.slug}`),
         ...articles.map((a) => `articles/${a.slug}`),
@@ -1695,6 +1704,9 @@ function getArgCandidates(cmd: string): string[] {
         'sources',
         'colophon',
         'changelog',
+        'now',
+        'uses',
+        'guestbook',
       ];
     case 'cat':
       return [

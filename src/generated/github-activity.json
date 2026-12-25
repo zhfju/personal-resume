@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T21:20:23.052Z",
+  "generatedAt": "2026-12-25T23:53:34.721Z",
   "username": "zhfju",
   "profileUrl": "https://github.com/zhfju",
   "source": "github",
@@ -1967,10 +1967,10 @@
     ]
   ],
   "latestCommit": {
-    "hash": "6e43b1b14cda41f39d89b9cfc0d8d11bbbfec5f7",
-    "shortHash": "6e43b1b",
-    "date": "2026-12-26T05:18:41+08:00",
-    "subject": "Merge branch 'swarm-build-automation-1a998ddc' into feat/creative-features",
-    "url": "https://github.com/zhfju/personal-resume/commit/6e43b1b14cda41f39d89b9cfc0d8d11bbbfec5f7"
+    "hash": "e752d69b24898f0f8c74049b3d2a74205bd9c2c8",
+    "shortHash": "e752d69",
+    "date": "2026-12-26T07:52:13+08:00",
+    "subject": "Merge branch 'swarm-indie-pages-2c3967ff' into feat/creative-features",
+    "url": "https://github.com/zhfju/personal-resume/commit/e752d69b24898f0f8c74049b3d2a74205bd9c2c8"
   }
 }

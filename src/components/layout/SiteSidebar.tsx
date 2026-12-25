@@ -1,7 +1,8 @@
 import { useRouterState } from '@tanstack/react-router';
 import { NavLabel } from '@/components/layout/NavLabel';
+import { SidebarAudioBar } from '@/components/layout/SidebarAudioBar';
 import { InternalAction } from '@/components/ui/ActionLink';
-import { CatAvatar } from '@/components/ui/CatAvatar';
+import { InteractiveCatAvatar } from '@/components/ui/InteractiveCatAvatar';
 import { profile, site } from '@/content';
 import { cn } from '@/lib/cn';
 
@@ -23,17 +24,19 @@ export function SiteSidebar() {
       className="site-sidebar-shell hidden lg:sticky lg:top-6 lg:z-30 lg:my-6 lg:flex lg:h-[calc(100svh-3rem)] lg:w-[228px] lg:shrink-0 lg:flex-col xl:w-[248px]"
     >
       <div className="flex h-full flex-col py-4 pr-4">
-        <InternalAction to="/" className="group flex items-center gap-3 no-underline">
+        <div className="flex items-center gap-3">
           <span data-intro-target="sidebar-cat" className="inline-flex shrink-0">
-            <CatAvatar size="sm" rounded="full" framed={false} />
+            <InteractiveCatAvatar size="sm" rounded="full" framed={false} />
           </span>
-          <div data-intro-target="sidebar-brand">
-            <p className="m-0 font-brand text-[1.45rem] leading-none font-bold tracking-[-0.035em] text-ink transition-colors duration-150 group-hover:text-accent">
-              {site.brandWordmark}
-            </p>
-            <p className="m-0 mt-1 font-mono text-xs text-muted">@{profile.handle}</p>
-          </div>
-        </InternalAction>
+          <InternalAction to="/" className="group flex min-w-0 flex-1 flex-col no-underline">
+            <div data-intro-target="sidebar-brand">
+              <p className="m-0 font-brand text-[1.45rem] leading-none font-bold tracking-[-0.035em] text-ink transition-colors duration-150 group-hover:text-accent">
+                {site.brandWordmark}
+              </p>
+              <p className="m-0 mt-1 font-mono text-xs text-muted">@{profile.handle}</p>
+            </div>
+          </InternalAction>
+        </div>
 
         <div data-intro-target="sidebar-nav" className="mt-7">
           <nav aria-label="主導覽" className="sidebar-nav relative space-y-1">
@@ -57,6 +60,8 @@ export function SiteSidebar() {
             })}
           </nav>
         </div>
+
+        <SidebarAudioBar />
       </div>
     </aside>
   );

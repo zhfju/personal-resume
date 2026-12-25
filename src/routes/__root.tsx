@@ -10,6 +10,8 @@ import { NotFoundSnake } from '@/components/ui/NotFoundSnake';
 import { AppToastProvider } from '@/components/ui/ToastProvider';
 import { site } from '@/content';
 import { AmbientAudioProvider } from '@/lib/ambient-audio-context';
+import { initConsoleEasterEgg } from '@/lib/console-easter-egg';
+import { useKonamiCode } from '@/lib/use-konami-code';
 import { useSiteCounter } from '@/lib/use-site-counter';
 import { useVisibilityTitle } from '@/lib/use-visibility-title';
 
@@ -20,6 +22,18 @@ const LazyIntroOrchestrator = lazy(() =>
 const LazyTerminalOverlay = lazy(() =>
   import('@/components/terminal/TerminalOverlay').then((m) => ({ default: m.TerminalOverlay })),
 );
+
+const LazyCommandPalette = lazy(() =>
+  import('@/components/command/CommandPalette').then((m) => ({ default: m.CommandPalette })),
+);
+
+function EasterEggHost() {
+  useKonamiCode();
+  useEffect(() => {
+    initConsoleEasterEgg();
+  }, []);
+  return null;
+}
 
 function RootNotFound() {
   return <NotFoundSnake />;
@@ -76,9 +90,11 @@ function RootLayout() {
     <AppToastProvider>
       <AppTooltipProvider>
         <AmbientAudioProvider>
+        <EasterEggHost />
         {!isArticleRoute && <AmbientCursor />}
         <Suspense fallback={null}>
           <LazyTerminalOverlay />
+          <LazyCommandPalette />
         </Suspense>
         {introPhase !== 'done' ? (
           <Suspense fallback={null}>

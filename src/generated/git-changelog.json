@@ -1,20 +1,128 @@
 {
-  "generatedAt": "2026-12-25T21:20:23.052Z",
+  "generatedAt": "2026-12-25T23:53:34.721Z",
   "branch": "feat/creative-features",
-  "totalCommits": 33,
+  "totalCommits": 42,
   "latestCommit": {
-    "hash": "6e43b1b14cda41f39d89b9cfc0d8d11bbbfec5f7",
-    "shortHash": "6e43b1b",
-    "date": "2026-12-26T05:18:41+08:00",
+    "hash": "e752d69b24898f0f8c74049b3d2a74205bd9c2c8",
+    "shortHash": "e752d69",
+    "date": "2026-12-26T07:52:13+08:00",
     "day": "2026-12-26",
     "author": "zhfju",
-    "subject": "Merge branch 'swarm-build-automation-1a998ddc' into feat/creative-features",
+    "subject": "Merge branch 'swarm-indie-pages-2c3967ff' into feat/creative-features",
     "type": "other",
     "scope": null,
-    "description": "Merge branch 'swarm-build-automation-1a998ddc' into feat/creative-features",
+    "description": "Merge branch 'swarm-indie-pages-2c3967ff' into feat/creative-features",
     "breaking": false
   },
   "commits": [
+    {
+      "hash": "e752d69b24898f0f8c74049b3d2a74205bd9c2c8",
+      "shortHash": "e752d69",
+      "date": "2026-12-26T07:52:13+08:00",
+      "day": "2026-12-26",
+      "author": "zhfju",
+      "subject": "Merge branch 'swarm-indie-pages-2c3967ff' into feat/creative-features",
+      "type": "other",
+      "scope": null,
+      "description": "Merge branch 'swarm-indie-pages-2c3967ff' into feat/creative-features",
+      "breaking": false
+    },
+    {
+      "hash": "37ecf79addcba81c68eb721be078287beec21e47",
+      "shortHash": "37ecf79",
+      "date": "2026-12-26T07:52:13+08:00",
+      "day": "2026-12-26",
+      "author": "zhfju",
+      "subject": "Merge branch 'swarm-feeds-build-6362db7b' into feat/creative-features",
+      "type": "other",
+      "scope": null,
+      "description": "Merge branch 'swarm-feeds-build-6362db7b' into feat/creative-features",
+      "breaking": false
+    },
+    {
+      "hash": "3491dccd54b4ab7b9537c57fa150f247787dfaa6",
+      "shortHash": "3491dcc",
+      "date": "2026-12-26T07:52:13+08:00",
+      "day": "2026-12-26",
+      "author": "zhfju",
+      "subject": "Merge branch 'swarm-cmd-palette-9267cef2' into feat/creative-features",
+      "type": "other",
+      "scope": null,
+      "description": "Merge branch 'swarm-cmd-palette-9267cef2' into feat/creative-features",
+      "breaking": false
+    },
+    {
+      "hash": "1bb8da116b362c496516db23de277948e5ca46c2",
+      "shortHash": "1bb8da1",
+      "date": "2026-12-26T07:50:53+08:00",
+      "day": "2026-12-26",
+      "author": "zhfju",
+      "subject": "feat(pages): add /now, /uses, and /guestbook indie-web pages",
+      "type": "feat",
+      "scope": "pages",
+      "description": "add /now, /uses, and /guestbook indie-web pages",
+      "breaking": false
+    },
+    {
+      "hash": "23b5c32a3e566b976f01c62069f3fdef2b19c901",
+      "shortHash": "23b5c32",
+      "date": "2026-12-26T07:49:52+08:00",
+      "day": "2026-12-26",
+      "author": "zhfju",
+      "subject": "feat: add feed generator for llms.txt, rss, sitemap, and robots.txt",
+      "type": "feat",
+      "scope": null,
+      "description": "add feed generator for llms.txt, rss, sitemap, and robots.txt",
+      "breaking": false
+    },
+    {
+      "hash": "e8cc506ac4b204b011f1fe2bdff2d6399e0e9b5e",
+      "shortHash": "e8cc506",
+      "date": "2026-12-26T07:49:40+08:00",
+      "day": "2026-12-26",
+      "author": "zhfju",
+      "subject": "feat(command): add global CommandPalette and trigger events",
+      "type": "feat",
+      "scope": "command",
+      "description": "add global CommandPalette and trigger events",
+      "breaking": false
+    },
+    {
+      "hash": "8fcd894e5db1069ca46431e87fc3652fbed1b610",
+      "shortHash": "8fcd894",
+      "date": "2026-12-26T07:49:35+08:00",
+      "day": "2026-12-26",
+      "author": "zhfju",
+      "subject": "feat: add console easter egg, Konami hook, interactive cat avatar, and sidebar audio bar",
+      "type": "feat",
+      "scope": null,
+      "description": "add console easter egg, Konami hook, interactive cat avatar, and sidebar audio bar",
+      "breaking": false
+    },
+    {
+      "hash": "a6b1e7e3abe5ea039076d749c8c76d2e14110c30",
+      "shortHash": "a6b1e7e",
+      "date": "2026-12-26T06:46:32+08:00",
+      "day": "2026-12-26",
+      "author": "zhfju",
+      "subject": "style: refine terminal overlay, PageHeader spacing, and 88x31 badge",
+      "type": "style",
+      "scope": null,
+      "description": "refine terminal overlay, PageHeader spacing, and 88x31 badge",
+      "breaking": false
+    },
+    {
+      "hash": "7f0f89fd49dafa05d11b164412e9f1979f825d82",
+      "shortHash": "7f0f89f",
+      "date": "2026-12-26T05:20:36+08:00",
+      "day": "2026-12-26",
+      "author": "zhfju",
+      "subject": "feat: integrate creative features (micro-ux, terminal, colophon/changelog, git/og automation)",
+      "type": "feat",
+      "scope": null,
+      "description": "integrate creative features (micro-ux, terminal, colophon/changelog, git/og automation)",
+      "breaking": false
+    },
     {
       "hash": "6e43b1b14cda41f39d89b9cfc0d8d11bbbfec5f7",
       "shortHash": "6e43b1b",
@@ -386,38 +494,74 @@
       "scope": null,
       "description": "Revert \"style: experiment with dark inverted sidebar in masthead\"",
       "breaking": false
-    },
-    {
-      "hash": "4073ccb72ad0621eac12162cf442260849349ea3",
-      "shortHash": "4073ccb",
-      "date": "2026-11-25T03:35:25+08:00",
-      "day": "2026-11-25",
-      "author": "zh_fju",
-      "subject": "style: experiment with dark inverted sidebar in masthead",
-      "type": "style",
-      "scope": null,
-      "description": "experiment with dark inverted sidebar in masthead",
-      "breaking": false
-    },
-    {
-      "hash": "813693ea9fe4cf80b69508b18bffc446ff44a0dd",
-      "shortHash": "813693e",
-      "date": "2026-11-25T03:34:55+08:00",
-      "day": "2026-11-25",
-      "author": "zh_fju",
-      "subject": "feat: initialize editorial portfolio layout and personal profile",
-      "type": "feat",
-      "scope": null,
-      "description": "initialize editorial portfolio layout and personal profile",
-      "breaking": false
     }
   ],
   "groups": [
     {
       "type": "feat",
       "label": "新功能",
-      "count": 9,
+      "count": 13,
       "commits": [
+        {
+          "hash": "1bb8da116b362c496516db23de277948e5ca46c2",
+          "shortHash": "1bb8da1",
+          "date": "2026-12-26T07:50:53+08:00",
+          "day": "2026-12-26",
+          "author": "zhfju",
+          "subject": "feat(pages): add /now, /uses, and /guestbook indie-web pages",
+          "type": "feat",
+          "scope": "pages",
+          "description": "add /now, /uses, and /guestbook indie-web pages",
+          "breaking": false
+        },
+        {
+          "hash": "23b5c32a3e566b976f01c62069f3fdef2b19c901",
+          "shortHash": "23b5c32",
+          "date": "2026-12-26T07:49:52+08:00",
+          "day": "2026-12-26",
+          "author": "zhfju",
+          "subject": "feat: add feed generator for llms.txt, rss, sitemap, and robots.txt",
+          "type": "feat",
+          "scope": null,
+          "description": "add feed generator for llms.txt, rss, sitemap, and robots.txt",
+          "breaking": false
+        },
+        {
+          "hash": "e8cc506ac4b204b011f1fe2bdff2d6399e0e9b5e",
+          "shortHash": "e8cc506",
+          "date": "2026-12-26T07:49:40+08:00",
+          "day": "2026-12-26",
+          "author": "zhfju",
+          "subject": "feat(command): add global CommandPalette and trigger events",
+          "type": "feat",
+          "scope": "command",
+          "description": "add global CommandPalette and trigger events",
+          "breaking": false
+        },
+        {
+          "hash": "8fcd894e5db1069ca46431e87fc3652fbed1b610",
+          "shortHash": "8fcd894",
+          "date": "2026-12-26T07:49:35+08:00",
+          "day": "2026-12-26",
+          "author": "zhfju",
+          "subject": "feat: add console easter egg, Konami hook, interactive cat avatar, and sidebar audio bar",
+          "type": "feat",
+          "scope": null,
+          "description": "add console easter egg, Konami hook, interactive cat avatar, and sidebar audio bar",
+          "breaking": false
+        },
+        {
+          "hash": "7f0f89fd49dafa05d11b164412e9f1979f825d82",
+          "shortHash": "7f0f89f",
+          "date": "2026-12-26T05:20:36+08:00",
+          "day": "2026-12-26",
+          "author": "zhfju",
+          "subject": "feat: integrate creative features (micro-ux, terminal, colophon/changelog, git/og automation)",
+          "type": "feat",
+          "scope": null,
+          "description": "integrate creative features (micro-ux, terminal, colophon/changelog, git/og automation)",
+          "breaking": false
+        },
         {
           "hash": "58a023399f6b61e6b746663edd4411cad80ecfec",
           "shortHash": "58a0233",
@@ -513,18 +657,6 @@
           "scope": "timeline",
           "description": "add junior high to freshman learning timeline",
           "breaking": false
-        },
-        {
-          "hash": "813693ea9fe4cf80b69508b18bffc446ff44a0dd",
-          "shortHash": "813693e",
-          "date": "2026-11-25T03:34:55+08:00",
-          "day": "2026-11-25",
-          "author": "zh_fju",
-          "subject": "feat: initialize editorial portfolio layout and personal profile",
-          "type": "feat",
-          "scope": null,
-          "description": "initialize editorial portfolio layout and personal profile",
-          "breaking": false
         }
       ]
     },
@@ -577,15 +709,15 @@
       "count": 1,
       "commits": [
         {
-          "hash": "4073ccb72ad0621eac12162cf442260849349ea3",
-          "shortHash": "4073ccb",
-          "date": "2026-11-25T03:35:25+08:00",
-          "day": "2026-11-25",
-          "author": "zh_fju",
-          "subject": "style: experiment with dark inverted sidebar in masthead",
+          "hash": "a6b1e7e3abe5ea039076d749c8c76d2e14110c30",
+          "shortHash": "a6b1e7e",
+          "date": "2026-12-26T06:46:32+08:00",
+          "day": "2026-12-26",
+          "author": "zhfju",
+          "subject": "style: refine terminal overlay, PageHeader spacing, and 88x31 badge",
           "type": "style",
           "scope": null,
-          "description": "experiment with dark inverted sidebar in masthead",
+          "description": "refine terminal overlay, PageHeader spacing, and 88x31 badge",
           "breaking": false
         }
       ]
@@ -612,8 +744,44 @@
     {
       "type": "other",
       "label": "其他變更",
-      "count": 19,
+      "count": 22,
       "commits": [
+        {
+          "hash": "e752d69b24898f0f8c74049b3d2a74205bd9c2c8",
+          "shortHash": "e752d69",
+          "date": "2026-12-26T07:52:13+08:00",
+          "day": "2026-12-26",
+          "author": "zhfju",
+          "subject": "Merge branch 'swarm-indie-pages-2c3967ff' into feat/creative-features",
+          "type": "other",
+          "scope": null,
+          "description": "Merge branch 'swarm-indie-pages-2c3967ff' into feat/creative-features",
+          "breaking": false
+        },
+        {
+          "hash": "37ecf79addcba81c68eb721be078287beec21e47",
+          "shortHash": "37ecf79",
+          "date": "2026-12-26T07:52:13+08:00",
+          "day": "2026-12-26",
+          "author": "zhfju",
+          "subject": "Merge branch 'swarm-feeds-build-6362db7b' into feat/creative-features",
+          "type": "other",
+          "scope": null,
+          "description": "Merge branch 'swarm-feeds-build-6362db7b' into feat/creative-features",
+          "breaking": false
+        },
+        {
+          "hash": "3491dccd54b4ab7b9537c57fa150f247787dfaa6",
+          "shortHash": "3491dcc",
+          "date": "2026-12-26T07:52:13+08:00",
+          "day": "2026-12-26",
+          "author": "zhfju",
+          "subject": "Merge branch 'swarm-cmd-palette-9267cef2' into feat/creative-features",
+          "type": "other",
+          "scope": null,
+          "description": "Merge branch 'swarm-cmd-palette-9267cef2' into feat/creative-features",
+          "breaking": false
+        },
         {
           "hash": "6e43b1b14cda41f39d89b9cfc0d8d11bbbfec5f7",
           "shortHash": "6e43b1b",
