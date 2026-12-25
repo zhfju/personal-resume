@@ -1,0 +1,112 @@
+# yaml-language-server: $schema=./schemas/now.schema.json
+heading: 近況
+subtitle: Now / What I'm Focused On
+description: 紀錄這段時間正在學什麼、動手寫什麼、讀什麼與關注的節奏。不定期更新，過往狀態則保留在下方快照時間軸。
+updatedAt: "2026-12-25"
+location: "新北 · 輔仁大學"
+status: "期末考週與專案整理並行"
+
+sections:
+  - id: study
+    label: "01"
+    heading: 學業與課程
+    items:
+      - title: 醫學資訊大一基礎課程
+        detail: 整理 Java 物件導向、醫學資訊導論與資料處理課堂筆記，將實作練習與考前重點逐步沉澱成可查閱的結構化講義。
+        meta: 輔大醫資一
+        status: 進行中
+      - title: 跨領域醫療科技觀察
+        detail: 剛參加完第八屆振興醫院國際電子耳暨聽覺醫學論壇，持續整理臨床聽覺復健與數位輔助系統的連結點。
+        meta: 2026/12
+        status: 整理筆記
+
+  - id: building
+    label: "02"
+    heading: 正在製作
+    items:
+      - title: 個人網站 v4 與 Indie Web 頁面
+        detail: 補齊近況、裝備清單與無後端留言板等獨立站點頁面，維持全站單一暗色畫布、無框化 1px 細線與 YAML + Zod 內容管線。
+        meta: React 19 · Vite · Tailwind v4
+        status: 活躍迭代
+        href: https://github.com/zhfju/personal-resume
+      - title: 拾頁與日常 Chrome 擴充套件
+        detail: 持續微調 Threads 文章收藏工具「拾頁」的分類與匯出流程，並順手修補平常瀏覽網頁時會用到的幾個小擴充功能。
+        meta: Android · Chrome Extension
+        status: 維護中
+      - title: 育秀盃與防詐工具延伸
+        detail: 整理先前為比賽與日常防詐需求打造的 Link Inspector 檢測邏輯，思考如何讓一般使用者更直覺辨識可疑連結。
+        meta: 競賽 / 工具
+        status: 構思中
+
+  - id: reading-listening
+    label: "03"
+    heading: 閱讀與聆聽
+    items:
+      - title: 設計工程與無障礙原語文件
+        detail: 精讀 Base UI 與 Tailwind CSS v4 的實作文件，研究如何用最少 DOM 與最穩定的鍵盤焦點完成流暢的介面互動。
+        meta: 技術文件
+      - title: 夜間專注歌單與環境音
+        detail: 寫程式時偏好節奏克制、低頻穩定的華語與日系抒情曲目，也把幾首常聽的歌放進本站首頁的音波地形舞台。
+        meta: 每日循環
+      - title: 資訊查證與開源情報案例
+        detail: 延續參加 se4rch 查證挑戰賽後養成的習慣，定期回顧圖片驗證、地理線索與公開資料交叉比對的方法。
+        meta: OSINT / 查證
+
+  - id: focus-areas
+    label: "04"
+    heading: 近期專注原則
+    items:
+      - title: 先做減法，再做細節
+        detail: 與其把工具和網站塞滿功能，更希望每一個留下的頁面都有明確用途，且能長期維護不積灰。
+        meta: 設計節奏
+      - title: 把日常摩擦轉成小工具
+        detail: 遇到重複複製、整理或查核流程時，優先寫出輕量腳本或瀏覽器工具解決，順便驗證自己的技術理解。
+        meta: 動手實作
+      - title: 維持規律羽球與作息
+        detail: 寫碼和讀書之餘固定打羽球活動筋骨，讓大一生活保持可持續的步調。
+        meta: 生活平衡
+
+snapshotsHeading: 過往快照
+snapshotsDescription: 保留先前階段的近況紀錄，像時間膠囊一樣回看每個學期關注的重心變化。
+snapshots:
+  - id: snap-2026-12
+    date: "2026-12-25"
+    period: "2026 冬"
+    title: "期末整理、論壇與 Indie Web 擴充"
+    summary: "結束論壇與查證競賽後，把重心放回期末課業整理與個人網站的長尾頁面建置。"
+    highlights:
+      - "參加第八屆振興醫院國際電子耳暨聽覺醫學論壇並整理紀錄"
+      - "為個人網站補齊 Colophon、Changelog、Now、Uses 與 Guestbook 頁面"
+      - "以 Obsidian 與結構化 YAML 整理課堂筆記與專案決策"
+    tags:
+      - 輔大醫資
+      - Indie Web
+      - 期末整理
+
+  - id: snap-2026-11
+    date: "2026-11-18"
+    period: "2026 秋末"
+    title: "查證競賽備賽與 Chrome 工具開發"
+    summary: "密集準備 se4rch 查證挑戰賽，並同步實作數個解決日常瀏覽痛點的 Chrome 擴充套件。"
+    highlights:
+      - "建立資訊查證與公開資料檢索流程，準備 12 月初的 se4rch 比賽"
+      - "完成防詐騙連結檢測工具 Link Inspector 原型"
+      - "將個人網站升級至 React 19、TanStack Router 與 Tailwind CSS v4 架構"
+    tags:
+      - se4rch
+      - Chrome Extension
+      - React 19
+
+  - id: snap-2026-09
+    date: "2026-09-20"
+    period: "2026 初秋"
+    title: "踏入輔大醫學資訊系與拾頁起步"
+    summary: "剛開學適應大學課程與選課節奏，同時把高中累積的前端與 Java 基礎轉化成實際作品。"
+    highlights:
+      - "熟悉大一醫學資訊課程與專題方向"
+      - "啟動 Android Threads 文章收藏應用「拾頁」的介面與資料結構設計"
+      - "整理高中時期的前端切版與 Java 練習紀錄，建立新版個人站點雛形"
+    tags:
+      - 大一開學
+      - 拾頁
+      - Java

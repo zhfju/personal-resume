@@ -15,7 +15,10 @@ import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as ColophonRouteImport } from './routes/colophon'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FriendsRouteImport } from './routes/friends'
+import { Route as GuestbookRouteImport } from './routes/guestbook'
+import { Route as NowRouteImport } from './routes/now'
 import { Route as SourcesRouteImport } from './routes/sources'
+import { Route as UsesRouteImport } from './routes/uses'
 import { Route as ArticlesIndexRouteImport } from './routes/articles/index'
 import { Route as ArticlesSlugRouteImport } from './routes/articles/$slug'
 import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
@@ -52,9 +55,24 @@ const FriendsRoute = FriendsRouteImport.update({
   path: '/friends',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GuestbookRoute = GuestbookRouteImport.update({
+  id: '/guestbook',
+  path: '/guestbook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NowRoute = NowRouteImport.update({
+  id: '/now',
+  path: '/now',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SourcesRoute = SourcesRouteImport.update({
   id: '/sources',
   path: '/sources',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UsesRoute = UsesRouteImport.update({
+  id: '/uses',
+  path: '/uses',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ArticlesIndexRoute = ArticlesIndexRouteImport.update({
@@ -90,7 +108,10 @@ export interface FileRoutesByFullPath {
   '/colophon': typeof ColophonRoute
   '/contact': typeof ContactRoute
   '/friends': typeof FriendsRoute
+  '/guestbook': typeof GuestbookRoute
+  '/now': typeof NowRoute
   '/sources': typeof SourcesRoute
+  '/uses': typeof UsesRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/articles/': typeof ArticlesIndexRoute
@@ -104,7 +125,10 @@ export interface FileRoutesByTo {
   '/colophon': typeof ColophonRoute
   '/contact': typeof ContactRoute
   '/friends': typeof FriendsRoute
+  '/guestbook': typeof GuestbookRoute
+  '/now': typeof NowRoute
   '/sources': typeof SourcesRoute
+  '/uses': typeof UsesRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/articles': typeof ArticlesIndexRoute
@@ -119,7 +143,10 @@ export interface FileRoutesById {
   '/colophon': typeof ColophonRoute
   '/contact': typeof ContactRoute
   '/friends': typeof FriendsRoute
+  '/guestbook': typeof GuestbookRoute
+  '/now': typeof NowRoute
   '/sources': typeof SourcesRoute
+  '/uses': typeof UsesRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/articles/': typeof ArticlesIndexRoute
@@ -135,7 +162,10 @@ export interface FileRouteTypes {
     | '/colophon'
     | '/contact'
     | '/friends'
+    | '/guestbook'
+    | '/now'
     | '/sources'
+    | '/uses'
     | '/articles/$slug'
     | '/projects/$slug'
     | '/articles/'
@@ -149,7 +179,10 @@ export interface FileRouteTypes {
     | '/colophon'
     | '/contact'
     | '/friends'
+    | '/guestbook'
+    | '/now'
     | '/sources'
+    | '/uses'
     | '/articles/$slug'
     | '/projects/$slug'
     | '/articles'
@@ -163,7 +196,10 @@ export interface FileRouteTypes {
     | '/colophon'
     | '/contact'
     | '/friends'
+    | '/guestbook'
+    | '/now'
     | '/sources'
+    | '/uses'
     | '/articles/$slug'
     | '/projects/$slug'
     | '/articles/'
@@ -178,7 +214,10 @@ export interface RootRouteChildren {
   ColophonRoute: typeof ColophonRoute
   ContactRoute: typeof ContactRoute
   FriendsRoute: typeof FriendsRoute
+  GuestbookRoute: typeof GuestbookRoute
+  NowRoute: typeof NowRoute
   SourcesRoute: typeof SourcesRoute
+  UsesRoute: typeof UsesRoute
   ArticlesSlugRoute: typeof ArticlesSlugRoute
   ProjectsSlugRoute: typeof ProjectsSlugRoute
   ArticlesIndexRoute: typeof ArticlesIndexRoute
@@ -230,11 +269,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FriendsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/guestbook': {
+      id: '/guestbook'
+      path: '/guestbook'
+      fullPath: '/guestbook'
+      preLoaderRoute: typeof GuestbookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/now': {
+      id: '/now'
+      path: '/now'
+      fullPath: '/now'
+      preLoaderRoute: typeof NowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sources': {
       id: '/sources'
       path: '/sources'
       fullPath: '/sources'
       preLoaderRoute: typeof SourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/uses': {
+      id: '/uses'
+      path: '/uses'
+      fullPath: '/uses'
+      preLoaderRoute: typeof UsesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/articles/': {
@@ -282,7 +342,10 @@ const rootRouteChildren: RootRouteChildren = {
   ColophonRoute: ColophonRoute,
   ContactRoute: ContactRoute,
   FriendsRoute: FriendsRoute,
+  GuestbookRoute: GuestbookRoute,
+  NowRoute: NowRoute,
   SourcesRoute: SourcesRoute,
+  UsesRoute: UsesRoute,
   ArticlesSlugRoute: ArticlesSlugRoute,
   ProjectsSlugRoute: ProjectsSlugRoute,
   ArticlesIndexRoute: ArticlesIndexRoute,

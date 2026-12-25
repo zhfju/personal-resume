@@ -6,14 +6,17 @@ import {
   articleSchema,
   changelogSchema,
   colophonSchema,
+  guestbookSchema,
   homeSchema,
   musicTrackSchema,
+  nowSchema,
   profileSchema,
   projectSchema,
   siteSchema,
   skillsSchema,
   timelineSchema,
   toolSchema,
+  usesSchema,
 } from '../src/content/schemas.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -34,6 +37,9 @@ const targets: Array<{ name: string; schema: z.ZodTypeAny }> = [
   { name: 'tool.schema.json', schema: toolSchema },
   { name: 'colophon.schema.json', schema: colophonSchema },
   { name: 'changelog.schema.json', schema: changelogSchema },
+  { name: 'now.schema.json', schema: nowSchema },
+  { name: 'uses.schema.json', schema: usesSchema },
+  { name: 'guestbook.schema.json', schema: guestbookSchema },
 ];
 
 for (const target of targets) {

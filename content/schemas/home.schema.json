@@ -92,7 +92,10 @@
               "/contact",
               "/sources",
               "/colophon",
-              "/changelog"
+              "/changelog",
+              "/now",
+              "/uses",
+              "/guestbook"
             ]
           },
           "href": {

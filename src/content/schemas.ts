@@ -12,6 +12,9 @@ export const routePathSchema = z.enum([
   '/sources',
   '/colophon',
   '/changelog',
+  '/now',
+  '/uses',
+  '/guestbook',
 ]);
 export type RoutePath = z.infer<typeof routePathSchema>;
 
@@ -759,6 +762,117 @@ export const changelogSchema = z.object({
 export type ChangelogContent = z.infer<typeof changelogSchema>;
 export type ChangelogMilestone = z.infer<typeof changelogMilestoneSchema>;
 
+const nowFocusItemSchema = z.object({
+  title: nonEmptyString,
+  detail: nonEmptyString,
+  meta: nonEmptyString.optional(),
+  status: nonEmptyString.optional(),
+  href: z.httpUrl().optional(),
+});
+
+const nowFocusSectionSchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/, 'Section id must be lowercase alphanumeric with hyphens'),
+  label: nonEmptyString,
+  heading: nonEmptyString,
+  items: z.array(nowFocusItemSchema).min(1),
+});
+
+const nowSnapshotSchema = z.object({
+  id: nonEmptyString,
+  date: nonEmptyString,
+  period: nonEmptyString,
+  title: nonEmptyString,
+  summary: nonEmptyString,
+  highlights: z.array(nonEmptyString).min(1),
+  tags: z.array(nonEmptyString).default([]),
+});
+
+export const nowSchema = z.object({
+  heading: nonEmptyString,
+  subtitle: nonEmptyString.optional(),
+  description: nonEmptyString,
+  updatedAt: nonEmptyString,
+  location: nonEmptyString.optional(),
+  status: nonEmptyString.optional(),
+  sections: z.array(nowFocusSectionSchema).min(1),
+  snapshotsHeading: nonEmptyString.default('歷史快照'),
+  snapshotsDescription: nonEmptyString.optional(),
+  snapshots: z.array(nowSnapshotSchema).default([]),
+});
+
+export type NowContent = z.infer<typeof nowSchema>;
+export type NowFocusSection = z.infer<typeof nowFocusSectionSchema>;
+export type NowSnapshot = z.infer<typeof nowSnapshotSchema>;
+
+const usesCategorySchema = z.object({
+  id: z.string().regex(/^[a-z0-9-]+$/, 'Category id must be lowercase alphanumeric with hyphens'),
+  label: nonEmptyString,
+  description: nonEmptyString.optional(),
+});
+
+const usesItemSchema = z.object({
+  id: nonEmptyString,
+  category: nonEmptyString,
+  name: nonEmptyString,
+  spec: nonEmptyString.optional(),
+  description: nonEmptyString,
+  note: nonEmptyString.optional(),
+  href: z.httpUrl().optional(),
+  tags: z.array(nonEmptyString).default([]),
+  hidden: z.boolean().optional(),
+});
+
+export const usesSchema = z.object({
+  heading: nonEmptyString,
+  subtitle: nonEmptyString.optional(),
+  description: nonEmptyString,
+  allLabel: nonEmptyString.default('全部'),
+  updatedAt: nonEmptyString.optional(),
+  categories: z.array(usesCategorySchema).min(1),
+  items: z.array(usesItemSchema).min(1),
+});
+
+export type UsesContent = z.infer<typeof usesSchema>;
+export type UsesCategory = z.infer<typeof usesCategorySchema>;
+export type UsesItem = z.infer<typeof usesItemSchema>;
+
+export const guestbookSchema = z.object({
+  heading: nonEmptyString,
+  subtitle: nonEmptyString.optional(),
+  description: nonEmptyString,
+  prompt: nonEmptyString.optional(),
+  guidelines: z.array(nonEmptyString).default([]),
+  giscus: z.object({
+    repo: nonEmptyString,
+    repoId: z.string().trim().default(''),
+    category: nonEmptyString.default('General'),
+    categoryId: z.string().trim().default(''),
+    mapping: z
+      .enum(['pathname', 'url', 'title', 'og:title', 'specific', 'number'])
+      .default('specific'),
+    term: nonEmptyString.default('guestbook'),
+    strict: z.enum(['0', '1']).default('0'),
+    reactionsEnabled: z.enum(['0', '1']).default('1'),
+    emitMetadata: z.enum(['0', '1']).default('0'),
+    inputPosition: z.enum(['top', 'bottom']).default('top'),
+    theme: z
+      .enum(['transparent_dark', 'noborder_dark', 'dark', 'dark_dimmed', 'dark_high_contrast'])
+      .default('transparent_dark'),
+    lang: nonEmptyString.default('zh-TW'),
+    discussionsUrl: z.httpUrl(),
+  }),
+  setupNotice: z.object({
+    heading: nonEmptyString,
+    description: nonEmptyString,
+    steps: z.array(nonEmptyString).min(1),
+    actionLabel: nonEmptyString,
+    giscusAppUrl: z.httpUrl().default('https://giscus.app/zh-TW'),
+    giscusAppLabel: nonEmptyString.default('開啟 Giscus 設定頁'),
+  }),
+});
+
+export type GuestbookContent = z.infer<typeof guestbookSchema>;
+
 export function assertCrossReferences(input: {
   site?: SiteContent;
   skills: SkillsContent;
@@ -770,6 +884,9 @@ export function assertCrossReferences(input: {
   home?: HomeContent;
   colophon?: ColophonContent;
   changelog?: ChangelogContent;
+  now?: NowContent;
+  uses?: UsesContent;
+  guestbook?: GuestbookContent;
 }): void {
   const categoryIds = new Set<string>();
   for (const cat of input.skills.categories) {
@@ -892,6 +1009,47 @@ export function assertCrossReferences(input: {
         throw new Error(`colophon.yaml: duplicate typography specimen id "${specimen.id}".`);
       }
       specimenIds.add(specimen.id);
+    }
+  }
+
+  if (input.now) {
+    const sectionIds = new Set<string>();
+    for (const section of input.now.sections) {
+      if (sectionIds.has(section.id)) {
+        throw new Error(`now.yaml: duplicate section id "${section.id}".`);
+      }
+      sectionIds.add(section.id);
+    }
+
+    const snapshotIds = new Set<string>();
+    for (const snapshot of input.now.snapshots) {
+      if (snapshotIds.has(snapshot.id)) {
+        throw new Error(`now.yaml: duplicate snapshot id "${snapshot.id}".`);
+      }
+      snapshotIds.add(snapshot.id);
+    }
+  }
+
+  if (input.uses) {
+    const usesCategoryIds = new Set<string>();
+    for (const cat of input.uses.categories) {
+      if (usesCategoryIds.has(cat.id)) {
+        throw new Error(`uses.yaml: duplicate category id "${cat.id}".`);
+      }
+      usesCategoryIds.add(cat.id);
+    }
+
+    const usesItemIds = new Set<string>();
+    for (const item of input.uses.items) {
+      if (usesItemIds.has(item.id)) {
+        throw new Error(`uses.yaml: duplicate item id "${item.id}".`);
+      }
+      usesItemIds.add(item.id);
+      if (!usesCategoryIds.has(item.category)) {
+        throw new Error(
+          `uses.yaml: item "${item.id}" references unknown category "${item.category}".`,
+        );
+      }
     }
   }
 }

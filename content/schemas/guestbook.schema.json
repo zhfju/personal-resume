@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "heading": {
+      "type": "string",
+      "minLength": 1
+    },
+    "subtitle": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "guidelines": {
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "giscus": {
+      "type": "object",
+      "properties": {
+        "repo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "repoId": {
+          "default": "",
+          "type": "string"
+        },
+        "category": {
+          "default": "General",
+          "type": "string",
+          "minLength": 1
+        },
+        "categoryId": {
+          "default": "",
+          "type": "string"
+        },
+        "mapping": {
+          "default": "specific",
+          "type": "string",
+          "enum": [
+            "pathname",
+            "url",
+            "title",
+            "og:title",
+            "specific",
+            "number"
+          ]
+        },
+        "term": {
+          "default": "guestbook",
+          "type": "string",
+          "minLength": 1
+        },
+        "strict": {
+          "default": "0",
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        "reactionsEnabled": {
+          "default": "1",
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        "emitMetadata": {
+          "default": "0",
+          "type": "string",
+          "enum": [
+            "0",
+            "1"
+          ]
+        },
+        "inputPosition": {
+          "default": "top",
+          "type": "string",
+          "enum": [
+            "top",
+            "bottom"
+          ]
+        },
+        "theme": {
+          "default": "transparent_dark",
+          "type": "string",
+          "enum": [
+            "transparent_dark",
+            "noborder_dark",
+            "dark",
+            "dark_dimmed",
+            "dark_high_contrast"
+          ]
+        },
+        "lang": {
+          "default": "zh-TW",
+          "type": "string",
+          "minLength": 1
+        },
+        "discussionsUrl": {
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "repo",
+        "repoId",
+        "category",
+        "categoryId",
+        "mapping",
+        "term",
+        "strict",
+        "reactionsEnabled",
+        "emitMetadata",
+        "inputPosition",
+        "theme",
+        "lang",
+        "discussionsUrl"
+      ],
+      "additionalProperties": false
+    },
+    "setupNotice": {
+      "type": "object",
+      "properties": {
+        "heading": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "steps": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "actionLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "giscusAppUrl": {
+          "default": "https://giscus.app/zh-TW",
+          "type": "string",
+          "format": "uri"
+        },
+        "giscusAppLabel": {
+          "default": "開啟 Giscus 設定頁",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "heading",
+        "description",
+        "steps",
+        "actionLabel",
+        "giscusAppUrl",
+        "giscusAppLabel"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "heading",
+    "description",
+    "guidelines",
+    "giscus",
+    "setupNotice"
+  ],
+  "additionalProperties": false
+}
