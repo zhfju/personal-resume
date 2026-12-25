@@ -9,14 +9,17 @@ import {
   assertCrossReferences,
   changelogSchema,
   colophonSchema,
+  guestbookSchema,
   homeSchema,
   musicTrackSchema,
+  nowSchema,
   profileSchema,
   projectSchema,
   siteSchema,
   skillsSchema,
   timelineSchema,
   toolSchema,
+  usesSchema,
   type ArticleItem,
   type MusicTrack,
   type ProjectContent,
@@ -88,6 +91,21 @@ function main() {
     changelogSchema,
     'content/changelog.yaml',
   );
+  const now = readAndValidateYaml(
+    path.join(contentDir, 'now.yaml'),
+    nowSchema,
+    'content/now.yaml',
+  );
+  const uses = readAndValidateYaml(
+    path.join(contentDir, 'uses.yaml'),
+    usesSchema,
+    'content/uses.yaml',
+  );
+  const guestbook = readAndValidateYaml(
+    path.join(contentDir, 'guestbook.yaml'),
+    guestbookSchema,
+    'content/guestbook.yaml',
+  );
 
   const projectsDir = path.join(contentDir, 'projects');
   if (!existsSync(projectsDir)) {
@@ -127,6 +145,9 @@ function main() {
     home,
     colophon,
     changelog,
+    now,
+    uses,
+    guestbook,
   });
 
   assertPublicAssetExists(site.favicon, 'content/site.yaml (favicon)');
@@ -184,7 +205,7 @@ function main() {
   }
 
   console.log(
-    `[content:check] OK — site.yaml, profile.yaml, colophon.yaml, changelog.yaml (${changelog.milestones.length} milestones), ${skills.items.length} skills (${skills.categories.length} categories), ${timeline.items.length} timeline items, ${projects.length} projects, ${musicTracks.length} music tracks, ${articles.length} articles, ${tools.length} tools verified.`,
+    `[content:check] OK — site.yaml, profile.yaml, colophon.yaml, changelog.yaml (${changelog.milestones.length} milestones), now.yaml (${now.sections.length} sections, ${now.snapshots.length} snapshots), uses.yaml (${uses.items.length} items, ${uses.categories.length} categories), guestbook.yaml, ${skills.items.length} skills (${skills.categories.length} categories), ${timeline.items.length} timeline items, ${projects.length} projects, ${musicTracks.length} music tracks, ${articles.length} articles, ${tools.length} tools verified.`,
   );
 }
 

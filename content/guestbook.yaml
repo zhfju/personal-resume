@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=./schemas/guestbook.schema.json
+heading: 留言板
+subtitle: Guestbook / Powered by GitHub Discussions
+description: 歡迎留下足跡、分享你的個人網站、交流想法，或只是單純打個招呼。留言透過 Giscus 直接同步至 GitHub Discussions，不需自建後端資料庫。
+prompt: 使用 GitHub 帳號即可留言，支援 Markdown 語法與表情回應。
+guidelines:
+  - 歡迎附上你的個人網站或部落格連結，讓我有機會回訪。
+  - 保持友善與尊重，避免廣告、洗版或無關推廣內容。
+  - 留言內容將公開保存於本儲存庫的 GitHub Discussions 討論區。
+
+giscus:
+  repo: zhfju/personal-resume
+  repoId: ""
+  category: Guestbook
+  categoryId: ""
+  mapping: specific
+  term: guestbook
+  strict: "0"
+  reactionsEnabled: "1"
+  emitMetadata: "0"
+  inputPosition: top
+  theme: transparent_dark
+  lang: zh-TW
+  discussionsUrl: https://github.com/zhfju/personal-resume/discussions
+
+setupNotice:
+  heading: 留言板等待啟用 Giscus 設定
+  description: 本頁採用無後端 Giscus 架構。目前 content/guestbook.yaml 尚未填入 repoId 與 categoryId，完成下方三步即可啟用內嵌留言區，期間仍可直接前往 GitHub Discussions 留言。
+  steps:
+    - 前往 GitHub 儲存庫 Settings -> General -> Features，勾選啟用 Discussions，並確認已安裝 Giscus App。
+    - 開啟 giscus.app/zh-TW，輸入儲存庫名稱 zhfju/personal-resume 並選擇討論分類（例如 Guestbook），取得對應的 data-repo-id 與 data-category-id。
+    - 將取得的 repoId 與 categoryId 填入 content/guestbook.yaml 後重新建置，內嵌暗色留言板即會自動載入。
+  actionLabel: 前往 GitHub Discussions 留言
+  giscusAppUrl: https://giscus.app/zh-TW
+  giscusAppLabel: 前往 Giscus 產生設定 ID
