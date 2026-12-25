@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="88" height="31" viewBox="0 0 88 31" role="img" aria-label="zhou 88x31 badge">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="88" y2="31" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#121521"/>
+      <stop offset="100%" stop-color="#0B0C11"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="22%" cy="50%" r="55%">
+      <stop offset="0%" stop-color="#9DA4FF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#9DA4FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="88" height="31" rx="3" fill="url(#bg)"/>
+  <rect width="88" height="31" rx="3" fill="url(#glow)"/>
+  <rect x="0.5" y="0.5" width="87" height="30" rx="2.5" fill="none" stroke="#9DA4FF" stroke-opacity="0.45"/>
+  <rect x="2.5" y="2.5" width="83" height="26" rx="1.5" fill="none" stroke="#F2F4FA" stroke-opacity="0.08"/>
+  <!-- Minimal original line-cat emblem -->
+  <g transform="translate(8, 5.5)" fill="none" stroke="#9DA4FF" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Ears & head -->
+    <path d="M4.5 9.5 L4.5 3.5 L8.5 6.8 L12.5 6.8 L16.5 3.5 L16.5 9.5"/>
+    <!-- Body contour & curled tail -->
+    <path d="M4.5 9.5 C3.5 13 4.8 17.5 9.5 18.2 C13.5 18.8 17.2 16.8 18.2 13.8 C19 11.4 17.2 9.8 15.8 11.2 C14.8 12.2 15.6 14 17.5 14"/>
+    <!-- Eyes -->
+    <circle cx="8.2" cy="10.2" r="0.7" fill="#F2F4FA" stroke="none"/>
+    <circle cx="12.8" cy="10.2" r="0.7" fill="#F2F4FA" stroke="none"/>
+  </g>
+  <!-- Divider hairline -->
+  <line x1="31.5" y1="6.5" x2="31.5" y2="24.5" stroke="#F2F4FA" stroke-opacity="0.14"/>
+  <!-- Brand wordmark & micro label -->
+  <text x="37" y="16" fill="#F2F4FA" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.4">zhou</text>
+  <text x="37" y="24.2" fill="#9DA4FF" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="6.4" letter-spacing="0.7">DARK · 88x31</text>
+</svg>

@@ -106,7 +106,9 @@
                   "/tools",
                   "/friends",
                   "/contact",
-                  "/sources"
+                  "/sources",
+                  "/colophon",
+                  "/changelog"
                 ]
               },
               "href": {
@@ -187,7 +189,9 @@
                   "/tools",
                   "/friends",
                   "/contact",
-                  "/sources"
+                  "/sources",
+                  "/colophon",
+                  "/changelog"
                 ]
               },
               "href": {

@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import {
   articleSchema,
+  changelogSchema,
+  colophonSchema,
   homeSchema,
   musicTrackSchema,
   profileSchema,
@@ -30,6 +32,8 @@ const targets: Array<{ name: string; schema: z.ZodTypeAny }> = [
   { name: 'music-track.schema.json', schema: musicTrackSchema },
   { name: 'article.schema.json', schema: articleSchema },
   { name: 'tool.schema.json', schema: toolSchema },
+  { name: 'colophon.schema.json', schema: colophonSchema },
+  { name: 'changelog.schema.json', schema: changelogSchema },
 ];
 
 for (const target of targets) {

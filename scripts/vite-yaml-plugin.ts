@@ -7,6 +7,8 @@ import { collectYamlEntries, loadArticleEntries } from './content-files.ts';
 import {
   articleItemSchema,
   assertCrossReferences,
+  changelogSchema,
+  colophonSchema,
   homeSchema,
   musicTrackSchema,
   profileSchema,
@@ -16,6 +18,8 @@ import {
   timelineSchema,
   toolSchema,
   type ArticleItem,
+  type ChangelogContent,
+  type ColophonContent,
   type HomeContent,
   type MusicTrack,
   type ProjectContent,
@@ -51,6 +55,12 @@ function resolveSchemaForPath(normalizedPath: string): { schema: z.ZodTypeAny; l
   }
   if (normalizedPath.endsWith('/content/timeline.yaml')) {
     return { schema: timelineSchema, label: 'content/timeline.yaml' };
+  }
+  if (normalizedPath.endsWith('/content/colophon.yaml')) {
+    return { schema: colophonSchema, label: 'content/colophon.yaml' };
+  }
+  if (normalizedPath.endsWith('/content/changelog.yaml')) {
+    return { schema: changelogSchema, label: 'content/changelog.yaml' };
   }
   const projectMatch = normalizedPath.match(/\/content\/projects\/([^/]+\.ya?ml)$/);
   if (projectMatch) {
@@ -89,6 +99,8 @@ function validateAllCrossReferences(rootDir: string): void {
   const homePath = path.join(contentDir, 'home.yaml');
   const skillsPath = path.join(contentDir, 'skills.yaml');
   const timelinePath = path.join(contentDir, 'timeline.yaml');
+  const colophonPath = path.join(contentDir, 'colophon.yaml');
+  const changelogPath = path.join(contentDir, 'changelog.yaml');
   const projectsDir = path.join(contentDir, 'projects');
 
   if (!existsSync(skillsPath) || !existsSync(timelinePath) || !existsSync(projectsDir)) {
@@ -122,6 +134,22 @@ function validateAllCrossReferences(rootDir: string): void {
     parse(readFileSync(timelinePath, 'utf-8')),
     'content/timeline.yaml',
   ) as TimelineContent;
+
+  const colophon = existsSync(colophonPath)
+    ? (validateSchema(
+        colophonSchema,
+        parse(readFileSync(colophonPath, 'utf-8')),
+        'content/colophon.yaml',
+      ) as ColophonContent)
+    : undefined;
+
+  const changelog = existsSync(changelogPath)
+    ? (validateSchema(
+        changelogSchema,
+        parse(readFileSync(changelogPath, 'utf-8')),
+        'content/changelog.yaml',
+      ) as ChangelogContent)
+    : undefined;
 
   const projects: ProjectContent[] = collectYamlEntries(projectsDir).map(({ fullPath, relativePath }) =>
     validateSchema(
@@ -160,7 +188,18 @@ function validateAllCrossReferences(rootDir: string): void {
     ) as ToolItem,
   );
 
-  assertCrossReferences({ site, skills, timeline, projects, musicTracks, articles, tools, home });
+  assertCrossReferences({
+    site,
+    skills,
+    timeline,
+    projects,
+    musicTracks,
+    articles,
+    tools,
+    home,
+    colophon,
+    changelog,
+  });
 }
 
 export function yamlPlugin(): Plugin {
