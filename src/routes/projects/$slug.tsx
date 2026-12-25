@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { VideoStage } from '@/components/ui/VideoStage';
 import { getAdjacentProjects, getProjectBySlug, PROJECT_STATUS_LABELS } from '@/content';
 import { AppIcon } from '@/lib/icons';
-import { usePageTitle } from '@/lib/use-page-title';
+import { useOgImage, usePageTitle } from '@/lib/use-page-title';
 
 function ProjectNotFound() {
   usePageTitle('找不到作品');
@@ -30,6 +30,7 @@ function ProjectNotFound() {
 function ProjectDetailPage() {
   const { project, adjacent } = Route.useLoaderData();
   usePageTitle(project.title);
+  useOgImage(`og/project-${project.slug}.png`);
 
   const hasLinks = Boolean(project.links?.demo || project.links?.repo || project.links?.more);
   const metaLine = [

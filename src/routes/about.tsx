@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { PageContainer } from '@/components/layout/PageContainer';
 import { PageHeader } from '@/components/layout/PageHeader';
+import { GitHubActivityPulse } from '@/components/sections/GitHubActivityPulse';
 import { SkillsMatrix } from '@/components/sections/SkillsMatrix';
 import { TimelineList } from '@/components/sections/TimelineList';
 import { profile } from '@/content';
@@ -51,6 +52,8 @@ function AboutPage() {
             <SkillsMatrix />
           </div>
         </section>
+
+        <GitHubActivityPulse className="pt-12 pb-0 sm:pt-14 sm:pb-0" />
       </PageContainer>
     </div>
   );

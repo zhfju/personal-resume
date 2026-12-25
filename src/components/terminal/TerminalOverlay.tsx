@@ -17,13 +17,9 @@ import { useAmbientAudioContext } from '@/lib/ambient-audio-context';
 import { cn } from '@/lib/cn';
 import { copyText } from '@/lib/copy';
 import { AppIcon } from '@/lib/icons';
+import { OPEN_TERMINAL_EVENT, openTerminalOverlay } from './events';
 
-export const OPEN_TERMINAL_EVENT = 'zhou:open-terminal';
-
-export function openTerminalOverlay(): void {
-  if (typeof window === 'undefined') return;
-  window.dispatchEvent(new CustomEvent(OPEN_TERMINAL_EVENT));
-}
+export { OPEN_TERMINAL_EVENT, openTerminalOverlay };
 
 interface TerminalEntry {
   id: number;

@@ -7,7 +7,9 @@
   "scripts": {
     "preinstall": "node -e \"if(!/pnpm/.test(process.env.npm_execpath||'')){console.error('Error: This repository requires pnpm. npm, yarn, and bun are blocked.');process.exit(1);}\"",
     "dev": "vite",
-    "build": "vite build",
+    "git:meta": "tsx scripts/generate-git-meta.ts",
+    "og:generate": "tsx scripts/generate-og-images.ts",
+    "build": "pnpm git:meta && pnpm og:generate && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "content:check": "tsx scripts/check-content.ts",

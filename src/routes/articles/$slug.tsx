@@ -8,7 +8,7 @@ import { getAdjacentArticles, getArticleBySlug } from '@/content';
 import { readArticlesFilterFromState } from '@/lib/articles-filter';
 import { resolveAssetUrl } from '@/lib/assets';
 import { AppIcon } from '@/lib/icons';
-import { usePageTitle } from '@/lib/use-page-title';
+import { useOgImage, usePageTitle } from '@/lib/use-page-title';
 
 function ArticleNotFound() {
   usePageTitle('找不到文章');
@@ -31,6 +31,7 @@ function ArticleDetailPage() {
     select: (state) => readArticlesFilterFromState(state.location.state),
   });
   usePageTitle(article.title);
+  useOgImage(`og/article-${article.slug}.png`);
 
   return (
     <PageContainer className="article-page mx-auto max-w-[41rem] pt-5 pb-12 sm:pt-8 lg:pt-12">

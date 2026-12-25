@@ -220,6 +220,10 @@ const ROUTE_ALIASES: Record<string, RoutePath> = {
   '/contact': '/contact',
   sources: '/sources',
   '/sources': '/sources',
+  colophon: '/colophon',
+  '/colophon': '/colophon',
+  changelog: '/changelog',
+  '/changelog': '/changelog',
 };
 
 const CAT_TARGETS = [
@@ -1671,6 +1675,8 @@ function getArgCandidates(cmd: string): string[] {
         'friends',
         'contact',
         'sources',
+        'colophon',
+        'changelog',
         '..',
         ...projects.map((p) => `projects/${p.slug}`),
         ...articles.map((a) => `articles/${a.slug}`),
@@ -1687,6 +1693,8 @@ function getArgCandidates(cmd: string): string[] {
         'friends',
         'contact',
         'sources',
+        'colophon',
+        'changelog',
       ];
     case 'cat':
       return [

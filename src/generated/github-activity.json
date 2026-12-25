@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T21:16:45.022Z",
+  "generatedAt": "2026-12-25T21:20:23.052Z",
   "username": "zhfju",
   "profileUrl": "https://github.com/zhfju",
   "source": "github",
@@ -1967,10 +1967,10 @@
     ]
   ],
   "latestCommit": {
-    "hash": "81061c60c5c79b5f57e3d93a36cffe3f2df46d7f",
-    "shortHash": "81061c6",
-    "date": "2026-12-22T02:47:04+08:00",
-    "subject": "change project's order",
-    "url": "https://github.com/zhfju/personal-resume/commit/81061c60c5c79b5f57e3d93a36cffe3f2df46d7f"
+    "hash": "6e43b1b14cda41f39d89b9cfc0d8d11bbbfec5f7",
+    "shortHash": "6e43b1b",
+    "date": "2026-12-26T05:18:41+08:00",
+    "subject": "Merge branch 'swarm-build-automation-1a998ddc' into feat/creative-features",
+    "url": "https://github.com/zhfju/personal-resume/commit/6e43b1b14cda41f39d89b9cfc0d8d11bbbfec5f7"
   }
 }
