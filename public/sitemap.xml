@@ -41,31 +41,6 @@
     <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://zhfju.github.io/personal-resume/colophon</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://zhfju.github.io/personal-resume/changelog</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://zhfju.github.io/personal-resume/now</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://zhfju.github.io/personal-resume/uses</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://zhfju.github.io/personal-resume/guestbook</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://zhfju.github.io/personal-resume/projects/anon-entry</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -82,6 +57,11 @@
   </url>
   <url>
     <loc>https://zhfju.github.io/personal-resume/projects/link-inspector</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://zhfju.github.io/personal-resume/projects/linepay-capture</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

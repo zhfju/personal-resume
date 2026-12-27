@@ -10,10 +10,6 @@ export const routePathSchema = z.enum([
   '/friends',
   '/contact',
   '/sources',
-  '/colophon',
-  '/changelog',
-  '/now',
-  '/uses',
   '/guestbook',
 ]);
 export type RoutePath = z.infer<typeof routePathSchema>;
@@ -654,188 +650,6 @@ export const homeSchema = z.object({
 
 export type HomeContent = z.infer<typeof homeSchema>;
 
-const colophonTypographySpecimenSchema = z.object({
-  id: nonEmptyString,
-  name: nonEmptyString,
-  role: nonEmptyString,
-  token: nonEmptyString,
-  fontKey: z.enum(['brand', 'serif', 'sans', 'mono']),
-  sample: nonEmptyString,
-  secondarySample: nonEmptyString.optional(),
-  note: nonEmptyString.optional(),
-});
-
-const colophonColorTokenSchema = z.object({
-  name: nonEmptyString,
-  cssVar: nonEmptyString,
-  tailwindToken: nonEmptyString,
-  role: nonEmptyString,
-});
-
-const colophonColorGroupSchema = z.object({
-  id: nonEmptyString,
-  label: nonEmptyString,
-  items: z.array(colophonColorTokenSchema).min(1),
-});
-
-const colophonGlassSurfaceSchema = z.object({
-  id: nonEmptyString,
-  className: z.enum(['glass-bar', 'glass-surface', 'glass-surface-warm', 'glass-subtle', 'glass-drawer']),
-  label: nonEmptyString,
-  usage: nonEmptyString,
-  specs: nonEmptyString,
-});
-
-const colophonDesignNoteSchema = z.object({
-  id: nonEmptyString,
-  title: nonEmptyString,
-  summary: nonEmptyString,
-  details: nonEmptyString,
-});
-
-const colophonStackItemSchema = z.object({
-  label: nonEmptyString,
-  value: nonEmptyString,
-  note: nonEmptyString.optional(),
-});
-
-export const colophonSchema = z.object({
-  heading: nonEmptyString,
-  subtitle: nonEmptyString.optional(),
-  description: nonEmptyString,
-  typography: z.object({
-    heading: nonEmptyString,
-    description: nonEmptyString.optional(),
-    specimens: z.array(colophonTypographySpecimenSchema).min(1),
-  }),
-  tokens: z.object({
-    heading: nonEmptyString,
-    description: nonEmptyString.optional(),
-    groups: z.array(colophonColorGroupSchema).min(1),
-  }),
-  surfaces: z.object({
-    heading: nonEmptyString,
-    description: nonEmptyString.optional(),
-    items: z.array(colophonGlassSurfaceSchema).min(1),
-  }),
-  notes: z.object({
-    heading: nonEmptyString,
-    description: nonEmptyString.optional(),
-    items: z.array(colophonDesignNoteSchema).min(1),
-  }),
-  stack: z
-    .object({
-      heading: nonEmptyString,
-      items: z.array(colophonStackItemSchema).min(1),
-    })
-    .optional(),
-});
-
-export type ColophonContent = z.infer<typeof colophonSchema>;
-export type ColophonTypographySpecimen = z.infer<typeof colophonTypographySpecimenSchema>;
-export type ColophonColorToken = z.infer<typeof colophonColorTokenSchema>;
-export type ColophonGlassSurface = z.infer<typeof colophonGlassSurfaceSchema>;
-
-const changelogMilestoneSchema = z.object({
-  id: nonEmptyString,
-  version: nonEmptyString,
-  period: nonEmptyString,
-  era: nonEmptyString,
-  title: nonEmptyString,
-  summary: nonEmptyString,
-  changes: z.array(nonEmptyString).min(1),
-  tags: z.array(nonEmptyString).default([]),
-  hidden: z.boolean().optional(),
-});
-
-export const changelogSchema = z.object({
-  heading: nonEmptyString,
-  subtitle: nonEmptyString.optional(),
-  description: nonEmptyString,
-  milestonesHeading: nonEmptyString.default('演進里程碑'),
-  commitsHeading: nonEmptyString.default('近期提交紀錄'),
-  commitsDescription: nonEmptyString.optional(),
-  commitsEmptyText: nonEmptyString.default('目前尚未產生自動提交紀錄，建置時將從 Git 歷史同步。'),
-  milestones: z.array(changelogMilestoneSchema).min(1),
-});
-
-export type ChangelogContent = z.infer<typeof changelogSchema>;
-export type ChangelogMilestone = z.infer<typeof changelogMilestoneSchema>;
-
-const nowFocusItemSchema = z.object({
-  title: nonEmptyString,
-  detail: nonEmptyString,
-  meta: nonEmptyString.optional(),
-  status: nonEmptyString.optional(),
-  href: z.httpUrl().optional(),
-});
-
-const nowFocusSectionSchema = z.object({
-  id: z.string().regex(/^[a-z0-9-]+$/, 'Section id must be lowercase alphanumeric with hyphens'),
-  label: nonEmptyString,
-  heading: nonEmptyString,
-  items: z.array(nowFocusItemSchema).min(1),
-});
-
-const nowSnapshotSchema = z.object({
-  id: nonEmptyString,
-  date: nonEmptyString,
-  period: nonEmptyString,
-  title: nonEmptyString,
-  summary: nonEmptyString,
-  highlights: z.array(nonEmptyString).min(1),
-  tags: z.array(nonEmptyString).default([]),
-});
-
-export const nowSchema = z.object({
-  heading: nonEmptyString,
-  subtitle: nonEmptyString.optional(),
-  description: nonEmptyString,
-  updatedAt: nonEmptyString,
-  location: nonEmptyString.optional(),
-  status: nonEmptyString.optional(),
-  sections: z.array(nowFocusSectionSchema).min(1),
-  snapshotsHeading: nonEmptyString.default('歷史快照'),
-  snapshotsDescription: nonEmptyString.optional(),
-  snapshots: z.array(nowSnapshotSchema).default([]),
-});
-
-export type NowContent = z.infer<typeof nowSchema>;
-export type NowFocusSection = z.infer<typeof nowFocusSectionSchema>;
-export type NowSnapshot = z.infer<typeof nowSnapshotSchema>;
-
-const usesCategorySchema = z.object({
-  id: z.string().regex(/^[a-z0-9-]+$/, 'Category id must be lowercase alphanumeric with hyphens'),
-  label: nonEmptyString,
-  description: nonEmptyString.optional(),
-});
-
-const usesItemSchema = z.object({
-  id: nonEmptyString,
-  category: nonEmptyString,
-  name: nonEmptyString,
-  spec: nonEmptyString.optional(),
-  description: nonEmptyString,
-  note: nonEmptyString.optional(),
-  href: z.httpUrl().optional(),
-  tags: z.array(nonEmptyString).default([]),
-  hidden: z.boolean().optional(),
-});
-
-export const usesSchema = z.object({
-  heading: nonEmptyString,
-  subtitle: nonEmptyString.optional(),
-  description: nonEmptyString,
-  allLabel: nonEmptyString.default('全部'),
-  updatedAt: nonEmptyString.optional(),
-  categories: z.array(usesCategorySchema).min(1),
-  items: z.array(usesItemSchema).min(1),
-});
-
-export type UsesContent = z.infer<typeof usesSchema>;
-export type UsesCategory = z.infer<typeof usesCategorySchema>;
-export type UsesItem = z.infer<typeof usesItemSchema>;
-
 export const guestbookSchema = z.object({
   heading: nonEmptyString,
   subtitle: nonEmptyString.optional(),
@@ -882,10 +696,6 @@ export function assertCrossReferences(input: {
   articles?: ArticleItem[];
   tools?: ToolItem[];
   home?: HomeContent;
-  colophon?: ColophonContent;
-  changelog?: ChangelogContent;
-  now?: NowContent;
-  uses?: UsesContent;
   guestbook?: GuestbookContent;
 }): void {
   const categoryIds = new Set<string>();
@@ -989,67 +799,6 @@ export function assertCrossReferences(input: {
         throw new Error(`home.yaml: duplicate card id "${card.id}".`);
       }
       cardIds.add(card.id);
-    }
-  }
-
-  if (input.changelog) {
-    const milestoneIds = new Set<string>();
-    for (const milestone of input.changelog.milestones) {
-      if (milestoneIds.has(milestone.id)) {
-        throw new Error(`changelog.yaml: duplicate milestone id "${milestone.id}".`);
-      }
-      milestoneIds.add(milestone.id);
-    }
-  }
-
-  if (input.colophon) {
-    const specimenIds = new Set<string>();
-    for (const specimen of input.colophon.typography.specimens) {
-      if (specimenIds.has(specimen.id)) {
-        throw new Error(`colophon.yaml: duplicate typography specimen id "${specimen.id}".`);
-      }
-      specimenIds.add(specimen.id);
-    }
-  }
-
-  if (input.now) {
-    const sectionIds = new Set<string>();
-    for (const section of input.now.sections) {
-      if (sectionIds.has(section.id)) {
-        throw new Error(`now.yaml: duplicate section id "${section.id}".`);
-      }
-      sectionIds.add(section.id);
-    }
-
-    const snapshotIds = new Set<string>();
-    for (const snapshot of input.now.snapshots) {
-      if (snapshotIds.has(snapshot.id)) {
-        throw new Error(`now.yaml: duplicate snapshot id "${snapshot.id}".`);
-      }
-      snapshotIds.add(snapshot.id);
-    }
-  }
-
-  if (input.uses) {
-    const usesCategoryIds = new Set<string>();
-    for (const cat of input.uses.categories) {
-      if (usesCategoryIds.has(cat.id)) {
-        throw new Error(`uses.yaml: duplicate category id "${cat.id}".`);
-      }
-      usesCategoryIds.add(cat.id);
-    }
-
-    const usesItemIds = new Set<string>();
-    for (const item of input.uses.items) {
-      if (usesItemIds.has(item.id)) {
-        throw new Error(`uses.yaml: duplicate item id "${item.id}".`);
-      }
-      usesItemIds.add(item.id);
-      if (!usesCategoryIds.has(item.category)) {
-        throw new Error(
-          `uses.yaml: item "${item.id}" references unknown category "${item.category}".`,
-        );
-      }
     }
   }
 }

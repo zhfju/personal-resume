@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=../schemas/project.schema.json
+slug: linepay-capture
+order: 5
+featured: true
+draft: false
+
+title: "LINE Pay Capture"
+period: "2026/12"
+status: active
+category: "行動與工具應用"
+
+summary: "零外部依賴、完全離線的 Android 通知記帳工具，自動監聽 LINE Pay 付款與退款通知並計算月度淨支出。"
+role: "獨立設計與 Android 原生開發（並開源去識別化模板）"
+tags:
+  - Android
+  - Kotlin
+  - NotificationListener
+  - Open Source
+
+layout: portrait
+
+media:
+  type: image
+  src: media/linepay-capture-demo.png
+  width: 492
+  height: 854
+  alt: "LINE Pay Capture 實機示範畫面，呈現月度淨支出統計卡片、月份切換膠囊、搜尋欄與付款紀錄列表"
+
+links:
+  repo: "https://github.com/zhfju/linepay-capture"
+
+details:
+  overview: "針對行動支付消費紀錄散落於聊天通知、手動記帳容易遺漏的痛點，打造極輕量、完全不申請網路權限的原生 Kotlin Android 工具，並將去識別化後的專案以 MIT License 開源為可複用模板。"
+  problem: "日常透過 LINE Pay 付款或取消退款時，交易通知夾雜在聊天訊息中且難以按月統計淨支出；市售記帳 App 又往往要求雲端帳號或過多權限，體積龐大且隱私疑慮高。"
+  solution: "透過系統原生 NotificationListenerService 於背景執行緒攔截 LINE 內建錢包與獨立版 LINE Pay 通知，以純 Kotlin 解析器區分付款、取消／退款、收款與點數折抵，並以原子寫入保存至本機 JSONL 佇列。"
+  highlights:
+    - "零外部 Runtime 依賴且刻意不申請 INTERNET 權限，純原生 Release APK 僅約 172 KB（無圖示模板僅約 68 KB）"
+    - "自動區分付款、取消退款與收款，避免退款被誤算入月支出並支援 LINE POINTS 折抵解析"
+    - "支援月份切換、即時搜尋、單筆編輯／刪除、手動補登與智慧去重"
+    - "支援 JSONL / CSV（含 UTF-8 BOM）/ 純文字摘要匯出，以及 JSONL 備份一鍵匯入還原"
+    - "提供完全去識別化且無圖示的 MIT 開源模板，附完整改裝指南供套用至其他 App 通知"
+  techStack:
+    - "Kotlin & Android Framework（無第三方 Runtime 依賴）"
+    - "NotificationListenerService & MessagingStyle 解析"
+    - "ExecutorService 背景處理與暫存檔原子寫入（JSONL）"
+    - "Gradle 8.9 / AGP 8.5.2（R8 混淆與資源壓縮）"
+    - "JUnit 4 純 JVM 單元測試"

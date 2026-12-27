@@ -83,41 +83,6 @@ const CORE_PAGES: CorePageSpec[] = [
     priority: '0.5',
     changefreq: 'monthly',
   },
-  {
-    path: '/colophon',
-    label: 'Colophon',
-    description: 'Design system documentation covering typography, color tokens, and surfaces.',
-    priority: '0.6',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/changelog',
-    label: 'Changelog',
-    description: 'Site evolution milestones and recent Git commit history.',
-    priority: '0.6',
-    changefreq: 'weekly',
-  },
-  {
-    path: '/now',
-    label: 'Now',
-    description: 'What zhou is currently working on, studying, and exploring.',
-    priority: '0.7',
-    changefreq: 'weekly',
-  },
-  {
-    path: '/uses',
-    label: 'Uses',
-    description: 'Hardware, software, editor setup, and daily tools.',
-    priority: '0.6',
-    changefreq: 'monthly',
-  },
-  {
-    path: '/guestbook',
-    label: 'Guestbook',
-    description: 'Public visitor guestbook and notes.',
-    priority: '0.6',
-    changefreq: 'weekly',
-  },
 ];
 
 function resolveSiteUrl(): string {

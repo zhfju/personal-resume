@@ -33,9 +33,10 @@
           </span>
         </button>
 
-        <div class="zt-ext-mode-pills" role="group" aria-label="檢視模式快速切換">
-          <button type="button" class="zt-ext-pill is-active" data-ext-state="on">重構工作台</button>
-          <button type="button" class="zt-ext-pill" data-ext-state="off">原版知途（關閉套件）</button>
+        <div class="zt-ext-mode-pills" role="group" aria-label="運作模式快速切換">
+          <button type="button" class="zt-ext-pill is-active" data-ext-state="human">正常人模式</button>
+          <button type="button" class="zt-ext-pill" data-ext-state="ai">AI 專用模式</button>
+          <button type="button" class="zt-ext-pill" data-ext-state="off">停用（原版）</button>
         </div>
       </div>
 
@@ -104,6 +105,15 @@
 
       <!-- Main Workspace Area -->
       <main class="zt-main">
+        <!-- AI Mode Minimal Control Bar (visible only in data-zt-mode="ai") -->
+        <div id="zt-ai-bar" class="zt-ai-bar" role="region" aria-label="AI 專用模式控制列">
+          <span id="zt-ai-status" class="zt-ai-status">[第 1 週 | 1. Two Sum | 已完成]</span>
+          <div class="zt-ai-actions">
+            <button type="button" id="btn-ai-focus" class="zt-ai-btn" aria-pressed="false">僅看最新 2 則</button>
+            <button type="button" id="btn-ai-exit" class="zt-ai-btn">工具</button>
+          </div>
+        </div>
+
         <!-- View 1: Chat Workspace -->
         <section id="view-chat" class="zt-view is-active">
           <!-- Refactored Dual-Row Studio Topbar (visible when extension enabled) -->
@@ -160,6 +170,9 @@
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
                   <span>新增題目</span>
                 </button>
+                <button type="button" id="btn-topbar-ai-mode" class="zt-tool-btn" title="切換至 AI 專用極簡模式">
+                  <span>AI 模式</span>
+                </button>
                 <button type="button" id="btn-export-chat" class="zt-tool-btn" title="匯出 Markdown 筆記">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
                   <span>匯出</span>
@@ -194,12 +207,19 @@
               </button>
             </div>
             <div id="native-config-drawer" class="zt-native-drawer" hidden>
-              <div class="zt-native-drawer-row">
-                <label for="native-topic-select">選擇討論題目</label>
-                <select id="native-topic-select" class="zt-native-select"></select>
+              <div class="zt-native-drawer-top">
+                <div class="zt-native-select-col">
+                  <label for="native-topic-select">目前題目</label>
+                  <select id="native-topic-select" class="zt-native-select"></select>
+                </div>
+                <button type="button" id="btn-native-open-new" class="zt-native-btn">+ 新增題目</button>
+              </div>
+              <div class="zt-native-drawer-meta">
+                <span id="native-drawer-stage" class="zt-native-stage-inline">✓ 已完成 · AI 學習進度</span>
+                <span class="zt-native-time-inline">上次對話：21:16</span>
               </div>
               <div class="zt-native-drawer-row">
-                <label for="native-new-input">或建立新題目</label>
+                <button type="button" id="btn-native-export" class="zt-native-btn">下載本題對話紀錄</button>
                 <div class="zt-native-new-group">
                   <input type="text" id="native-new-input" placeholder="例如：66. Plus One" />
                   <button type="button" id="btn-native-create" class="zt-native-btn-primary">建立並切換</button>
@@ -255,6 +275,7 @@
             </div>
 
             <div class="zt-composer-shell">
+              <div class="zt-ai-composer-label">[主對話輸入框 | 回覆知途助教]</div>
               <div id="code-suggest-pill" class="zt-code-suggest-pill" role="region" aria-label="程式碼區塊建議" hidden></div>
 
               <div id="composer-box" class="zt-composer-box">
@@ -276,10 +297,6 @@
                   rows="1"
                   placeholder="輸入問題、貼上程式碼，或輸入 ```java 後按 Enter…（/ 聚焦，Enter 送出）"
                 ></textarea>
-
-                <button type="button" id="btn-voice-sim" class="zt-voice-btn" title="語音輸入相容保留區">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
-                </button>
 
                 <button type="button" id="btn-send" class="zt-send-btn">送出</button>
               </div>
@@ -304,9 +321,31 @@
 
         <!-- View 3: Personal Settings -->
         <section id="view-settings" class="zt-view zt-subview">
-          <div class="zt-subview-inner">
+          <!-- Native Original Settings Card (shown when extension is OFF) -->
+          <div class="zt-native-settings-card">
+            <h2>個人設定</h2>
+            <p class="zt-sub">依照自己的習慣設定學習介面。</p>
+            <h3>對話送出方式</h3>
+            <label class="zt-native-radio-card is-selected">
+              <input type="radio" name="native-send-mode" checked />
+              <span>
+                <strong>按 Enter 送出</strong> <small>（預設）</small>
+                <em>要換行時按 Shift + Enter。</em>
+              </span>
+            </label>
+            <label class="zt-native-radio-card">
+              <input type="radio" name="native-send-mode" />
+              <span>
+                <strong>按 Ctrl + Enter 送出</strong>
+                <em>Enter 只換行，適合常貼多行程式碼的人。Mac 也可以按 ⌘ + Enter。</em>
+              </span>
+            </label>
+            <p class="zt-native-settings-note">設定只存在這台電腦的這個瀏覽器裡，適用於此瀏覽器中的所有學生課程。</p>
+          </div>
+
+          <div class="zt-subview-inner zt-ext-settings-inner">
             <div class="zt-settings-head">
-              <p class="zt-eyebrow">Zhitu Studio v1.1.0 擴充套件設定</p>
+              <p class="zt-eyebrow">Zhitu Studio v1.2.1 擴充套件設定</p>
               <h2>個人設定工作台</h2>
               <p class="zt-sub">調整介面外觀、主題點綴色與 AI 助教引導風格，所有設定即時套用。</p>
             </div>

@@ -1,51 +1,14 @@
 {
-  "generatedAt": "2026-12-25T23:53:34.721Z",
+  "generatedAt": "2026-12-27T18:08:11.972Z",
   "username": "zhfju",
   "profileUrl": "https://github.com/zhfju",
   "source": "github",
-  "totalContributions": 94,
+  "totalContributions": 95,
   "range": {
-    "start": "2025-12-21",
-    "end": "2026-12-25"
+    "start": "2025-12-28",
+    "end": "2026-12-27"
   },
   "weeks": [
-    [
-      {
-        "date": "2025-12-21",
-        "count": 0,
-        "level": 0
-      },
-      {
-        "date": "2025-12-22",
-        "count": 0,
-        "level": 0
-      },
-      {
-        "date": "2025-12-23",
-        "count": 0,
-        "level": 0
-      },
-      {
-        "date": "2025-12-24",
-        "count": 0,
-        "level": 0
-      },
-      {
-        "date": "2025-12-25",
-        "count": 0,
-        "level": 0
-      },
-      {
-        "date": "2025-12-26",
-        "count": 0,
-        "level": 0
-      },
-      {
-        "date": "2025-12-27",
-        "count": 0,
-        "level": 0
-      }
-    ],
     [
       {
         "date": "2025-12-28",
@@ -1963,14 +1926,26 @@
         "date": "2026-12-25",
         "count": 0,
         "level": 0
+      },
+      {
+        "date": "2026-12-26",
+        "count": 0,
+        "level": 0
+      }
+    ],
+    [
+      {
+        "date": "2026-12-27",
+        "count": 1,
+        "level": 1
       }
     ]
   ],
   "latestCommit": {
-    "hash": "e752d69b24898f0f8c74049b3d2a74205bd9c2c8",
-    "shortHash": "e752d69",
-    "date": "2026-12-26T07:52:13+08:00",
-    "subject": "Merge branch 'swarm-indie-pages-2c3967ff' into feat/creative-features",
-    "url": "https://github.com/zhfju/personal-resume/commit/e752d69b24898f0f8c74049b3d2a74205bd9c2c8"
+    "hash": "14b7360576f8302d83bf88b7e00e64537a0fa42f",
+    "shortHash": "14b7360",
+    "date": "2026-12-26T07:53:50+08:00",
+    "subject": "feat: integrate wave-2 command palette, indie pages, feeds, and easter eggs",
+    "url": "https://github.com/zhfju/personal-resume/commit/14b7360576f8302d83bf88b7e00e64537a0fa42f"
   }
 }

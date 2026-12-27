@@ -5,9 +5,6 @@ import { fileURLToPath } from 'node:url';
 import type {
   ContributionDay,
   ContributionLevel,
-  GitChangelogData,
-  GitCommitGroup,
-  GitCommitItem,
   GitHubActivityData,
   LatestCommitPulse,
 } from '../src/generated/types.ts';
@@ -18,26 +15,7 @@ const generatedDir = path.join(rootDir, 'src', 'generated');
 
 const GITHUB_USERNAME = process.env.GITHUB_USERNAME?.trim() || 'zhfju';
 const GITHUB_REPO = process.env.GITHUB_REPO?.trim() || 'zhfju/personal-resume';
-const MAX_CHANGELOG_COMMITS = 40;
 const FETCH_TIMEOUT_MS = 6000;
-
-const CONVENTIONAL_LABELS: Record<string, string> = {
-  feat: '新功能',
-  fix: '修復',
-  perf: '效能優化',
-  refactor: '重構',
-  style: '樣式調整',
-  docs: '文件',
-  content: '內容更新',
-  build: '建置流程',
-  ci: '持續整合',
-  test: '測試',
-  chore: '雜項維護',
-  revert: '回退',
-  other: '其他變更',
-};
-
-const KNOWN_TYPES = new Set(Object.keys(CONVENTIONAL_LABELS).filter((t) => t !== 'other'));
 
 function runGit(args: string[]): string | null {
   try {
@@ -52,89 +30,26 @@ function runGit(args: string[]): string | null {
   }
 }
 
-function parseConventionalSubject(subject: string): {
-  type: string;
-  scope: string | null;
-  description: string;
-  breaking: boolean;
-} {
-  const match = subject.match(/^([a-zA-Z]+)(?:\(([^)]+)\))?(!)?:\s*(.+)$/);
-  if (!match) {
-    return {
-      type: 'other',
-      scope: null,
-      description: subject.trim(),
-      breaking: false,
-    };
-  }
-
-  const rawType = (match[1] ?? '').toLowerCase();
-  const type = KNOWN_TYPES.has(rawType) ? rawType : 'other';
-  const scope = match[2]?.trim() || null;
-  const breaking = Boolean(match[3]);
-  const description = (match[4] ?? subject).trim();
-
-  return { type, scope, description, breaking };
-}
-
-function getLocalGitCommits(limit: number): GitCommitItem[] {
+function getLatestCommitPulse(): LatestCommitPulse | null {
   const separator = '\x1f';
-  const recordSeparator = '\x1e';
-  const format = ['%H', '%h', '%aI', '%an', '%s'].join(separator) + recordSeparator;
-  const raw = runGit(['log', `-n`, String(limit), `--format=${format}`]);
-  if (!raw) return [];
+  const format = ['%H', '%h', '%aI', '%s'].join(separator);
+  const raw = runGit(['log', '-n', '1', `--format=${format}`]);
+  if (!raw) return null;
 
-  const commits: GitCommitItem[] = [];
-  for (const record of raw.split(recordSeparator)) {
-    const trimmed = record.trim();
-    if (!trimmed) continue;
-    const parts = trimmed.split(separator);
-    const hash = parts[0]?.trim() ?? '';
-    const shortHash = parts[1]?.trim() ?? '';
-    const date = parts[2]?.trim() ?? '';
-    const author = parts[3]?.trim() ?? '';
-    const subject = parts[4]?.trim() ?? '';
-    if (!hash || !shortHash || !date) continue;
+  const parts = raw.split(separator);
+  const hash = parts[0]?.trim() ?? '';
+  const shortHash = parts[1]?.trim() ?? '';
+  const date = parts[2]?.trim() ?? '';
+  const subject = parts[3]?.trim() ?? '';
+  if (!hash || !shortHash || !date) return null;
 
-    const parsed = parseConventionalSubject(subject);
-    commits.push({
-      hash,
-      shortHash,
-      date,
-      day: date.slice(0, 10),
-      author,
-      subject,
-      type: parsed.type,
-      scope: parsed.scope,
-      description: parsed.description,
-      breaking: parsed.breaking,
-    });
-  }
-
-  return commits;
-}
-
-function groupCommits(commits: GitCommitItem[]): GitCommitGroup[] {
-  const buckets = new Map<string, GitCommitItem[]>();
-  for (const commit of commits) {
-    const list = buckets.get(commit.type) ?? [];
-    list.push(commit);
-    buckets.set(commit.type, list);
-  }
-
-  const orderedTypes = Object.keys(CONVENTIONAL_LABELS);
-  const groups: GitCommitGroup[] = [];
-  for (const type of orderedTypes) {
-    const list = buckets.get(type);
-    if (!list || list.length === 0) continue;
-    groups.push({
-      type,
-      label: CONVENTIONAL_LABELS[type] ?? type,
-      count: list.length,
-      commits: list,
-    });
-  }
-  return groups;
+  return {
+    hash,
+    shortHash,
+    date,
+    subject,
+    url: `https://github.com/${GITHUB_REPO}/commit/${hash}`,
+  };
 }
 
 function formatUtcDate(date: Date): string {
@@ -334,26 +249,7 @@ async function main() {
   const generatedAt = new Date().toISOString();
   mkdirSync(generatedDir, { recursive: true });
 
-  // 1. Local git changelog
-  const branch = runGit(['rev-parse', '--abbrev-ref', 'HEAD']) ?? 'main';
-  const totalCommitsRaw = runGit(['rev-list', '--count', 'HEAD']);
-  const totalCommits = totalCommitsRaw ? Number.parseInt(totalCommitsRaw, 10) || 0 : 0;
-  const commits = getLocalGitCommits(MAX_CHANGELOG_COMMITS);
-  const latestCommit = commits[0] ?? null;
-
-  const changelogData: GitChangelogData = {
-    generatedAt,
-    branch,
-    totalCommits,
-    latestCommit,
-    commits,
-    groups: groupCommits(commits),
-  };
-
-  const changelogPath = path.join(generatedDir, 'git-changelog.json');
-  writeFileSync(changelogPath, `${JSON.stringify(changelogData, null, 2)}\n`, 'utf-8');
-
-  // 2. GitHub activity heatmap (online -> fallback API -> local git)
+  // GitHub activity heatmap (online -> fallback API -> local git)
   const offlineMode = process.env.OFFLINE_BUILD === '1';
   let source: GitHubActivityData['source'] = 'local-git';
   let dayMap: Map<string, { count: number; level?: ContributionLevel }> | null = null;
@@ -378,15 +274,7 @@ async function main() {
   }
 
   const matrix = buildWeeksMatrix(dayMap);
-  const latestPulse: LatestCommitPulse | null = latestCommit
-    ? {
-        hash: latestCommit.hash,
-        shortHash: latestCommit.shortHash,
-        date: latestCommit.date,
-        subject: latestCommit.subject,
-        url: `https://github.com/${GITHUB_REPO}/commit/${latestCommit.hash}`,
-      }
-    : null;
+  const latestPulse = getLatestCommitPulse();
 
   const activityData: GitHubActivityData = {
     generatedAt,
@@ -403,7 +291,7 @@ async function main() {
   writeFileSync(activityPath, `${JSON.stringify(activityData, null, 2)}\n`, 'utf-8');
 
   console.log(
-    `[git:meta] OK — ${commits.length} commits (${branch}) -> src/generated/git-changelog.json; ${matrix.totalContributions} contributions (${source}, ${matrix.weeks.length}w) -> src/generated/github-activity.json`,
+    `[git:meta] OK — ${matrix.totalContributions} contributions (${source}, ${matrix.weeks.length}w) -> src/generated/github-activity.json`,
   );
 }
 

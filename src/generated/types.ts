@@ -1,32 +1,3 @@
-export interface GitCommitItem {
-  hash: string;
-  shortHash: string;
-  date: string;
-  day: string;
-  author: string;
-  subject: string;
-  type: string;
-  scope: string | null;
-  description: string;
-  breaking: boolean;
-}
-
-export interface GitCommitGroup {
-  type: string;
-  label: string;
-  count: number;
-  commits: GitCommitItem[];
-}
-
-export interface GitChangelogData {
-  generatedAt: string;
-  branch: string;
-  totalCommits: number;
-  latestCommit: GitCommitItem | null;
-  commits: GitCommitItem[];
-  groups: GitCommitGroup[];
-}
-
 export type ContributionLevel = 0 | 1 | 2 | 3 | 4;
 
 export interface ContributionDay {

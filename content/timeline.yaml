@@ -6,12 +6,13 @@ items:
     period: "2026 – 現在"
     stage: "大一 · 醫學資訊"
     title: "大學生活"
-    summary: "就讀輔大醫學資訊，課餘參與查證與設計競賽，並針對日常需求開發工具與應用。"
+    summary: "٩( ๑╹ ꇴ╹)۶"
     highlights:     
+      - "2026/12/28 製作line pay 通知背景擷取工具「LINE Pay Capture」"
       - "2026/12/20 參加第八屆振興醫院國際電子耳暨聽覺醫學論壇"
       - "2026/12/5 參加 se4rch"
       - "開發防詐騙連結與訊息檢測工具「Link Inspector」"
-      - "開發Android 專用treads 文章收藏app「拾頁」"
+      - "製作Android 專用threads 文章收藏app「拾頁」"
     tags:
       - 程式
       - app

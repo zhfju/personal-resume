@@ -4,7 +4,7 @@
 
 Zh，就讀輔仁大學醫學資訊一。比較實用的專案只有拾頁和ZC，另外也寫了幾個平常自己會用到的 Chrome 擴充功能。
 
-國中起於程式設計社接觸 Arduino、micro:bit 與 3D 列印建模；高中自學前端切版並學習 Java。上大學後除了系上課程，也去打 se4rch、準備育秀盃，課餘想到什麼缺的功能就自己動手寫。
+國中起於程式設計社接觸 Arduino、micro:bit 與 3D 列印建模；高中自學前端切版並學習 Java。上大學後除了系上課程，也想去參加看看各種活動，以及自己寫一些專案。
 
 ## Profile
 
@@ -26,11 +26,6 @@ Zh，就讀輔仁大學醫學資訊一。比較實用的專案只有拾頁和ZC�
 - [Friends](https://zhfju.github.io/personal-resume/friends): Directory of friends and linked personal websites.
 - [Contact](https://zhfju.github.io/personal-resume/contact): Email, GitHub, Instagram, and contact channels.
 - [Sources](https://zhfju.github.io/personal-resume/sources): Open-source licenses, font attributions, and asset credits.
-- [Colophon](https://zhfju.github.io/personal-resume/colophon): Design system documentation covering typography, color tokens, and surfaces.
-- [Changelog](https://zhfju.github.io/personal-resume/changelog): Site evolution milestones and recent Git commit history.
-- [Now](https://zhfju.github.io/personal-resume/now): What zhou is currently working on, studying, and exploring.
-- [Uses](https://zhfju.github.io/personal-resume/uses): Hardware, software, editor setup, and daily tools.
-- [Guestbook](https://zhfju.github.io/personal-resume/guestbook): Public visitor guestbook and notes.
 
 ## Projects
 
@@ -38,10 +33,11 @@ Zh，就讀輔仁大學醫學資訊一。比較實用的專案只有拾頁和ZC�
 - [ZC](https://zhfju.github.io/personal-resume/projects/zc): 雙向帳號互動 App。雙方互發日常任務、確認進度並發放金幣，搭配金庫與商城兌換。 [行動與工具應用 | 2026/4 | completed] (Tags: Vue 3, TypeScript, Supabase, PWA)
 - [拾頁](https://zhfju.github.io/personal-resume/projects/shiye): Threads 私人書架。支援手機外部分享一鍵收錄串文，結合圖片 OCR、AI 摘要與雲端備份。 [行動與工具應用 | 2026/11 | active] (Tags: Android, Kotlin, Jetpack Compose, Gemini AI)
 - [Link Inspector 連結風險檢測](https://zhfju.github.io/personal-resume/projects/link-inspector): 整合無頭瀏覽器跳轉展開、RDAP／WHOIS 網域年齡、5 大外部情資與 14 條防詐規則，支援直接貼上整則簡訊進行多模態風險檢測。 [行動與工具應用 | 2026/12 | completed] (Tags: FastAPI, Playwright, Python, Gemini Vision, Cloud Run)
+- [LINE Pay Capture](https://zhfju.github.io/personal-resume/projects/linepay-capture): 零外部依賴、完全離線的 Android 通知記帳工具，自動監聽 LINE Pay 付款與退款通知並計算月度淨支出。 [行動與工具應用 | 2026/12 | active] (Tags: Android, Kotlin, NotificationListener, Open Source)
 
 ## Tools
 
-- [知途重構工作台](https://zhfju.github.io/personal-resume/tools): 原版白底重構為深色工作台，速切當週題號與智慧程式碼區塊輸入，並為學生氣泡即時語法著色與監測 API。 [Chrome 擴充功能 | v1.1.0] (Tags: Manifest V3, JavaScript, CSS3)
+- [知途重構工作台](https://zhfju.github.io/personal-resume/tools): 原版白底重構為深色工作台，支援正常人／AI 專用／停用三模式切換、題號速切、智慧程式碼區塊與 API 監測。 [Chrome 擴充功能 | v1.2.1] (Tags: Manifest V3, JavaScript, CSS3)
 - [SketchBoard 演算法白板](https://zhfju.github.io/personal-resume/tools): 瀏覽器側邊欄一鍵拉出手繪白板，內建雙指標陣列與二元樹積木，畫完直接複製成圖片。 [Chrome 擴充功能 | v1.0.0] (Tags: Manifest V3, Canvas 2D, Side Panel)
 
 ## Articles

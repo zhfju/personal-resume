@@ -229,14 +229,38 @@ export function useAmbientAudio(tracks: readonly MusicTrack[], initialIndex = 0)
       element.ontimeupdate = null;
       element.onloadedmetadata = null;
       element.onended = null;
+      element.onpause = null;
+      element.onplay = null;
       element.pause();
     }
     applyVolume();
   }, [applyVolume, stopSynth]);
 
   useEffect(() => {
-    return () => {
+    const syncPausedState = () => {
+      const element = audioElRef.current;
+      if (!element || element.paused) {
+        setIsPlaying(false);
+      }
+    };
+
+    const handlePageHide = () => {
       stopAll();
+      setIsPlaying(false);
+    };
+
+    const handlePageShow = () => {
+      syncPausedState();
+    };
+
+    window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('pageshow', handlePageShow);
+
+    return () => {
+      window.removeEventListener('pagehide', handlePageHide);
+      window.removeEventListener('pageshow', handlePageShow);
+      stopAll();
+      setIsPlaying(false);
       if (audioElRef.current) {
         audioElRef.current.src = '';
         audioElRef.current = null;
@@ -380,6 +404,15 @@ export function useAmbientAudio(tracks: readonly MusicTrack[], initialIndex = 0)
         el.ontimeupdate = () => setPlaybackTime(el.currentTime);
         el.onloadedmetadata = updateDuration;
         el.onended = finishTrack;
+        el.onpause = () => {
+          if (request !== playbackRequestRef.current) return;
+          setPlaybackTime(el.currentTime);
+          setIsPlaying(false);
+        };
+        el.onplay = () => {
+          if (request !== playbackRequestRef.current) return;
+          setIsPlaying(true);
+        };
         applyVolume();
         void el.play().catch(() => {
           if (request !== playbackRequestRef.current) return;

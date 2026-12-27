@@ -5,14 +5,14 @@ draft: false
 
 title: "知途重構工作台"
 category: "Chrome 擴充功能"
-version: "v1.1.0"
+version: "v1.2.1"
 
-summary: "原版白底重構為深色工作台，速切當週題號與智慧程式碼區塊輸入，並為學生氣泡即時語法著色與監測 API。"
+summary: "原版白底重構為深色工作台，支援正常人／AI 專用／停用三模式切換、題號速切、智慧程式碼區塊與 API 監測。"
 interactiveMode: live-studio
 interactiveCue: "點擊體驗互動工作台"
-interactiveHint: "切換題號、開關重構套件對比原版、輸入 ```java 體驗智慧程式碼區塊與 6 種主題色"
-demoCue: "可切換「原版知途」對比，或在下方點「＋」／貼上程式碼體驗智慧區塊與氣泡語法著色"
-demoMeta: "Chrome MV3 · v1.1.0 Live Sandbox"
+interactiveHint: "切換正常人／AI 專用／原版三模式、體驗智慧程式碼區塊輸入與 6 種主題色"
+demoCue: "可切換「正常人／AI 專用／原版知途」三模式，或點「＋」／貼上程式碼體驗智慧區塊與氣泡著色"
+demoMeta: "Chrome MV3 · v1.2.1 Live Sandbox"
 
 tags:
   - Manifest V3
@@ -31,7 +31,7 @@ demoSrc: demos/zhitu/studio.html
 
 download:
   label: "下載套件"
-  href: downloads/zhitu-studio-v1.1.0.zip
-  fileName: zhitu-studio-v1.1.0.zip
-  sizeLabel: "1.67 MB"
+  href: downloads/zhitu-studio-v1.2.1.zip
+  fileName: zhitu-studio-v1.2.1.zip
+  sizeLabel: "1.69 MB"
   format: "ZIP"

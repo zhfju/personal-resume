@@ -11,14 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as ChangelogRouteImport } from './routes/changelog'
-import { Route as ColophonRouteImport } from './routes/colophon'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as FriendsRouteImport } from './routes/friends'
 import { Route as GuestbookRouteImport } from './routes/guestbook'
-import { Route as NowRouteImport } from './routes/now'
 import { Route as SourcesRouteImport } from './routes/sources'
-import { Route as UsesRouteImport } from './routes/uses'
 import { Route as ArticlesIndexRouteImport } from './routes/articles/index'
 import { Route as ArticlesSlugRouteImport } from './routes/articles/$slug'
 import { Route as ProjectsIndexRouteImport } from './routes/projects/index'
@@ -33,16 +29,6 @@ const IndexRoute = IndexRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ChangelogRoute = ChangelogRouteImport.update({
-  id: '/changelog',
-  path: '/changelog',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ColophonRoute = ColophonRouteImport.update({
-  id: '/colophon',
-  path: '/colophon',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -60,19 +46,9 @@ const GuestbookRoute = GuestbookRouteImport.update({
   path: '/guestbook',
   getParentRoute: () => rootRouteImport,
 } as any)
-const NowRoute = NowRouteImport.update({
-  id: '/now',
-  path: '/now',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SourcesRoute = SourcesRouteImport.update({
   id: '/sources',
   path: '/sources',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const UsesRoute = UsesRouteImport.update({
-  id: '/uses',
-  path: '/uses',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ArticlesIndexRoute = ArticlesIndexRouteImport.update({
@@ -104,14 +80,10 @@ const ToolsIndexRoute = ToolsIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/changelog': typeof ChangelogRoute
-  '/colophon': typeof ColophonRoute
   '/contact': typeof ContactRoute
   '/friends': typeof FriendsRoute
   '/guestbook': typeof GuestbookRoute
-  '/now': typeof NowRoute
   '/sources': typeof SourcesRoute
-  '/uses': typeof UsesRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/articles/': typeof ArticlesIndexRoute
@@ -121,14 +93,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/changelog': typeof ChangelogRoute
-  '/colophon': typeof ColophonRoute
   '/contact': typeof ContactRoute
   '/friends': typeof FriendsRoute
   '/guestbook': typeof GuestbookRoute
-  '/now': typeof NowRoute
   '/sources': typeof SourcesRoute
-  '/uses': typeof UsesRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/articles': typeof ArticlesIndexRoute
@@ -139,14 +107,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
-  '/changelog': typeof ChangelogRoute
-  '/colophon': typeof ColophonRoute
   '/contact': typeof ContactRoute
   '/friends': typeof FriendsRoute
   '/guestbook': typeof GuestbookRoute
-  '/now': typeof NowRoute
   '/sources': typeof SourcesRoute
-  '/uses': typeof UsesRoute
   '/articles/$slug': typeof ArticlesSlugRoute
   '/projects/$slug': typeof ProjectsSlugRoute
   '/articles/': typeof ArticlesIndexRoute
@@ -158,14 +122,10 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
-    | '/changelog'
-    | '/colophon'
     | '/contact'
     | '/friends'
     | '/guestbook'
-    | '/now'
     | '/sources'
-    | '/uses'
     | '/articles/$slug'
     | '/projects/$slug'
     | '/articles/'
@@ -175,14 +135,10 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
-    | '/changelog'
-    | '/colophon'
     | '/contact'
     | '/friends'
     | '/guestbook'
-    | '/now'
     | '/sources'
-    | '/uses'
     | '/articles/$slug'
     | '/projects/$slug'
     | '/articles'
@@ -192,14 +148,10 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/about'
-    | '/changelog'
-    | '/colophon'
     | '/contact'
     | '/friends'
     | '/guestbook'
-    | '/now'
     | '/sources'
-    | '/uses'
     | '/articles/$slug'
     | '/projects/$slug'
     | '/articles/'
@@ -210,14 +162,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
-  ChangelogRoute: typeof ChangelogRoute
-  ColophonRoute: typeof ColophonRoute
   ContactRoute: typeof ContactRoute
   FriendsRoute: typeof FriendsRoute
   GuestbookRoute: typeof GuestbookRoute
-  NowRoute: typeof NowRoute
   SourcesRoute: typeof SourcesRoute
-  UsesRoute: typeof UsesRoute
   ArticlesSlugRoute: typeof ArticlesSlugRoute
   ProjectsSlugRoute: typeof ProjectsSlugRoute
   ArticlesIndexRoute: typeof ArticlesIndexRoute
@@ -241,20 +189,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/changelog': {
-      id: '/changelog'
-      path: '/changelog'
-      fullPath: '/changelog'
-      preLoaderRoute: typeof ChangelogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/colophon': {
-      id: '/colophon'
-      path: '/colophon'
-      fullPath: '/colophon'
-      preLoaderRoute: typeof ColophonRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/contact': {
       id: '/contact'
       path: '/contact'
@@ -276,25 +210,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GuestbookRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/now': {
-      id: '/now'
-      path: '/now'
-      fullPath: '/now'
-      preLoaderRoute: typeof NowRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/sources': {
       id: '/sources'
       path: '/sources'
       fullPath: '/sources'
       preLoaderRoute: typeof SourcesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/uses': {
-      id: '/uses'
-      path: '/uses'
-      fullPath: '/uses'
-      preLoaderRoute: typeof UsesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/articles/': {
@@ -338,14 +258,10 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
-  ChangelogRoute: ChangelogRoute,
-  ColophonRoute: ColophonRoute,
   ContactRoute: ContactRoute,
   FriendsRoute: FriendsRoute,
   GuestbookRoute: GuestbookRoute,
-  NowRoute: NowRoute,
   SourcesRoute: SourcesRoute,
-  UsesRoute: UsesRoute,
   ArticlesSlugRoute: ArticlesSlugRoute,
   ProjectsSlugRoute: ProjectsSlugRoute,
   ArticlesIndexRoute: ArticlesIndexRoute,

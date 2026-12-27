@@ -7,19 +7,15 @@ import { collectYamlEntries, loadArticleEntries } from './content-files.ts';
 import {
   articleItemSchema,
   assertCrossReferences,
-  changelogSchema,
-  colophonSchema,
   guestbookSchema,
   homeSchema,
   musicTrackSchema,
-  nowSchema,
   profileSchema,
   projectSchema,
   siteSchema,
   skillsSchema,
   timelineSchema,
   toolSchema,
-  usesSchema,
   type ArticleItem,
   type MusicTrack,
   type ProjectContent,
@@ -81,26 +77,6 @@ function main() {
     timelineSchema,
     'content/timeline.yaml',
   );
-  const colophon = readAndValidateYaml(
-    path.join(contentDir, 'colophon.yaml'),
-    colophonSchema,
-    'content/colophon.yaml',
-  );
-  const changelog = readAndValidateYaml(
-    path.join(contentDir, 'changelog.yaml'),
-    changelogSchema,
-    'content/changelog.yaml',
-  );
-  const now = readAndValidateYaml(
-    path.join(contentDir, 'now.yaml'),
-    nowSchema,
-    'content/now.yaml',
-  );
-  const uses = readAndValidateYaml(
-    path.join(contentDir, 'uses.yaml'),
-    usesSchema,
-    'content/uses.yaml',
-  );
   const guestbook = readAndValidateYaml(
     path.join(contentDir, 'guestbook.yaml'),
     guestbookSchema,
@@ -143,10 +119,6 @@ function main() {
     articles,
     tools,
     home,
-    colophon,
-    changelog,
-    now,
-    uses,
     guestbook,
   });
 
@@ -205,7 +177,7 @@ function main() {
   }
 
   console.log(
-    `[content:check] OK — site.yaml, profile.yaml, colophon.yaml, changelog.yaml (${changelog.milestones.length} milestones), now.yaml (${now.sections.length} sections, ${now.snapshots.length} snapshots), uses.yaml (${uses.items.length} items, ${uses.categories.length} categories), guestbook.yaml, ${skills.items.length} skills (${skills.categories.length} categories), ${timeline.items.length} timeline items, ${projects.length} projects, ${musicTracks.length} music tracks, ${articles.length} articles, ${tools.length} tools verified.`,
+    `[content:check] OK — site.yaml, profile.yaml, guestbook.yaml, ${skills.items.length} skills (${skills.categories.length} categories), ${timeline.items.length} timeline items, ${projects.length} projects, ${musicTracks.length} music tracks, ${articles.length} articles, ${tools.length} tools verified.`,
   );
 }
 

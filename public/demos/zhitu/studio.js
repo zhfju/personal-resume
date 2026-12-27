@@ -29,7 +29,7 @@
     { id: 'w3', label: '第 3 週', numsText: '7/26/58/69/53', locked: true, problems: [] },
     { id: 'w4', label: '第 4 週', numsText: '118/121/217/202/268', locked: true, problems: [] },
     { id: 'w5', label: '第 5 週', numsText: '38/119/1380/2373/2500', locked: true, problems: [] },
-    { id: 'w6', label: '第 6 週', numsText: '1768/1822/1844/728/1184', locked: true, problems: [] },
+    { id: 'w6', label: '第 6 週', numsText: '728/1184/1768/1822/1844', locked: true, problems: [] },
   ];
 
   const INITIAL_TOPICS = [
@@ -139,6 +139,8 @@ return x == rev || x == rev / 10;`,
 
   const state = {
     enabled: true,
+    mode: 'human', // 'human' | 'ai' | 'off'
+    aiFocusRecent: false,
     theme: 'dark',
     accent: 'iris',
     collapseLocked: true,
@@ -350,19 +352,39 @@ return x == rev || x == rev / 10;`,
   }
 
   function syncRootAttributes() {
-    rootEl.setAttribute('data-zt-active', state.enabled ? '1' : '0');
+    const isHuman = state.mode === 'human';
+    const isAi = state.mode === 'ai';
+    rootEl.setAttribute('data-zt-active', isHuman ? '1' : '0');
+    rootEl.setAttribute('data-zt-mode', state.mode);
     rootEl.setAttribute('data-zt-theme', state.theme);
     rootEl.setAttribute('data-zt-accent', state.accent);
     rootEl.setAttribute('data-zt-sidebar-collapsed', state.sidebarCollapsed ? '1' : '0');
 
-    els.extSwitch.setAttribute('aria-checked', state.enabled ? 'true' : 'false');
-    els.extSwitchLabel.textContent = state.enabled ? '重構套件：已開啟' : '重構套件：已關閉（原版）';
-    els.extControls.classList.toggle('is-disabled', !state.enabled);
+    els.extSwitch.setAttribute('aria-checked', isHuman || isAi ? 'true' : 'false');
+    els.extSwitchLabel.textContent =
+      state.mode === 'human'
+        ? '重構套件：正常人模式'
+        : state.mode === 'ai'
+          ? '重構套件：AI 專用模式'
+          : '重構套件：已停用（原版）';
+    els.extControls.classList.toggle('is-disabled', !isHuman);
 
     $$('.zt-ext-pill').forEach((btn) => {
-      const want = btn.dataset.extState === 'on';
-      btn.classList.toggle('is-active', want === state.enabled);
+      btn.classList.toggle('is-active', btn.dataset.extState === state.mode);
     });
+
+    const aiStatus = $('#zt-ai-status');
+    const aiFocusBtn = $('#btn-ai-focus');
+    if (aiStatus) {
+      const topic = getActiveTopic();
+      const stage = getStageMeta(topic.stage);
+      aiStatus.textContent = `[第 1 週 | ${topic.title} | ${stage.label}]`;
+    }
+    if (aiFocusBtn) {
+      aiFocusBtn.textContent = state.aiFocusRecent ? '顯示全部對話' : '僅看最新 2 則';
+      aiFocusBtn.setAttribute('aria-pressed', state.aiFocusRecent ? 'true' : 'false');
+      aiFocusBtn.classList.toggle('is-active', state.aiFocusRecent);
+    }
 
     $$('.zt-swatch, .zt-setting-swatches button').forEach((btn) => {
       btn.classList.toggle('is-active', btn.dataset.accent === state.accent);
@@ -521,7 +543,20 @@ return x == rev || x == rev / 10;`,
     const CodeEngine = window.ZhituCodeBlocks;
     els.chatStream.innerHTML = '';
 
-    for (const msg of topic.messages) {
+    const totalMessages = topic.messages.length;
+    const hideOlderCount =
+      state.mode === 'ai' && state.aiFocusRecent && totalMessages > 2 ? totalMessages - 2 : 0;
+
+    if (hideOlderCount > 0) {
+      const notice = document.createElement('div');
+      notice.className = 'zt-ai-fold-notice';
+      notice.textContent = `[已摺疊較早的 ${hideOlderCount} 則對話，點上方「顯示全部對話」展開]`;
+      els.chatStream.appendChild(notice);
+    }
+
+    const visibleMessages = topic.messages.slice(hideOlderCount);
+    visibleMessages.forEach((msg, localIdx) => {
+      const msgNumber = hideOlderCount + localIdx + 1;
       const row = document.createElement('div');
       row.className = `zt-msg-row ${msg.role === 'student' ? 'is-user' : 'is-ai'}`;
 
@@ -531,6 +566,13 @@ return x == rev || x == rev / 10;`,
 
       const bubble = document.createElement('div');
       bubble.className = 'zt-bubble';
+
+      if (state.mode === 'ai') {
+        const badge = document.createElement('div');
+        badge.className = 'zt-ai-msg-badge';
+        badge.textContent = `[#${msgNumber} ${msg.role === 'student' ? '學生' : '助教'}]`;
+        bubble.appendChild(badge);
+      }
 
       if (state.enabled && CodeEngine) {
         const combined = getMessageCombinedText(msg);
@@ -556,8 +598,14 @@ return x == rev || x == rev / 10;`,
         } else {
           bubble.innerHTML = formatRichText(msg.text);
         }
+      } else if (msg.role === 'student') {
+        // Native unrefactored student bubble: plain text only (no inline code pills or code card)
+        const plainP = document.createElement('p');
+        plainP.className = 'zt-native-plain-text';
+        plainP.textContent = getMessageCombinedText(msg);
+        bubble.appendChild(plainP);
       } else {
-        // Native unrefactored rendering when extension is OFF
+        // Native AI bubble
         bubble.innerHTML = formatRichText(msg.text);
         if (msg.code) {
           const block = document.createElement('div');
@@ -581,7 +629,7 @@ return x == rev || x == rev / 10;`,
       row.appendChild(avatar);
       row.appendChild(bubble);
       els.chatStream.appendChild(row);
-    }
+    });
 
     if (scrollToBottom) {
       els.chatStream.scrollTop = els.chatStream.scrollHeight;
@@ -1487,9 +1535,15 @@ return x == rev || x == rev / 10;`,
     renderHud();
   }
 
-  function applyExtensionToggle(nextEnabled) {
-    if (state.enabled === nextEnabled) return;
-    state.enabled = nextEnabled;
+  function applyMode(nextMode) {
+    if (state.mode === nextMode) return;
+    state.mode = nextMode;
+    state.enabled = nextMode === 'human';
+    if (nextMode === 'ai') {
+      state.activeView = 'chat';
+      $$('.zt-view').forEach((v) => v.classList.toggle('is-active', v.id === 'view-chat'));
+      $$('.zt-nav-item[data-view]').forEach((b) => b.classList.toggle('is-active', b.dataset.view === 'chat'));
+    }
     if (!state.enabled) {
       renderCodeSuggestPill(null);
       if (composerBlockState.active && window.ZhituCodeBlocks) {
@@ -1502,18 +1556,49 @@ return x == rev || x == rev / 10;`,
     renderAll();
   }
 
+  function applyExtensionToggle(nextEnabled) {
+    applyMode(nextEnabled ? 'human' : 'off');
+  }
+
   // Event Bindings
   els.extSwitch.addEventListener('click', () => {
-    applyExtensionToggle(!state.enabled);
-    showToast(state.enabled ? '已開啟 Zhitu Studio 重構套件' : '已切換回原版知途畫面');
+    const next = state.mode === 'off' ? 'human' : state.mode === 'human' ? 'ai' : 'off';
+    applyMode(next);
+    showToast(
+      next === 'human'
+        ? '已切換至正常人模式（Zhitu Studio）'
+        : next === 'ai'
+          ? '已切換至 AI 專用極簡模式'
+          : '已停用套件，顯示原版知途畫面',
+    );
   });
 
   $$('.zt-ext-pill').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const next = btn.dataset.extState === 'on';
-      applyExtensionToggle(next);
+      const targetMode = btn.dataset.extState;
+      if (targetMode === 'human' || targetMode === 'ai' || targetMode === 'off') {
+        applyMode(targetMode);
+      }
     });
   });
+
+  $('#btn-ai-focus')?.addEventListener('click', () => {
+    state.aiFocusRecent = !state.aiFocusRecent;
+    renderAll();
+  });
+
+  $('#btn-topbar-ai-mode')?.addEventListener('click', () => {
+    applyMode('ai');
+    showToast('已切換至 AI 專用極簡模式');
+  });
+
+  $('#btn-ai-exit')?.addEventListener('click', () => {
+    applyMode('human');
+    showToast('已切回正常人模式');
+  });
+
+  $('#btn-native-open-new')?.addEventListener('click', () => openNewTopicModal());
+  $('#btn-native-export')?.addEventListener('click', () => $('#btn-export-chat')?.click());
 
   $$('.zt-swatch, .zt-setting-swatches button').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1814,7 +1899,6 @@ return x == rev || x == rev / 10;`,
       sendMessage();
     }
   });
-  $('#btn-voice-sim').addEventListener('click', () => showToast('完整保留外部語音輸入腳本按鈕位置'));
   $('#btn-logout-demo').addEventListener('click', () => showToast('展示沙盒模式：登出功能已鎖定'));
 
   document.addEventListener('keydown', (ev) => {

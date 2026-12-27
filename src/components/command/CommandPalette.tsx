@@ -153,38 +153,6 @@ const PAGE_ENTRIES: readonly PageEntry[] = [
     subtitle: '開源授權、素材與音樂出處',
     keywords: ['sources', 'credits', 'licenses', '來源', '致謝'],
   },
-  {
-    path: '/colophon',
-    typedRoute: '/colophon',
-    title: '設計標本',
-    subtitle: '字體排版、色彩語意與玻璃材質系統',
-    keywords: ['colophon', 'design', 'typography', 'tokens', '設計', '標本'],
-  },
-  {
-    path: '/changelog',
-    typedRoute: '/changelog',
-    title: '進化史',
-    subtitle: '網站版本里程碑與提交紀錄',
-    keywords: ['changelog', 'history', 'commits', 'updates', '進化', '更新'],
-  },
-  {
-    path: '/now',
-    title: '近況',
-    subtitle: '最近正在專注與探索的事情',
-    keywords: ['now', 'status', 'current', '近況', '目前'],
-  },
-  {
-    path: '/uses',
-    title: '裝備清單',
-    subtitle: '日常使用的硬體、軟體與開發環境',
-    keywords: ['uses', 'gear', 'setup', 'hardware', 'software', '裝備', '清單'],
-  },
-  {
-    path: '/guestbook',
-    title: '留言板',
-    subtitle: '留下足跡與想法',
-    keywords: ['guestbook', 'messages', 'comments', '留言', '簽到'],
-  },
 ];
 
 function scoreItem(item: CommandItem, tokens: readonly string[]): number {

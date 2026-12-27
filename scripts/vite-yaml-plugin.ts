@@ -7,32 +7,24 @@ import { collectYamlEntries, loadArticleEntries } from './content-files.ts';
 import {
   articleItemSchema,
   assertCrossReferences,
-  changelogSchema,
-  colophonSchema,
   guestbookSchema,
   homeSchema,
   musicTrackSchema,
-  nowSchema,
   profileSchema,
   projectSchema,
   siteSchema,
   skillsSchema,
   timelineSchema,
   toolSchema,
-  usesSchema,
   type ArticleItem,
-  type ChangelogContent,
-  type ColophonContent,
   type GuestbookContent,
   type HomeContent,
   type MusicTrack,
-  type NowContent,
   type ProjectContent,
   type SiteContent,
   type SkillsContent,
   type TimelineContent,
   type ToolItem,
-  type UsesContent,
 } from '../src/content/schemas.ts';
 
 function validateSchema<T extends z.ZodTypeAny>(schema: T, raw: unknown, sourceLabel: string): z.infer<T> {
@@ -61,18 +53,6 @@ function resolveSchemaForPath(normalizedPath: string): { schema: z.ZodTypeAny; l
   }
   if (normalizedPath.endsWith('/content/timeline.yaml')) {
     return { schema: timelineSchema, label: 'content/timeline.yaml' };
-  }
-  if (normalizedPath.endsWith('/content/colophon.yaml')) {
-    return { schema: colophonSchema, label: 'content/colophon.yaml' };
-  }
-  if (normalizedPath.endsWith('/content/changelog.yaml')) {
-    return { schema: changelogSchema, label: 'content/changelog.yaml' };
-  }
-  if (normalizedPath.endsWith('/content/now.yaml')) {
-    return { schema: nowSchema, label: 'content/now.yaml' };
-  }
-  if (normalizedPath.endsWith('/content/uses.yaml')) {
-    return { schema: usesSchema, label: 'content/uses.yaml' };
   }
   if (normalizedPath.endsWith('/content/guestbook.yaml')) {
     return { schema: guestbookSchema, label: 'content/guestbook.yaml' };
@@ -114,10 +94,6 @@ function validateAllCrossReferences(rootDir: string): void {
   const homePath = path.join(contentDir, 'home.yaml');
   const skillsPath = path.join(contentDir, 'skills.yaml');
   const timelinePath = path.join(contentDir, 'timeline.yaml');
-  const colophonPath = path.join(contentDir, 'colophon.yaml');
-  const changelogPath = path.join(contentDir, 'changelog.yaml');
-  const nowPath = path.join(contentDir, 'now.yaml');
-  const usesPath = path.join(contentDir, 'uses.yaml');
   const guestbookPath = path.join(contentDir, 'guestbook.yaml');
   const projectsDir = path.join(contentDir, 'projects');
 
@@ -152,38 +128,6 @@ function validateAllCrossReferences(rootDir: string): void {
     parse(readFileSync(timelinePath, 'utf-8')),
     'content/timeline.yaml',
   ) as TimelineContent;
-
-  const colophon = existsSync(colophonPath)
-    ? (validateSchema(
-        colophonSchema,
-        parse(readFileSync(colophonPath, 'utf-8')),
-        'content/colophon.yaml',
-      ) as ColophonContent)
-    : undefined;
-
-  const changelog = existsSync(changelogPath)
-    ? (validateSchema(
-        changelogSchema,
-        parse(readFileSync(changelogPath, 'utf-8')),
-        'content/changelog.yaml',
-      ) as ChangelogContent)
-    : undefined;
-
-  const now = existsSync(nowPath)
-    ? (validateSchema(
-        nowSchema,
-        parse(readFileSync(nowPath, 'utf-8')),
-        'content/now.yaml',
-      ) as NowContent)
-    : undefined;
-
-  const uses = existsSync(usesPath)
-    ? (validateSchema(
-        usesSchema,
-        parse(readFileSync(usesPath, 'utf-8')),
-        'content/uses.yaml',
-      ) as UsesContent)
-    : undefined;
 
   const guestbook = existsSync(guestbookPath)
     ? (validateSchema(
@@ -239,10 +183,6 @@ function validateAllCrossReferences(rootDir: string): void {
     articles,
     tools,
     home,
-    colophon,
-    changelog,
-    now,
-    uses,
     guestbook,
   });
 }

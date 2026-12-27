@@ -220,16 +220,6 @@ const ROUTE_ALIASES: Record<string, RoutePath> = {
   '/contact': '/contact',
   sources: '/sources',
   '/sources': '/sources',
-  colophon: '/colophon',
-  '/colophon': '/colophon',
-  changelog: '/changelog',
-  '/changelog': '/changelog',
-  now: '/now',
-  '/now': '/now',
-  uses: '/uses',
-  '/uses': '/uses',
-  guestbook: '/guestbook',
-  '/guestbook': '/guestbook',
 };
 
 const CAT_TARGETS = [
@@ -1113,7 +1103,7 @@ export async function executeCommand(
       return finalize({
         lines: [
           line(`cd: 找不到路徑 "${rawDest}"`, 'error'),
-          line('可用路由: /, about, projects, articles, tools, friends, contact, sources, now, uses, guestbook, colophon, changelog', 'muted'),
+          line('可用路由: /, about, projects, articles, tools, friends, contact, sources', 'muted'),
         ],
       });
     }
@@ -1479,10 +1469,11 @@ export async function executeCommand(
     }
 
     case 'play': {
-      const idxArg = args[0] ? Number(args[0]) : NaN;
-      if (args[0] && (!Number.isInteger(idxArg) || idxArg < 1 || idxArg > musicTracks.length)) {
+      const rawTrackArg = args[0]?.replace(/^<|>$/g, '');
+      const idxArg = rawTrackArg ? Number(rawTrackArg) : NaN;
+      if (rawTrackArg && (!Number.isInteger(idxArg) || idxArg < 1 || idxArg > musicTracks.length)) {
         return finalize({
-          lines: [line(`play: 曲目編號需介於 1 到 ${musicTracks.length} 之間。`, 'error')],
+          lines: [line(`play: 曲目編號需介於 1 到 ${musicTracks.length} 之間（例：play 1）。`, 'error')],
         });
       }
       if (Number.isInteger(idxArg)) {
@@ -1631,7 +1622,7 @@ export async function executeCommand(
 
 function renderTracksList(audio: TerminalAudioBridge): TerminalLine[] {
   const lines: TerminalLine[] = [
-    line(`# ${home.music.heading} (${musicTracks.length} 首) -- 輸入 \`play <編號>\` 播放`, 'accent'),
+    line(`# ${home.music.heading} (${musicTracks.length} 首) -- 輸入 \`play 編號\` 播放（例：play 4）`, 'accent'),
     blank(),
   ];
   musicTracks.forEach((t, idx) => {
@@ -1681,11 +1672,6 @@ function getArgCandidates(cmd: string): string[] {
         'friends',
         'contact',
         'sources',
-        'colophon',
-        'changelog',
-        'now',
-        'uses',
-        'guestbook',
         '..',
         ...projects.map((p) => `projects/${p.slug}`),
         ...articles.map((a) => `articles/${a.slug}`),
@@ -1702,11 +1688,6 @@ function getArgCandidates(cmd: string): string[] {
         'friends',
         'contact',
         'sources',
-        'colophon',
-        'changelog',
-        'now',
-        'uses',
-        'guestbook',
       ];
     case 'cat':
       return [

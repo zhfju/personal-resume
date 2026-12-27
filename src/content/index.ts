@@ -1,25 +1,17 @@
-import rawChangelog from '../../content/changelog.yaml';
-import rawColophon from '../../content/colophon.yaml';
 import rawGuestbook from '../../content/guestbook.yaml';
 import rawHome from '../../content/home.yaml';
-import rawNow from '../../content/now.yaml';
 import rawProfile from '../../content/profile.yaml';
 import rawSite from '../../content/site.yaml';
 import rawSkills from '../../content/skills.yaml';
 import rawTimeline from '../../content/timeline.yaml';
-import rawUses from '../../content/uses.yaml';
 import type {
   ArticleCategory,
   ArticleItem,
-  ChangelogContent,
-  ChangelogMilestone,
-  ColophonContent,
   GuestbookContent,
   HeroMetric,
   HomeContent,
   HomeStatCard,
   MusicTrack,
-  NowContent,
   ProfileContent,
   ProjectContent,
   SiteContent,
@@ -28,8 +20,6 @@ import type {
   TimelineContent,
   TimelineItem,
   ToolItem,
-  UsesContent,
-  UsesItem,
 } from '@/content/schemas';
 
 function loadFolderYaml<T>(
@@ -83,18 +73,10 @@ const parsedHome = rawHome as HomeContent;
 const parsedProfile = rawProfile as ProfileContent;
 const parsedSkills = rawSkills as SkillsContent;
 const parsedTimeline = rawTimeline as TimelineContent;
-const parsedColophon = rawColophon as ColophonContent;
-const parsedChangelog = rawChangelog as ChangelogContent;
-const parsedNow = rawNow as NowContent;
-const parsedUses = rawUses as UsesContent;
 const parsedGuestbook = rawGuestbook as GuestbookContent;
 
 const visibleSkillItems: readonly SkillItem[] = parsedSkills.items.filter((item) => !item.hidden);
 const visibleTimelineItems: readonly TimelineItem[] = parsedTimeline.items.filter((item) => !item.hidden);
-const visibleChangelogMilestones: readonly ChangelogMilestone[] = parsedChangelog.milestones.filter(
-  (milestone) => !milestone.hidden,
-);
-const visibleUsesItems: readonly UsesItem[] = parsedUses.items.filter((item) => !item.hidden);
 const visibleProjects: readonly ProjectContent[] = parsedProjects
   .filter((project) => import.meta.env.DEV || !project.draft)
   .sort((a, b) => b.order - a.order);
@@ -154,16 +136,6 @@ export const skills: Readonly<SkillsContent> = {
 export const timeline: Readonly<TimelineContent> = {
   ...parsedTimeline,
   items: [...visibleTimelineItems],
-};
-export const colophon: Readonly<ColophonContent> = parsedColophon;
-export const changelog: Readonly<ChangelogContent> = {
-  ...parsedChangelog,
-  milestones: [...visibleChangelogMilestones],
-};
-export const now: Readonly<NowContent> = parsedNow;
-export const uses: Readonly<UsesContent> = {
-  ...parsedUses,
-  items: [...visibleUsesItems],
 };
 export const guestbook: Readonly<GuestbookContent> = parsedGuestbook;
 export const projects: readonly ProjectContent[] = visibleProjects;
