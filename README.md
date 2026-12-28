@@ -3,7 +3,6 @@
 > **Keep it simple, keep it real.**
 
 - **GitHub Pages 線上預覽**：https://zhfju.github.io/personal-resume/
-- **個人主站**：https://zh-web.onrender.com
 - **聯絡信箱**：fjuzhou@gmail.com
 
 ---
