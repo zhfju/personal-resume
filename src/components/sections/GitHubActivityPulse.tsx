@@ -57,7 +57,7 @@ export interface GitHubActivityPulseProps {
 
 export function GitHubActivityPulse({
   className,
-  heading = 'GitHub 活躍脈動',
+  heading = 'GitHub 熱力圖',
 }: GitHubActivityPulseProps) {
   const [hovered, setHovered] = useState<{
     day: ContributionDay;
@@ -149,7 +149,7 @@ export function GitHubActivityPulse({
             <div
               className="relative flex gap-[3px]"
               role="grid"
-              aria-label="近 52 週貢獻熱度圖"
+              aria-label="GitHub 貢獻熱力圖"
               onMouseLeave={() => setHovered(null)}
             >
               {activityData.weeks.map((week, weekIndex) => (
@@ -225,7 +225,7 @@ export function GitHubActivityPulse({
               </span>
             </>
           ) : (
-            <span className="text-muted">尚無提交脈動資料</span>
+            <span className="text-muted">尚無提交紀錄</span>
           )}
         </div>
 

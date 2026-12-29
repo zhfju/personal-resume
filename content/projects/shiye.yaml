@@ -6,7 +6,7 @@ draft: false
 
 title: "拾頁"
 period: "2026/11"
-status: active
+status: completed
 category: "行動與工具應用"
 
 summary: "Threads 私人書架。支援手機外部分享一鍵收錄串文，結合圖片 OCR、AI 摘要與雲端備份。"

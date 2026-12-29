@@ -6,7 +6,7 @@ draft: false
 
 title: "LINE Pay Capture"
 period: "2026/12"
-status: active
+status: completed
 category: "行動與工具應用"
 
 summary: "零外部依賴、完全離線的 Android 通知記帳工具，自動監聽 LINE Pay 付款與退款通知並計算月度淨支出。"
