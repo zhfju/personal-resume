@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-12-29T14:28:50.391Z",
+  "generatedAt": "2026-12-30T11:35:28.853Z",
   "username": "zhfju",
   "profileUrl": "https://github.com/zhfju",
   "source": "github",
-  "totalContributions": 131,
+  "totalContributions": 132,
   "range": {
     "start": "2025-12-28",
-    "end": "2026-12-29"
+    "end": "2026-12-30"
   },
   "weeks": [
     [
@@ -1946,16 +1946,21 @@
       },
       {
         "date": "2026-12-29",
-        "count": 4,
-        "level": 1
+        "count": 5,
+        "level": 2
+      },
+      {
+        "date": "2026-12-30",
+        "count": 0,
+        "level": 0
       }
     ]
   ],
   "latestCommit": {
-    "hash": "212fd36223d809220cd767fded348901b44f876a",
-    "shortHash": "212fd36",
-    "date": "2026-12-28T02:08:35+08:00",
-    "subject": "feat: update zhitu studio to v1.2.1, prune unused pages, and clean build artifacts",
-    "url": "https://github.com/zhfju/personal-resume/commit/212fd36223d809220cd767fded348901b44f876a"
+    "hash": "4223d5084a521bbde1255ccfdf2772d28ecf2a4d",
+    "shortHash": "4223d50",
+    "date": "2026-12-29T22:29:18+08:00",
+    "subject": "chore: update project statuses, rename GitHub heatmap label, and refresh activity data",
+    "url": "https://github.com/zhfju/personal-resume/commit/4223d5084a521bbde1255ccfdf2772d28ecf2a4d"
   }
 }

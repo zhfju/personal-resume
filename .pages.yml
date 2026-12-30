@@ -1,0 +1,1657 @@
+# Pages CMS 設定檔（https://pagescms.org/docs/configuration/）
+# 對應本專案 content/ YAML 結構與 src/content/schemas.ts 驗證規則
+
+settings:
+  content:
+    # 保留未在表單中定義的既有 YAML 欄位（避免覆蓋特殊互動實驗等進階欄位）
+    merge: true
+
+media:
+  - name: media
+    label: 圖片與作品影片
+    input: public/media
+    output: /media
+    categories: [image, video]
+  - name: audio
+    label: 首頁音樂音檔
+    input: public/audio
+    output: /audio
+    categories: [audio]
+  - name: audio_artical
+    label: 文章內嵌音檔
+    input: public/audio_artical
+    output: /audio_artical
+    categories: [audio]
+  - name: files
+    label: 文章附件檔案
+    input: public/files
+    output: /files
+  - name: downloads
+    label: 工具擴充功能下載包
+    input: public/downloads
+    output: /downloads
+    categories: [compressed]
+
+components:
+  article_list_item:
+    label: 清單項目
+    fields:
+      - name: title
+        label: 項目標題（選填）
+        type: string
+      - name: text
+        label: 項目內容
+        type: text
+        required: true
+
+  article_section:
+    label: 文章小節
+    fields:
+      - name: heading
+        label: 小節標題
+        type: string
+        required: true
+      - name: paragraphs
+        label: 段落文字
+        type: text
+        list: true
+      - name: blocks
+        label: 進階內容區塊
+        type: block
+        blockKey: type
+        list:
+          collapsible:
+            collapsed: true
+        blocks:
+          - name: paragraph
+            label: 文字段落
+            fields:
+              - name: text
+                label: 內文
+                type: text
+                required: true
+          - name: code
+            label: 程式碼區塊
+            fields:
+              - name: label
+                label: 標籤說明（選填）
+                type: string
+              - name: language
+                label: 語言（選填）
+                type: string
+              - name: code
+                label: 程式碼內容
+                type: code
+                required: true
+          - name: list
+            label: 條列清單
+            fields:
+              - name: ordered
+                label: 使用編號清單
+                type: boolean
+                default: false
+              - name: items
+                label: 清單項目
+                component: article_list_item
+                list:
+                  min: 1
+                  collapsible:
+                    collapsed: true
+                    summary: "{title} {text}"
+          - name: note
+            label: 重點提示框
+            fields:
+              - name: title
+                label: 提示標題（選填）
+                type: string
+              - name: tone
+                label: 色調
+                type: select
+                default: default
+                options:
+                  values:
+                    - { value: default, label: 預設靛藍 }
+                    - { value: warm, label: 暖色強調 }
+              - name: text
+                label: 提示內容
+                type: text
+                required: true
+          - name: rules
+            label: 規則區塊
+            fields:
+              - name: title
+                label: 區塊標題
+                type: string
+                default: Rules
+              - name: tone
+                label: 色調
+                type: select
+                default: default
+                options:
+                  values:
+                    - { value: default, label: 預設靛藍 }
+                    - { value: warm, label: 暖色強調 }
+              - name: text
+                label: 前言說明（選填）
+                type: text
+              - name: ordered
+                label: 使用編號清單
+                type: boolean
+                default: true
+              - name: items
+                label: 規則條目
+                component: article_list_item
+                list:
+                  collapsible:
+                    collapsed: true
+                    summary: "{title} {text}"
+              - name: outro
+                label: 結語（選填）
+                type: text
+          - name: collapsible
+            label: 折疊面板
+            fields:
+              - name: title
+                label: 折疊標題
+                type: string
+                required: true
+              - name: summary
+                label: 摘要提示（選填）
+                type: string
+              - name: defaultOpen
+                label: 預設展開
+                type: boolean
+                default: false
+              - name: text
+                label: 折疊文字（與項目擇一填寫）
+                type: text
+              - name: items
+                label: 折疊條目（與文字擇一填寫）
+                type: text
+                list: true
+          - name: audio
+            label: 音檔播放器
+            fields:
+              - name: src
+                label: 音檔路徑
+                type: file
+                required: true
+                options:
+                  media: audio_artical
+              - name: title
+                label: 音檔標題（選填）
+                type: string
+              - name: caption
+                label: 說明文字（選填）
+                type: string
+              - name: subtitles
+                label: 逐句時間軸字幕（選填）
+                type: object
+                list:
+                  collapsible:
+                    collapsed: true
+                    summary: "{time}s — {primary}"
+                fields:
+                  - name: time
+                    label: 秒數
+                    type: number
+                    required: true
+                    options:
+                      min: 0
+                  - name: primary
+                    label: 主字幕
+                    type: string
+                    required: true
+                  - name: secondary
+                    label: 副字幕（選填）
+                    type: string
+
+content:
+  # ---------------------------------------------------------------------------
+  # 1. 文章（支援子資料夾分類：ai-usage / course / tech）
+  # ---------------------------------------------------------------------------
+  - name: articles
+    label: 文章
+    description: 對應 content/articles/，支援子資料夾分類。含客製互動實驗的文章建議仍以本機編輯器修改。
+    type: collection
+    path: content/articles
+    format: yaml
+    subfolders: true
+    exclude: [_template.yaml]
+    filename: "{slug}.yaml"
+    view:
+      primary: title
+      fields: [title, category, publishedAt, draft]
+      sort: [publishedAt, order, title]
+      default:
+        sort: publishedAt
+        order: desc
+    fields:
+      - name: slug
+        label: 網址代稱（slug）
+        description: 僅限小寫英文、數字與連字號（例如 my-new-post），不可與其他文章重複。
+        type: string
+        required: true
+        pattern: "^[a-z0-9-]+$"
+      - name: order
+        label: 排序權重
+        description: 同日文章數字越大越靠前。
+        type: number
+        default: 0
+      - name: draft
+        label: 草稿（正式版隱藏）
+        type: boolean
+        default: false
+      - name: category
+        label: 文章分類
+        description: 必須與 site.yaml 內定義的分類 ID 一致。
+        type: select
+        required: true
+        options:
+          values:
+            - { value: ai-usage, label: AI 使用 }
+            - { value: course, label: 課程筆記 }
+            - { value: tech, label: 技術實作 }
+      - name: title
+        label: 文章標題
+        type: string
+        required: true
+      - name: publishedAt
+        label: 發佈日期
+        type: date
+        required: true
+        options:
+          format: "yyyy-MM-dd"
+      - name: readingTime
+        label: 閱讀時間
+        description: 例如「5 分鐘閱讀」。
+        type: string
+        required: true
+      - name: summary
+        label: 列表摘要
+        type: text
+        required: true
+      - name: tags
+        label: 標籤
+        type: string
+        list: true
+      - name: callout
+        label: 頁首引言 / 提示（選填）
+        type: text
+      - name: href
+        label: 外部原文連結（選填）
+        type: string
+      - name: paragraphs
+        label: 開場段落（至少一段）
+        type: text
+        list:
+          min: 1
+        required: true
+      - name: sections
+        label: 章節列表（單頁文章用）
+        component: article_section
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{heading}"
+      - name: parts
+        label: 分篇切換內容（多篇長文用）
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{label} — {title}"
+        fields:
+          - name: id
+            label: 分篇 ID（小寫英數與連字號）
+            type: string
+            required: true
+            pattern: "^[a-z0-9-]+$"
+          - name: label
+            label: 切換按鈕名稱
+            type: string
+            required: true
+          - name: title
+            label: 分篇標題
+            type: string
+            required: true
+          - name: summary
+            label: 分篇簡介（選填）
+            type: text
+          - name: paragraphs
+            label: 分篇段落
+            type: text
+            list: true
+          - name: sections
+            label: 分篇內小節
+            component: article_section
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{heading}"
+      - name: attachments
+        label: 附件下載（選填）
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{label}"
+        fields:
+          - name: label
+            label: 顯示名稱
+            type: string
+            required: true
+          - name: href
+            label: 檔案路徑或網址
+            type: file
+            required: true
+            options:
+              media: files
+          - name: format
+            label: 檔案格式標記（選填，如 PDF）
+            type: string
+          - name: group
+            label: 分組名稱（選填）
+            type: string
+
+  # ---------------------------------------------------------------------------
+  # 2. 作品集
+  # ---------------------------------------------------------------------------
+  - name: projects
+    label: 作品集
+    description: 對應 content/projects/*.yaml，每個作品一個 YAML 檔案。
+    type: collection
+    path: content/projects
+    format: yaml
+    exclude: [_template.yaml]
+    filename: "{slug}.yaml"
+    view:
+      primary: title
+      fields: [title, category, status, featured, draft]
+      sort: [order, title]
+      default:
+        sort: order
+        order: desc
+    fields:
+      - name: slug
+        label: 網址代稱（slug）
+        type: string
+        required: true
+        pattern: "^[a-z0-9-]+$"
+      - name: order
+        label: 排序權重（數字越大越靠前）
+        type: number
+        required: true
+        default: 1
+      - name: featured
+        label: 精選作品
+        type: boolean
+        default: false
+      - name: draft
+        label: 草稿（正式版隱藏）
+        type: boolean
+        default: false
+      - name: title
+        label: 作品名稱
+        type: string
+        required: true
+      - name: period
+        label: 開發時間（選填，如 2026/12）
+        type: string
+      - name: status
+        label: 狀態
+        type: select
+        default: completed
+        options:
+          values:
+            - { value: active, label: 進行中 }
+            - { value: completed, label: 已完成 }
+            - { value: archived, label: 封存紀錄 }
+      - name: category
+        label: 作品分類
+        description: 例如「行動與工具應用」、「網站開發」。
+        type: string
+        required: true
+      - name: summary
+        label: 簡短介紹
+        type: text
+        required: true
+      - name: role
+        label: 負責角色
+        type: string
+        required: true
+      - name: tags
+        label: 技術標籤（至少一項）
+        type: string
+        list:
+          min: 1
+        required: true
+      - name: layout
+        label: 展示比例
+        type: select
+        required: true
+        default: landscape
+        options:
+          values:
+            - { value: landscape, label: 橫式（桌面 / 網頁） }
+            - { value: portrait, label: 直式（手機 App） }
+      - name: media
+        label: 展示媒體
+        type: object
+        fields:
+          - name: type
+            label: 媒體類型
+            type: select
+            required: true
+            default: image
+            options:
+              values:
+                - { value: image, label: 圖片 }
+                - { value: video, label: 影片 }
+          - name: src
+            label: 媒體檔案（位於 public/media）
+            type: file
+            required: true
+            options:
+              media: media
+          - name: poster
+            label: 影片封面圖（影片類型建議填寫）
+            type: image
+            options:
+              media: media
+          - name: width
+            label: 寬度（px）
+            type: number
+            required: true
+            options:
+              min: 1
+          - name: height
+            label: 高度（px）
+            type: number
+            required: true
+            options:
+              min: 1
+          - name: alt
+            label: 替代文字（無障礙說明）
+            type: string
+            required: true
+      - name: links
+        label: 相關連結（選填）
+        type: object
+        fields:
+          - name: demo
+            label: 線上展示網址
+            type: string
+          - name: repo
+            label: GitHub 原始碼網址
+            type: string
+          - name: more
+            label: 更多說明網址
+            type: string
+      - name: details
+        label: 詳情頁深度介紹（選填）
+        type: object
+        fields:
+          - name: overview
+            label: 專案總覽
+            type: text
+          - name: problem
+            label: 解決的問題
+            type: text
+          - name: solution
+            label: 實作解法
+            type: text
+          - name: highlights
+            label: 核心亮點
+            type: string
+            list: true
+          - name: techStack
+            label: 技術棧細節
+            type: string
+            list: true
+
+  # ---------------------------------------------------------------------------
+  # 3. 工具（Chrome 擴充功能 / 互動工具）
+  # ---------------------------------------------------------------------------
+  - name: tools
+    label: 工具
+    description: 對應 content/tools/*.yaml。
+    type: collection
+    path: content/tools
+    format: yaml
+    exclude: [_template.yaml]
+    filename: "{slug}.yaml"
+    view:
+      primary: title
+      fields: [title, version, category, draft]
+      sort: [order, title]
+    fields:
+      - name: slug
+        label: 網址代稱（slug）
+        type: string
+        required: true
+        pattern: "^[a-z0-9-]+$"
+      - name: order
+        label: 排序權重（數字越小越靠前）
+        type: number
+        default: 0
+      - name: draft
+        label: 草稿（正式版隱藏）
+        type: boolean
+        default: false
+      - name: title
+        label: 工具名稱
+        type: string
+        required: true
+      - name: subtitle
+        label: 副標題（選填）
+        type: string
+      - name: category
+        label: 分類
+        type: string
+        required: true
+      - name: version
+        label: 版本號（例如 v1.0.0）
+        type: string
+        required: true
+      - name: summary
+        label: 簡介
+        type: text
+        required: true
+      - name: interactiveMode
+        label: 互動展示模式
+        type: select
+        default: before-after
+        options:
+          values:
+            - { value: before-after, label: 前後對比（before-after） }
+            - { value: live-whiteboard, label: 即時白板（live-whiteboard） }
+            - { value: live-studio, label: 即時工作室（live-studio） }
+      - name: interactiveCue
+        label: 互動提示標籤（選填）
+        type: string
+      - name: interactiveHint
+        label: 互動說明文字
+        type: string
+      - name: demoCue
+        label: Demo 提示（選填）
+        type: string
+      - name: demoMeta
+        label: Demo 附加說明（選填）
+        type: string
+      - name: demoSrc
+        label: 內嵌互動頁面路徑（選填，如 demos/...）
+        type: string
+      - name: tags
+        label: 標籤
+        type: string
+        list: true
+      - name: highlights
+        label: 功能亮點
+        type: string
+        list: true
+      - name: shortcuts
+        label: 快捷鍵清單
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{keys} — {label}"
+        fields:
+          - name: keys
+            label: 按鍵組合
+            type: string
+            required: true
+          - name: label
+            label: 功能說明
+            type: string
+            required: true
+      - name: installSteps
+        label: 安裝步驟
+        type: string
+        list: true
+      - name: media
+        label: 主要預覽圖
+        type: object
+        fields:
+          - name: type
+            label: 類型
+            type: string
+            default: image
+            readonly: true
+          - name: src
+            label: 圖片檔案
+            type: image
+            required: true
+            options:
+              media: media
+          - name: width
+            label: 寬度（px）
+            type: number
+            required: true
+            options:
+              min: 1
+          - name: height
+            label: 高度（px）
+            type: number
+            required: true
+            options:
+              min: 1
+          - name: alt
+            label: 替代文字
+            type: string
+            required: true
+          - name: label
+            label: 狀態標籤
+            type: string
+            default: 開啟後
+      - name: beforeMedia
+        label: 開啟前對比圖（選填）
+        type: object
+        fields:
+          - name: type
+            label: 類型
+            type: string
+            default: image
+            readonly: true
+          - name: src
+            label: 圖片檔案
+            type: image
+            options:
+              media: media
+          - name: width
+            label: 寬度（px）
+            type: number
+            options:
+              min: 1
+          - name: height
+            label: 高度（px）
+            type: number
+            options:
+              min: 1
+          - name: alt
+            label: 替代文字
+            type: string
+          - name: label
+            label: 狀態標籤
+            type: string
+            default: 開啟前
+      - name: hotspots
+        label: 圖片熱點標註（選填）
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{label} ({x}%, {y}%)"
+        fields:
+          - name: id
+            label: 熱點 ID
+            type: string
+            required: true
+          - name: x
+            label: X 座標（0–100）
+            type: number
+            required: true
+            options:
+              min: 0
+              max: 100
+          - name: y
+            label: Y 座標（0–100）
+            type: number
+            required: true
+            options:
+              min: 0
+              max: 100
+          - name: label
+            label: 標註名稱
+            type: string
+            required: true
+          - name: note
+            label: 詳細說明
+            type: text
+            required: true
+          - name: state
+            label: 顯示於哪張圖
+            type: select
+            default: after
+            options:
+              values:
+                - { value: after, label: 開啟後 }
+                - { value: before, label: 開啟前 }
+      - name: download
+        label: 下載資訊
+        type: object
+        fields:
+          - name: label
+            label: 按鈕文字
+            type: string
+            required: true
+          - name: href
+            label: 下載檔案（位於 public/downloads）
+            type: file
+            required: true
+            options:
+              media: downloads
+          - name: fileName
+            label: 下載檔名
+            type: string
+            required: true
+          - name: sizeLabel
+            label: 檔案大小標示（如 42 KB）
+            type: string
+            required: true
+          - name: format
+            label: 格式標記
+            type: string
+            default: ZIP
+
+  # ---------------------------------------------------------------------------
+  # 4. 首頁音樂歌單
+  # ---------------------------------------------------------------------------
+  - name: music
+    label: 首頁音樂
+    description: 對應 content/music/*.yaml，控制首頁空間音樂舞台歌單與逐句歌詞。
+    type: collection
+    path: content/music
+    format: yaml
+    exclude: [_template.yaml]
+    filename: "{id}.yaml"
+    view:
+      primary: title
+      fields: [title, artist, durationLabel, order, hidden]
+      sort: [order, title]
+    fields:
+      - name: id
+        label: 曲目 ID（唯一識別）
+        type: string
+        required: true
+      - name: order
+        label: 播放順序（數字越小越靠前）
+        type: number
+        default: 0
+      - name: hidden
+        label: 暫時隱藏
+        type: boolean
+        default: false
+      - name: title
+        label: 曲名
+        type: string
+        required: true
+      - name: artist
+        label: 演出者（選填）
+        type: string
+      - name: sourceUrl
+        label: 原始影音或發行頁面網址（選填）
+        type: string
+      - name: durationLabel
+        label: 時長顯示（如 05:04）
+        type: string
+        required: true
+      - name: durationSec
+        label: 總秒數（正整數）
+        type: number
+        required: true
+        options:
+          min: 1
+      - name: src
+        label: 音檔（位於 public/audio）
+        type: file
+        options:
+          media: audio
+      - name: cover
+        label: 封面圖（選填）
+        type: image
+        options:
+          media: media
+      - name: bpm
+        label: BPM 節奏（預設 72）
+        type: number
+        default: 72
+        options:
+          min: 1
+      - name: chordRoot
+        label: 音波和弦根音
+        type: select
+        default: C4
+        options:
+          values: [C4, F3, A3, G3]
+      - name: lyrics
+        label: 逐句時間軸歌詞
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{time}s — {text}"
+        fields:
+          - name: time
+            label: 出現秒數（可含小數）
+            type: number
+            required: true
+            options:
+              min: 0
+          - name: text
+            label: 歌詞文字
+            type: string
+            required: true
+
+  # ---------------------------------------------------------------------------
+  # 5. 學習與經歷時間軸
+  # ---------------------------------------------------------------------------
+  - name: timeline
+    label: 學習與經歷
+    type: file
+    path: content/timeline.yaml
+    format: yaml
+    fields:
+      - name: heading
+        label: 區塊標題
+        type: string
+        required: true
+      - name: description
+        label: 區塊說明（選填）
+        type: text
+      - name: items
+        label: 經歷項目
+        type: object
+        list:
+          min: 1
+          collapsible:
+            collapsed: true
+            summary: "{period}｜{title}"
+        fields:
+          - name: id
+            label: 項目 ID（唯一）
+            type: string
+            required: true
+          - name: period
+            label: 時間區間（如 2026 – 現在）
+            type: string
+            required: true
+          - name: stage
+            label: 階段標籤（如 大一 · 醫學資訊）
+            type: string
+            required: true
+          - name: title
+            label: 經歷標題
+            type: string
+            required: true
+          - name: summary
+            label: 摘要說明
+            type: text
+            required: true
+          - name: highlights
+            label: 重點紀錄（選填）
+            type: string
+            list: true
+          - name: tags
+            label: 標籤（選填）
+            type: string
+            list: true
+          - name: links
+            label: 相關連結（選填）
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{label}"
+            fields:
+              - name: label
+                label: 連結文字
+                type: string
+                required: true
+              - name: href
+                label: 網址
+                type: string
+                required: true
+          - name: hidden
+            label: 暫時隱藏
+            type: boolean
+            default: false
+
+  # ---------------------------------------------------------------------------
+  # 6. 技能與工具箱
+  # ---------------------------------------------------------------------------
+  - name: skills
+    label: 技能與工具
+    type: file
+    path: content/skills.yaml
+    format: yaml
+    fields:
+      - name: heading
+        label: 區塊標題
+        type: string
+        required: true
+      - name: description
+        label: 區塊說明（選填）
+        type: text
+      - name: allLabel
+        label: 全部分類按鈕文字
+        type: string
+        required: true
+      - name: categories
+        label: 技能分類
+        type: object
+        list:
+          min: 1
+          collapsible:
+            collapsed: true
+            summary: "{label} ({id})"
+        fields:
+          - name: id
+            label: 分類 ID（須與技能項目對應）
+            type: string
+            required: true
+          - name: label
+            label: 分類顯示名稱
+            type: string
+            required: true
+      - name: items
+        label: 技能項目
+        type: object
+        list:
+          min: 1
+          collapsible:
+            collapsed: true
+            summary: "{name} [{category}]"
+        fields:
+          - name: id
+            label: 技能 ID（唯一）
+            type: string
+            required: true
+          - name: name
+            label: 技能名稱
+            type: string
+            required: true
+          - name: category
+            label: 所屬分類 ID
+            description: 須為上方「技能分類」已建立的 ID（目前為 code / cloud / tools / life）。
+            type: string
+            required: true
+          - name: icon
+            label: 圖示
+            type: select
+            required: true
+            options:
+              values:
+                - mail
+                - globe
+                - github
+                - instagram
+                - external-link
+                - download
+                - file-text
+                - copy
+                - check
+                - arrow-left
+                - arrow-right
+                - arrow-up-right
+                - menu
+                - x
+                - play
+                - search
+                - terminal
+                - rotate-ccw
+                - cpu
+                - code
+                - cloud
+                - wrench
+                - sparkles
+                - layers
+                - calendar
+                - map-pin
+                - folder
+                - sun
+                - moon
+                - html5
+                - css3
+                - python
+                - java
+                - git
+                - supabase
+                - cloudflare
+                - vercel
+                - tampermonkey
+                - telegram
+                - obsidian
+                - prompt
+                - canva
+                - capcut
+                - badminton
+                - swimming
+          - name: featured
+            label: 首頁精選
+            type: boolean
+            default: false
+          - name: note
+            label: 備註（選填）
+            type: string
+          - name: url
+            label: 相關連結（選填）
+            type: string
+          - name: hidden
+            label: 暫時隱藏
+            type: boolean
+            default: false
+
+  # ---------------------------------------------------------------------------
+  # 7. 首頁設定
+  # ---------------------------------------------------------------------------
+  - name: home
+    label: 首頁設定
+    type: file
+    path: content/home.yaml
+    format: yaml
+    fields:
+      - name: title
+        label: 首頁主標題
+        type: string
+        required: true
+      - name: titleLines
+        label: 主標題分行顯示（選填）
+        type: string
+        list: true
+      - name: intro
+        label: 簡短自介
+        type: text
+        required: true
+      - name: avatar
+        label: 頭像設定
+        type: object
+        fields:
+          - name: alt
+            label: 頭像替代文字
+            type: string
+            required: true
+          - name: mode
+            label: 顯示模式
+            type: select
+            default: emblem
+            options:
+              values:
+                - { value: emblem, label: 原創線條貓（emblem） }
+                - { value: image, label: 自訂圖片（image） }
+          - name: src
+            label: 自訂圖片（mode 選 image 時使用）
+            type: image
+            options:
+              media: media
+      - name: cards
+        label: 首頁統計指標卡
+        type: object
+        list:
+          min: 1
+          collapsible:
+            collapsed: true
+            summary: "{label} ({id})"
+        fields:
+          - name: id
+            label: 卡片 ID
+            type: string
+            required: true
+          - name: label
+            label: 卡片標籤
+            type: string
+            required: true
+          - name: caption
+            label: 補充說明（選填）
+            type: string
+          - name: countOf
+            label: 自動計數來源（與固定數值擇一）
+            type: select
+            options:
+              values:
+                - { value: projects, label: 作品數量 }
+                - { value: skills, label: 技能數量 }
+                - { value: skillCategories, label: 技能分類數 }
+                - { value: timeline, label: 經歷數量 }
+                - { value: articles, label: 文章數量 }
+          - name: value
+            label: 固定數值（不自動計數時填寫）
+            type: string
+          - name: unit
+            label: 單位（如 項、件、篇）
+            type: string
+          - name: to
+            label: 站內連結路由（選填）
+            type: select
+            options:
+              values: ["/", "/about", "/projects", "/articles", "/tools", "/friends", "/contact", "/sources", "/guestbook"]
+          - name: href
+            label: 站外網址（選填）
+            type: string
+          - name: external
+            label: 新分頁開啟
+            type: boolean
+            default: false
+          - name: tone
+            label: 色調
+            type: select
+            options:
+              values:
+                - { value: default, label: 預設 }
+                - { value: warm, label: 暖色強調 }
+          - name: hidden
+            label: 隱藏此卡片
+            type: boolean
+            default: false
+      - name: music
+        label: 音樂區塊設定
+        type: object
+        fields:
+          - name: heading
+            label: 區塊小標
+            type: string
+            required: true
+
+  # ---------------------------------------------------------------------------
+  # 8. 個人資料與聯絡方式
+  # ---------------------------------------------------------------------------
+  - name: profile
+    label: 個人資料與聯絡
+    type: file
+    path: content/profile.yaml
+    format: yaml
+    fields:
+      - name: name
+        label: 顯示名稱
+        type: string
+        required: true
+      - name: handle
+        label: 帳號代號（handle）
+        type: string
+        required: true
+      - name: subtitle
+        label: 身分副標
+        type: string
+        required: true
+      - name: location
+        label: 所在地（選填）
+        type: string
+      - name: statusBadge
+        label: 近況標籤（選填）
+        type: string
+      - name: hero
+        label: Hero 區塊設定
+        type: object
+        fields:
+          - name: eyebrow
+            label: 眉標（選填）
+            type: string
+          - name: headline
+            label: 主標語
+            type: string
+            required: true
+          - name: subtitle
+            label: 副標（選填）
+            type: string
+          - name: lead
+            label: 導言
+            type: text
+            required: true
+          - name: statusLabel
+            label: 狀態文字（選填）
+            type: string
+          - name: actions
+            label: 行動按鈕
+            type: object
+            list:
+              min: 1
+              collapsible:
+                collapsed: true
+                summary: "{label}"
+            fields:
+              - name: label
+                label: 按鈕文字
+                type: string
+                required: true
+              - name: variant
+                label: 樣式
+                type: select
+                required: true
+                default: primary
+                options:
+                  values:
+                    - { value: primary, label: 主要按鈕 }
+                    - { value: secondary, label: 次要按鈕 }
+              - name: to
+                label: 站內路由
+                type: select
+                options:
+                  values: ["/", "/about", "/projects", "/articles", "/tools", "/friends", "/contact", "/sources", "/guestbook"]
+              - name: href
+                label: 外部網址（與站內路由擇一）
+                type: string
+              - name: external
+                label: 新分頁開啟
+                type: boolean
+                default: false
+      - name: about
+        label: 關於我（/about）
+        type: object
+        fields:
+          - name: heading
+            label: 標題
+            type: string
+            required: true
+          - name: introParagraphs
+            label: 自我介紹段落（至少一段）
+            type: text
+            list:
+              min: 1
+            required: true
+          - name: principles
+            label: 原則或理念（選填）
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{title}"
+            fields:
+              - name: title
+                label: 標題
+                type: string
+                required: true
+              - name: description
+                label: 說明
+                type: text
+                required: true
+      - name: contact
+        label: 聯絡方式（/contact）
+        type: object
+        fields:
+          - name: heading
+            label: 標題
+            type: string
+            required: true
+          - name: lead
+            label: 導言（選填）
+            type: text
+          - name: availability
+            label: 回覆時間或近況說明（選填）
+            type: string
+          - name: topics
+            label: 可交流的主題（選填）
+            type: string
+            list: true
+          - name: channels
+            label: 聯絡管道
+            type: object
+            list:
+              min: 1
+              collapsible:
+                collapsed: true
+                summary: "{label} — {displayText}"
+            fields:
+              - name: id
+                label: 管道 ID
+                type: string
+                required: true
+              - name: label
+                label: 顯示名稱
+                type: string
+                required: true
+              - name: displayText
+                label: 畫面顯示內容
+                type: string
+                required: true
+              - name: description
+                label: 補充說明（選填）
+                type: string
+              - name: href
+                label: 連結網址（選填）
+                type: string
+              - name: copyValue
+                label: 一鍵複製值（例如 Email，選填）
+                type: string
+              - name: icon
+                label: 圖示
+                type: select
+                required: true
+                options:
+                  values: [mail, globe, github, instagram, telegram, external-link, copy, file-text]
+              - name: external
+                label: 新分頁開啟
+                type: boolean
+                default: true
+
+  # ---------------------------------------------------------------------------
+  # 9. 全站設定、友站名錄與來源授權
+  # ---------------------------------------------------------------------------
+  - name: site
+    label: 全站、友站與來源
+    type: file
+    path: content/site.yaml
+    format: yaml
+    fields:
+      - name: brandWordmark
+        label: 品牌字標
+        type: string
+        required: true
+      - name: title
+        label: 網站預設標題
+        type: string
+        required: true
+      - name: titleTemplate
+        label: 分頁標題格式（%s 會替換為頁面名稱）
+        type: string
+        required: true
+      - name: description
+        label: 網站 SEO 描述
+        type: text
+        required: true
+      - name: favicon
+        label: Favicon 檔名
+        type: string
+        required: true
+      - name: lang
+        label: 語系代碼
+        type: string
+        default: zh-Hant
+      - name: nav
+        label: 側邊導覽列項目
+        type: object
+        list:
+          min: 1
+          collapsible:
+            collapsed: true
+            summary: "{label} ({to})"
+        fields:
+          - name: label
+            label: 導覽名稱
+            type: string
+            required: true
+          - name: to
+            label: 目標路由
+            type: select
+            required: true
+            options:
+              values: ["/", "/about", "/projects", "/articles", "/tools", "/friends", "/contact", "/sources", "/guestbook"]
+          - name: emoticon
+            label: 顏文字（選填）
+            type: string
+      - name: friends
+        label: 友站名錄（/friends）
+        type: object
+        fields:
+          - name: heading
+            label: 頁面標題
+            type: string
+            required: true
+          - name: emptyText
+            label: 無項目時文字
+            type: string
+            required: true
+          - name: items
+            label: 朋友網站清單
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{name}"
+            fields:
+              - name: name
+                label: 名稱
+                type: string
+                required: true
+              - name: href
+                label: 網站網址（須含 https://）
+                type: string
+                required: true
+              - name: avatar
+                label: 頭像圖片（選填）
+                type: image
+                options:
+                  media: media
+              - name: description
+                label: 簡介（選填）
+                type: text
+      - name: articles
+        label: 文章頁設定與分類
+        type: object
+        fields:
+          - name: heading
+            label: 頁面標題
+            type: string
+            required: true
+          - name: emptyText
+            label: 無文章時文字
+            type: string
+            required: true
+          - name: allLabel
+            label: 全部按鈕文字
+            type: string
+          - name: searchLabel
+            label: 搜尋標籤
+            type: string
+          - name: searchPlaceholder
+            label: 搜尋框提示
+            type: string
+          - name: emptySearchText
+            label: 無搜尋結果提示
+            type: string
+          - name: categories
+            label: 文章分類定義
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{label} ({id})"
+            fields:
+              - name: id
+                label: 分類 ID（小寫英數與連字號）
+                type: string
+                required: true
+                pattern: "^[a-z0-9-]+$"
+              - name: label
+                label: 分類名稱
+                type: string
+                required: true
+      - name: tools
+        label: 工具頁設定
+        type: object
+        fields:
+          - name: heading
+            label: 頁面標題
+            type: string
+            required: true
+          - name: description
+            label: 說明文字（選填）
+            type: text
+          - name: emptyText
+            label: 無工具時文字
+            type: string
+            required: true
+      - name: sources
+        label: 來源與授權（/sources）
+        type: object
+        fields:
+          - name: heading
+            label: 頁面標題
+            type: string
+            required: true
+          - name: emptyText
+            label: 無來源時文字
+            type: string
+            required: true
+          - name: friendAvatarsHeading
+            label: 友站頭像區塊標題（選填）
+            type: string
+          - name: musicCredits
+            label: 首頁音樂版權說明（選填）
+            type: object
+            fields:
+              - name: heading
+                label: 標題
+                type: string
+              - name: note
+                label: 說明文字
+                type: text
+          - name: items
+            label: 來源條目
+            type: object
+            list:
+              collapsible:
+                collapsed: true
+                summary: "{name}"
+            fields:
+              - name: name
+                label: 項目名稱
+                type: string
+                required: true
+              - name: href
+                label: 連結或站內檔名
+                type: string
+                required: true
+              - name: description
+                label: 授權說明（選填）
+                type: text
+      - name: footer
+        label: 頁尾設定
+        type: object
+        fields:
+          - name: copyright
+            label: 版權文字（選填）
+            type: string
+          - name: note
+            label: 補充備註（選填）
+            type: string
+          - name: counter
+            label: 瀏覽計數器
+            type: object
+            fields:
+              - name: enabled
+                label: 啟用計數器
+                type: boolean
+                default: true
+              - name: endpoint
+                label: API 端點
+                type: string
+              - name: viewsLabel
+                label: 總瀏覽標籤
+                type: string
+              - name: visitorsLabel
+                label: 訪客標籤
+                type: string
+
+  # ---------------------------------------------------------------------------
+  # 10. 留言板設定
+  # ---------------------------------------------------------------------------
+  - name: guestbook
+    label: 留言板設定
+    type: file
+    path: content/guestbook.yaml
+    format: yaml
+    fields:
+      - name: heading
+        label: 頁面標題
+        type: string
+        required: true
+      - name: subtitle
+        label: 副標題（選填）
+        type: string
+      - name: description
+        label: 說明文字
+        type: text
+        required: true
+      - name: prompt
+        label: 留言提示（選填）
+        type: string
+      - name: guidelines
+        label: 留言規範
+        type: string
+        list: true
+      - name: giscus
+        label: Giscus 串接參數
+        type: object
+        fields:
+          - name: repo
+            label: GitHub Repo
+            type: string
+            required: true
+          - name: repoId
+            label: Repo ID
+            type: string
+          - name: category
+            label: Discussions 分類名稱
+            type: string
+            required: true
+          - name: categoryId
+            label: Category ID
+            type: string
+          - name: mapping
+            label: 對應方式
+            type: select
+            default: specific
+            options:
+              values: [pathname, url, title, "og:title", specific, number]
+          - name: term
+            label: 對應名稱（term）
+            type: string
+          - name: strict
+            label: 嚴格比對
+            type: select
+            default: "0"
+            options:
+              values: ["0", "1"]
+          - name: reactionsEnabled
+            label: 啟用表情回應
+            type: select
+            default: "1"
+            options:
+              values: ["0", "1"]
+          - name: emitMetadata
+            label: 傳送中繼資料
+            type: select
+            default: "0"
+            options:
+              values: ["0", "1"]
+          - name: inputPosition
+            label: 輸入框位置
+            type: select
+            default: top
+            options:
+              values: [top, bottom]
+          - name: theme
+            label: 主題配色
+            type: select
+            default: transparent_dark
+            options:
+              values: [transparent_dark, noborder_dark, dark, dark_dimmed, dark_high_contrast]
+          - name: lang
+            label: 介面語言
+            type: string
+            default: zh-TW
+          - name: discussionsUrl
+            label: Discussions 網址
+            type: string
+            required: true
+      - name: setupNotice
+        label: 尚未設定 Giscus 時的引導文案
+        type: object
+        fields:
+          - name: heading
+            label: 標題
+            type: string
+            required: true
+          - name: description
+            label: 說明
+            type: text
+            required: true
+          - name: steps
+            label: 設定步驟
+            type: string
+            list:
+              min: 1
+            required: true
+          - name: actionLabel
+            label: 前往討論區按鈕文字
+            type: string
+            required: true
+          - name: giscusAppUrl
+            label: Giscus 設定頁網址
+            type: string
+            required: true
+          - name: giscusAppLabel
+            label: Giscus 按鈕文字
+            type: string
+            required: true

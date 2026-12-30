@@ -31,9 +31,9 @@ Zh，就讀輔仁大學醫學資訊一。比較實用的專案只有拾頁和ZC�
 
 - [匿名投稿入口](https://zhfju.github.io/personal-resume/projects/anon-entry): 整合投稿須知與版規的入口導向網頁，讀完即可一鍵前往投稿表單。 [網頁前端 | 2024/7 | completed] (Tags: HTML5, CSS3, JavaScript, VanillaTilt.js)
 - [ZC](https://zhfju.github.io/personal-resume/projects/zc): 雙向帳號互動 App。雙方互發日常任務、確認進度並發放金幣，搭配金庫與商城兌換。 [行動與工具應用 | 2026/4 | completed] (Tags: Vue 3, TypeScript, Supabase, PWA)
-- [拾頁](https://zhfju.github.io/personal-resume/projects/shiye): Threads 私人書架。支援手機外部分享一鍵收錄串文，結合圖片 OCR、AI 摘要與雲端備份。 [行動與工具應用 | 2026/11 | active] (Tags: Android, Kotlin, Jetpack Compose, Gemini AI)
+- [拾頁](https://zhfju.github.io/personal-resume/projects/shiye): Threads 私人書架。支援手機外部分享一鍵收錄串文，結合圖片 OCR、AI 摘要與雲端備份。 [行動與工具應用 | 2026/11 | completed] (Tags: Android, Kotlin, Jetpack Compose, Gemini AI)
 - [Link Inspector 連結風險檢測](https://zhfju.github.io/personal-resume/projects/link-inspector): 整合無頭瀏覽器跳轉展開、RDAP／WHOIS 網域年齡、5 大外部情資與 14 條防詐規則，支援直接貼上整則簡訊進行多模態風險檢測。 [行動與工具應用 | 2026/12 | completed] (Tags: FastAPI, Playwright, Python, Gemini Vision, Cloud Run)
-- [LINE Pay Capture](https://zhfju.github.io/personal-resume/projects/linepay-capture): 零外部依賴、完全離線的 Android 通知記帳工具，自動監聽 LINE Pay 付款與退款通知並計算月度淨支出。 [行動與工具應用 | 2026/12 | active] (Tags: Android, Kotlin, NotificationListener, Open Source)
+- [LINE Pay Capture](https://zhfju.github.io/personal-resume/projects/linepay-capture): 零外部依賴、完全離線的 Android 通知記帳工具，自動監聽 LINE Pay 付款與退款通知並計算月度淨支出。 [行動與工具應用 | 2026/12 | completed] (Tags: Android, Kotlin, NotificationListener, Open Source)
 
 ## Tools
 
